@@ -47,15 +47,13 @@ OrderBillingDraft orderBillingDraftFromApi(Map<String, dynamic> json) =>
       advance: json['advance'] == null
           ? 0
           : requiredNum(json, 'advance').toDouble(),
-      paymentMethod: PaymentMethod.fromLabel(
-        requiredString(json, 'paymentMethod'),
-      ),
+      paymentMethod: requiredString(json, 'paymentMethod'),
     );
 
 Map<String, dynamic> orderBillingToRow(OrderBillingDraft d) => {
       'discount': d.discount,
       'advance': d.advance,
-      'payment_method': d.paymentMethod.label,
+      'payment_method': d.paymentMethod,
     };
 
 // ---------- Detail shape ----------

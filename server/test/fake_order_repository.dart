@@ -45,6 +45,11 @@ class FakeOrderRepository implements OrderRepository {
   @override
   Future<Order> create(OrderDraft draft) async {
     draft.validate();
+    // Mirrors the Supabase repository: dropdown membership is enforced
+    // against the effective option list (defaults in this fake).
+    requireDropdownMembership(DropdownCatalog.defaultLabels, {
+      'order_priority': draft.priority,
+    });
     final seq = draft.orderSeq ?? await nextSeq(draft.orderPrefix);
     for (final o in orders) {
       if (o.orderPrefix == draft.orderPrefix && o.orderSeq == seq) {
@@ -191,6 +196,9 @@ class FakeOrderRepository implements OrderRepository {
     ensureOrderEditable(orders[index]);
     final total = orderItemsTotal(await listItems(id));
     draft.validate(total);
+    requireDropdownMembership(DropdownCatalog.defaultLabels, {
+      'payment_method': draft.paymentMethod,
+    });
     final existing = orders[index];
     final updated = _copyWith(
       existing,
@@ -227,7 +235,7 @@ Order _copyWith(
   OrderStatus? status,
   double? discount,
   double? advance,
-  PaymentMethod? paymentMethod,
+  String? paymentMethod,
 }) =>
     Order(
       id: o.id,

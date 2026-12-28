@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:supabase/supabase.dart';
 
+import '../dropdown_membership.dart';
 import '../product_mappers.dart';
 
 /// Supabase-backed [LensRepository].
@@ -11,8 +12,9 @@ class SupabaseLensRepository implements LensRepository {
   static const _table = 'lenses';
 
   final SupabaseClient _client;
+  final DropdownOptionRepository _dropdowns;
 
-  SupabaseLensRepository(this._client);
+  SupabaseLensRepository(this._client, this._dropdowns);
 
   @override
   Future<List<Lens>> list({String? search}) async {
@@ -42,6 +44,7 @@ class SupabaseLensRepository implements LensRepository {
   @override
   Future<Lens> create(LensDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, _dropdownFields(draft));
     final row = await _client
         .from(_table)
         .insert(lensDraftToRow(draft))
@@ -53,6 +56,7 @@ class SupabaseLensRepository implements LensRepository {
   @override
   Future<Lens> update(String id, LensDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, _dropdownFields(draft));
     final row = await _client
         .from(_table)
         .update(lensDraftToRow(draft))
@@ -84,3 +88,10 @@ String _sanitizeSearch(String? search) {
   if (search == null) return '';
   return search.replaceAll(RegExp(r'[%(),\\]'), ' ').trim();
 }
+
+/// The dropdown fields of a lens draft, keyed for membership checks.
+Map<String, String> _dropdownFields(LensDraft d) => {
+      'lens_type': d.lensType,
+      'lens_material': d.lensMaterial,
+      'lens_coating': d.lensCoating,
+    };

@@ -68,7 +68,7 @@ void main() {
       });
       expect(d.discount, 500);
       expect(d.advance, 2000);
-      expect(d.paymentMethod, PaymentMethod.upi);
+      expect(d.paymentMethod, 'upi');
     });
 
     test('defaults discount and advance to 0', () {
@@ -77,15 +77,17 @@ void main() {
       expect(d.advance, 0);
     });
 
-    test('rejects a missing or unknown payment method', () {
+    test('rejects a missing payment method', () {
       expect(
         () => orderBillingDraftFromApi({}),
         throwsA(isA<ValidationException>()),
       );
-      expect(
-        () => orderBillingDraftFromApi({'paymentMethod': 'cheque'}),
-        throwsA(isA<ValidationException>()),
-      );
+    });
+
+    test('passes any non-empty payment method through (membership is '
+        'checked at the repository layer)', () {
+      final d = orderBillingDraftFromApi({'paymentMethod': 'cheque'});
+      expect(d.paymentMethod, 'cheque');
     });
   });
 
@@ -94,7 +96,7 @@ void main() {
       const draft = OrderBillingDraft(
         discount: 500,
         advance: 2000,
-        paymentMethod: PaymentMethod.card,
+        paymentMethod: 'card',
       );
       expect(orderBillingToRow(draft), {
         'discount': 500.0,
@@ -110,13 +112,13 @@ void main() {
           customerId: 'c1',
           orderDate: DateTime(2026, 12, 28),
           status: OrderStatus.draft,
-          priority: OrderPriority.urgent,
+          priority: 'urgent',
           createdAt: DateTime.utc(2026, 12, 28, 10),
           orderPrefix: 'ABC',
           orderSeq: 1,
           discount: 500,
           advance: 2000,
-          paymentMethod: PaymentMethod.upi,
+          paymentMethod: 'upi',
         );
 
     const items = [

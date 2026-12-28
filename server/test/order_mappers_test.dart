@@ -44,7 +44,7 @@ void main() {
       expect(o.orderPrefix, 'ABC');
       expect(o.orderSeq, 1);
       expect(o.orderNumber, 'ABC-1');
-      expect(o.priority, OrderPriority.normal);
+      expect(o.priority, 'normal');
       expect(o.discount, 0);
       expect(o.advance, 0);
       expect(o.paymentMethod, isNull);

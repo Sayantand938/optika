@@ -75,6 +75,9 @@ Response errorToResponse(Object error) {
   if (error is NotFoundException) {
     return errorResponse(404, 'NOT_FOUND', error.message);
   }
+  if (error is ConflictException) {
+    return errorResponse(409, 'CONFLICT', error.message);
+  }
   if (error is PostgrestException) {
     final code = postgrestCode(error) ?? '';
     // 23505 = unique violation, 23503 = foreign key violation,

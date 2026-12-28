@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:supabase/supabase.dart';
 
+import '../dropdown_membership.dart';
 import '../order_detail_mappers.dart';
 import '../order_mappers.dart';
 import '../postgrest_errors.dart';
@@ -14,8 +15,9 @@ class SupabaseOrderRepository implements OrderRepository {
   static const _itemsTable = 'order_items';
 
   final SupabaseClient _client;
+  final DropdownOptionRepository _dropdowns;
 
-  SupabaseOrderRepository(this._client);
+  SupabaseOrderRepository(this._client, this._dropdowns);
 
   @override
   Future<List<Order>> list() async {
@@ -49,6 +51,7 @@ class SupabaseOrderRepository implements OrderRepository {
   @override
   Future<Order> create(OrderDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {'order_priority': draft.priority});
     final seq = draft.orderSeq ?? await nextSeq(draft.orderPrefix);
     try {
       final row = await _client
@@ -167,6 +170,7 @@ class SupabaseOrderRepository implements OrderRepository {
     ensureOrderEditable(order);
     final total = orderItemsTotal(await listItems(id));
     draft.validate(total);
+    await requireMembers(_dropdowns, {'payment_method': draft.paymentMethod});
     final row = await _client
         .from(_table)
         .update(orderBillingToRow(draft))

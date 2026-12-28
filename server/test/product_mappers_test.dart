@@ -22,12 +22,12 @@ void main() {
     test('row -> model handles all enums and pricing', () {
       final frame = frameFromRow(row);
       expect(frame.brandName, 'Titan');
-      expect(frame.frameCategory, FrameCategory.frame);
-      expect(frame.gender, Gender.male);
-      expect(frame.frameMaterial, FrameMaterial.plastic);
-      expect(frame.frameShape, FrameShape.square);
-      expect(frame.frameColor, FrameColor.red);
-      expect(frame.warranty, WarrantyPeriod.threeMonths);
+      expect(frame.frameCategory, 'Frame');
+      expect(frame.gender, 'Male');
+      expect(frame.frameMaterial, 'Plastic');
+      expect(frame.frameShape, 'Square');
+      expect(frame.frameColor, 'Red');
+      expect(frame.warranty, '3M');
       expect(frame.mrp, 2500.0);
       expect(frame.offerPrice, 1999.0);
     });
@@ -63,9 +63,9 @@ void main() {
         'mrp': 8990,
         'offerPrice': 7490,
       });
-      expect(draft.frameCategory, FrameCategory.sunglass);
-      expect(draft.gender, Gender.female);
-      expect(draft.warranty, WarrantyPeriod.oneYear);
+      expect(draft.frameCategory, 'Sunglass');
+      expect(draft.gender, 'Female');
+      expect(draft.warranty, '1Y');
       final map = frameDraftToRow(draft);
       expect(map['brand_name'], 'Ray-Ban');
       expect(map['frame_category'], 'Sunglass');
@@ -84,23 +84,22 @@ void main() {
       );
     });
 
-    test('rejects invalid enum labels', () {
-      expect(
-        () => frameDraftFromApi({
-          'brandName': 'Titan',
-          'modelCode': 'TT-1024',
-          'size': 'M',
-          'frameCategory': 'Goggle',
-          'gender': 'Male',
-          'frameMaterial': 'Plastic',
-          'frameShape': 'Square',
-          'frameColor': 'Red',
-          'warranty': '3M',
-          'mrp': 2500,
-          'offerPrice': 1999,
-        }),
-        throwsA(isA<ValidationException>()),
-      );
+    test('passes dropdown labels through (membership is checked at the '
+        'repository layer)', () {
+      final draft = frameDraftFromApi({
+        'brandName': 'Titan',
+        'modelCode': 'TT-1024',
+        'size': 'M',
+        'frameCategory': 'Goggle',
+        'gender': 'Male',
+        'frameMaterial': 'Plastic',
+        'frameShape': 'Square',
+        'frameColor': 'Red',
+        'warranty': '3M',
+        'mrp': 2500,
+        'offerPrice': 1999,
+      });
+      expect(draft.frameCategory, 'Goggle');
     });
 
     test('rejects non-numeric price', () {
@@ -138,9 +137,9 @@ void main() {
 
     test('row -> model handles enums, index and pricing', () {
       final lens = lensFromRow(row);
-      expect(lens.lensType, LensType.progressive);
-      expect(lens.lensMaterial, LensMaterial.blueCut);
-      expect(lens.lensCoating, LensCoating.green);
+      expect(lens.lensType, 'Progressive');
+      expect(lens.lensMaterial, 'Blue Cut');
+      expect(lens.lensCoating, 'Green');
       expect(lens.lensIndex, 1.67);
       expect(lens.mrp, 4500.0);
       expect(lens.offerPrice, 3600.0);
@@ -171,8 +170,8 @@ void main() {
         'mrp': 3200,
         'offerPrice': 2560,
       });
-      expect(draft.lensType, LensType.singleVision);
-      expect(draft.lensMaterial, LensMaterial.photochromatic);
+      expect(draft.lensType, 'Single Vision');
+      expect(draft.lensMaterial, 'Photochromatic');
       expect(draft.lensIndex, 1.56);
       expect(draft.mrp, 3200.0);
       final map = lensDraftToRow(draft);
@@ -183,20 +182,19 @@ void main() {
       expect(map['offer_price'], 2560.0);
     });
 
-    test('rejects invalid enum labels', () {
-      expect(
-        () => lensDraftFromApi({
-          'brandName': 'Hoya',
-          'modelCode': 'HY-100',
-          'lensType': 'Trifocal',
-          'lensMaterial': 'Blue Cut',
-          'lensCoating': 'Blue',
-          'lensIndex': 1.56,
-          'mrp': 3200,
-          'offerPrice': 2560,
-        }),
-        throwsA(isA<ValidationException>()),
-      );
+    test('passes dropdown labels through (membership is checked at the '
+        'repository layer)', () {
+      final draft = lensDraftFromApi({
+        'brandName': 'Hoya',
+        'modelCode': 'HY-100',
+        'lensType': 'Trifocal',
+        'lensMaterial': 'Blue Cut',
+        'lensCoating': 'Blue',
+        'lensIndex': 1.56,
+        'mrp': 3200,
+        'offerPrice': 2560,
+      });
+      expect(draft.lensType, 'Trifocal');
     });
 
     test('rejects non-numeric lensIndex', () {

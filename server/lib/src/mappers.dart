@@ -14,11 +14,11 @@ import 'package:engine/engine.dart';
 
 Customer customerFromRow(Map<String, dynamic> row) => Customer(
       id: row['id'] as String,
-      salutation: Salutation.fromLabel(row['salutation'] as String),
+      salutation: row['salutation'] as String,
       firstName: row['first_name'] as String,
       lastName: row['last_name'] as String,
-      gender: Gender.fromLabel(row['gender'] as String),
-      ageGroup: AgeGroup.fromLabel(row['age_group'] as String),
+      gender: row['gender'] as String,
+      ageGroup: row['age_group'] as String,
       phone1: row['phone1'] as String,
       phone2: row['phone2'] as String?,
       email: row['email'] as String?,
@@ -26,11 +26,11 @@ Customer customerFromRow(Map<String, dynamic> row) => Customer(
     );
 
 Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
-      'salutation': d.salutation.label,
+      'salutation': d.salutation,
       'first_name': d.firstName,
       'last_name': d.lastName,
-      'gender': d.gender.label,
-      'age_group': d.ageGroup.label,
+      'gender': d.gender,
+      'age_group': d.ageGroup,
       'phone1': d.phone1,
       'phone2': d.phone2,
       'email': d.email,
@@ -39,11 +39,11 @@ Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
 
 Map<String, dynamic> customerToApi(Customer c) => {
       'id': c.id,
-      'salutation': c.salutation.label,
+      'salutation': c.salutation,
       'firstName': c.firstName,
       'lastName': c.lastName,
-      'gender': c.gender.label,
-      'ageGroup': c.ageGroup.label,
+      'gender': c.gender,
+      'ageGroup': c.ageGroup,
       'phone1': c.phone1,
       'phone2': c.phone2,
       'email': c.email,
@@ -51,11 +51,11 @@ Map<String, dynamic> customerToApi(Customer c) => {
     };
 
 CustomerDraft customerDraftFromApi(Map<String, dynamic> json) => CustomerDraft(
-      salutation: Salutation.fromLabel(requiredString(json, 'salutation')),
+      salutation: requiredString(json, 'salutation'),
       firstName: requiredString(json, 'firstName'),
       lastName: requiredString(json, 'lastName'),
-      gender: Gender.fromLabel(requiredString(json, 'gender')),
-      ageGroup: AgeGroup.fromLabel(requiredString(json, 'ageGroup')),
+      gender: requiredString(json, 'gender'),
+      ageGroup: requiredString(json, 'ageGroup'),
       phone1: requiredString(json, 'phone1'),
       phone2: json['phone2'] as String?,
       email: json['email'] as String?,
@@ -66,11 +66,11 @@ CustomerDraft customerDraftFromApi(Map<String, dynamic> json) => CustomerDraft(
 
 Consultant consultantFromRow(Map<String, dynamic> row) => Consultant(
       id: row['id'] as String,
-      salutation: Salutation.fromLabel(row['salutation'] as String),
+      salutation: row['salutation'] as String,
       firstName: row['first_name'] as String,
       lastName: row['last_name'] as String,
-      gender: Gender.fromLabel(row['gender'] as String),
-      role: ConsultantRole.fromLabel(row['role'] as String),
+      gender: row['gender'] as String,
+      role: row['role'] as String,
       phone1: row['phone1'] as String,
       phone2: row['phone2'] as String?,
       email: row['email'] as String?,
@@ -79,11 +79,11 @@ Consultant consultantFromRow(Map<String, dynamic> row) => Consultant(
     );
 
 Map<String, dynamic> consultantDraftToRow(ConsultantDraft d) => {
-      'salutation': d.salutation.label,
+      'salutation': d.salutation,
       'first_name': d.firstName,
       'last_name': d.lastName,
-      'gender': d.gender.label,
-      'role': d.role.label,
+      'gender': d.gender,
+      'role': d.role,
       'phone1': d.phone1,
       'phone2': d.phone2,
       'email': d.email,
@@ -93,11 +93,11 @@ Map<String, dynamic> consultantDraftToRow(ConsultantDraft d) => {
 
 Map<String, dynamic> consultantToApi(Consultant c) => {
       'id': c.id,
-      'salutation': c.salutation.label,
+      'salutation': c.salutation,
       'firstName': c.firstName,
       'lastName': c.lastName,
-      'gender': c.gender.label,
-      'role': c.role.label,
+      'gender': c.gender,
+      'role': c.role,
       'phone1': c.phone1,
       'phone2': c.phone2,
       'email': c.email,
@@ -107,11 +107,11 @@ Map<String, dynamic> consultantToApi(Consultant c) => {
 
 ConsultantDraft consultantDraftFromApi(Map<String, dynamic> json) =>
     ConsultantDraft(
-      salutation: Salutation.fromLabel(requiredString(json, 'salutation')),
+      salutation: requiredString(json, 'salutation'),
       firstName: requiredString(json, 'firstName'),
       lastName: requiredString(json, 'lastName'),
-      gender: Gender.fromLabel(requiredString(json, 'gender')),
-      role: ConsultantRole.fromLabel(requiredString(json, 'role')),
+      gender: requiredString(json, 'gender'),
+      role: requiredString(json, 'role'),
       phone1: requiredString(json, 'phone1'),
       phone2: json['phone2'] as String?,
       email: json['email'] as String?,

@@ -48,18 +48,17 @@ void main() {
       );
     });
 
-    test('rejects invalid enum labels', () {
-      expect(
-        () => customerDraftFromApi({
-          'salutation': 'Sir',
-          'firstName': 'A',
-          'lastName': 'B',
-          'gender': 'Male',
-          'ageGroup': 'Adult',
-          'phone1': '123',
-        }),
-        throwsA(isA<ValidationException>()),
-      );
+    test('passes dropdown labels through (membership is checked at the '
+        'repository layer)', () {
+      final draft = customerDraftFromApi({
+        'salutation': 'Sir',
+        'firstName': 'A',
+        'lastName': 'B',
+        'gender': 'Male',
+        'ageGroup': 'Adult',
+        'phone1': '123',
+      });
+      expect(draft.salutation, 'Sir');
     });
   });
 
@@ -79,7 +78,7 @@ void main() {
         'fees': 1500,
       });
       expect(consultant.fees, 1500.0);
-      expect(consultant.role, ConsultantRole.ophthalmologist);
+      expect(consultant.role, 'Ophthalmologist');
     });
 
     test('API JSON -> draft parses fees', () {
@@ -93,7 +92,7 @@ void main() {
         'fees': 800,
       });
       expect(draft.fees, 800.0);
-      expect(draft.role, ConsultantRole.optometrist);
+      expect(draft.role, 'Optometrist');
     });
   });
 }
