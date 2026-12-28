@@ -59,9 +59,26 @@ the server stays as React's engine bridge.
 
 ## Remaining legs
 
-3. **Orders list screen** + navigation entry (include the priority chip —
-   kills the web follow-up in the Flutter lane). Verify: widget test +
-   Marionette run.
+3. **Orders list screen** + navigation entry — DONE (2026-12-28):
+   `app/lib/screens/orders_page.dart` (port of OrdersPage.tsx: title/count,
+   search across order no/customer/status/date, customer-name join, delete
+   flow with clean error line), `order_table.dart` (port of OrderTable.tsx:
+   desktop table + mobile cards, draft-only delete kebab, status +
+   priority pills), `app/lib/widgets/order_status_pill.dart` +
+   `order_priority_pill.dart`, `kebab_menu.dart` onEdit made optional
+   (delete-only menus), `app_shell.dart` Orders case wired (New order shows
+   a placeholder snackbar until leg 4). Built with two parallel nano-coder
+   subagents + main-session shell/kebab edits; verification pair:
+   nano-runner (full suite) + nano-reviewer. Result: 97/97 tests pass,
+   analyze clean. Reviewer findings fixed at integration: Rule 6 internal
+   error logging (dart:developer log in the delete catch) and the
+   unknown-customer search fallback ('' like React, not '—'). Accepted
+   deviations, owner-visible: the priority pill intentionally goes beyond
+   the React reference (plan-approved; the web OrderTable still lacks the
+   chip — web follow-up), and the confirmed/cancelled pill tint uses
+   green400/red400 at 15% alpha because the token set has no 900 shades
+   (exact React `green-900/40` parity needs new tokens via the canonical
+   web @theme pipeline — follow-up, do not hardcode).
 4. **Wizard shell + stepper + step 1** (customer combobox, Normal/Urgent
    priority, order ID prefix/seq, date, notes). Verify: widget tests +
    Marionette.

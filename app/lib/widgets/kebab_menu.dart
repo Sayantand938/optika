@@ -5,12 +5,14 @@ import '../theme/app_theme.dart';
 /// Vertical three-dot menu with Edit / Delete — port of
 /// web/src/components/KebabMenu.tsx. Panel: navy-900 background,
 /// navy-700 border, radius 8, elevated shadow; the icon button hovers
-/// navy-800. Delete carries the destructive red.
+/// navy-800. Delete carries the destructive red. [onEdit] is optional:
+/// order rows are delete-only until the wizard port lands, so the Edit
+/// item is omitted when no callback is given.
 class KebabMenu extends StatelessWidget {
-  final VoidCallback onEdit;
+  final VoidCallback? onEdit;
   final VoidCallback onDelete;
 
-  const KebabMenu({super.key, required this.onEdit, required this.onDelete});
+  const KebabMenu({super.key, this.onEdit, required this.onDelete});
 
   @override
   Widget build(BuildContext context) {
@@ -32,14 +34,15 @@ class KebabMenu extends StatelessWidget {
           side: BorderSide(color: AppColors.navy700),
         ),
         onSelected: (value) {
-          if (value == 'edit') onEdit();
+          if (value == 'edit') onEdit?.call();
           if (value == 'delete') onDelete();
         },
         itemBuilder: (context) => [
-          PopupMenuItem(
-            value: 'edit',
-            child: _item(Icons.edit_outlined, 'Edit', AppColors.neutral200),
-          ),
+          if (onEdit != null)
+            PopupMenuItem(
+              value: 'edit',
+              child: _item(Icons.edit_outlined, 'Edit', AppColors.neutral200),
+            ),
           PopupMenuItem(
             value: 'delete',
             child: _item(Icons.delete_outline, 'Delete', AppColors.red400),

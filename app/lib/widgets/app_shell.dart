@@ -12,6 +12,7 @@ import '../screens/frame_form_page.dart';
 import '../screens/frame_preview_page.dart';
 import '../screens/lens_form_page.dart';
 import '../screens/lens_preview_page.dart';
+import '../screens/orders_page.dart';
 import '../screens/products_page.dart';
 import '../screens/settings_page.dart';
 import '../theme/app_theme.dart';
@@ -25,7 +26,9 @@ import 'sidebar.dart';
 /// sidebar is always visible; below that, navigation lives in the bottom
 /// nav (BottomNav). The content area switches between the active page, a
 /// form screen, or a preview screen, exactly like the React renderPage()
-/// function. Screens not yet ported (orders) show ComingSoon.
+/// function. Screens not yet ported (dashboard) show ComingSoon; the
+/// Orders page's New order button shows a placeholder snackbar until the
+/// wizard port leg lands.
 /// On small screens, screens with a back action (forms, previews) also
 /// go back on a leftward swipe (BackSwipe).
 class AppShell extends ConsumerWidget {
@@ -35,7 +38,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nav = ref.watch(appNavProvider);
     final notifier = ref.read(appNavProvider.notifier);
-    var content = _content(ref, notifier, nav);
+    var content = _content(context, ref, notifier, nav);
 
     // Swipe left goes back on small screens when the screen has a back
     // action — same as its back/cancel button (React BackSwipe).
@@ -81,7 +84,7 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  Widget _content(WidgetRef ref, AppNavNotifier notifier, AppNavState nav) {
+  Widget _content(BuildContext context, WidgetRef ref, AppNavNotifier notifier, AppNavState nav) {
     final form = nav.formScreen;
     if (form != null) {
       switch (form.kind) {
@@ -160,6 +163,14 @@ class AppShell extends ConsumerWidget {
           onCategoryChanged: notifier.selectProductCategory,
           onAdd: () => notifier.openForm(kind),
           onPreview: (id) => notifier.openPreview(kind, id),
+        );
+      case PageId.orders:
+        return OrdersPage(
+          onNewOrder: () => ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Order wizard — arriving in the next port leg'),
+            ),
+          ),
         );
       case PageId.settings:
         return const SettingsPage();
