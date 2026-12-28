@@ -8,6 +8,7 @@ import '../utils/contact_actions.dart';
 import '../utils/responsive.dart';
 import '../widgets/app_button.dart';
 import '../widgets/avatar.dart';
+import '../widgets/customer_order_timeline.dart';
 import '../widgets/detail_grid.dart';
 import '../widgets/detail_row.dart';
 import '../widgets/kebab_menu.dart';
@@ -135,8 +136,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                             const SizedBox(width: 16),
                             Expanded(
                               child: Column(
-                                crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     '${customer.salutation} '
@@ -154,22 +154,10 @@ class CustomerPreviewPage extends ConsumerWidget {
                         const SizedBox(height: 24),
                         DetailGrid(
                           rows: [
-                            DetailRow(
-                              label: 'Gender',
-                              value: customer.gender,
-                            ),
-                            DetailRow(
-                              label: 'Phone 1',
-                              value: customer.phone1,
-                            ),
-                            DetailRow(
-                              label: 'Phone 2',
-                              value: customer.phone2,
-                            ),
-                            DetailRow(
-                              label: 'Email',
-                              value: customer.email,
-                            ),
+                            DetailRow(label: 'Gender', value: customer.gender),
+                            DetailRow(label: 'Phone 1', value: customer.phone1),
+                            DetailRow(label: 'Phone 2', value: customer.phone2),
+                            DetailRow(label: 'Email', value: customer.email),
                             DetailRow(
                               label: 'Address',
                               value: customer.address,
@@ -183,6 +171,10 @@ class CustomerPreviewPage extends ConsumerWidget {
                 ],
               ),
             ),
+            const SizedBox(height: 24),
+            Text('Order history', style: AppText.h3),
+            const SizedBox(height: 12),
+            CustomerOrderTimeline(customerId: customer.id),
           ],
         ),
       ),

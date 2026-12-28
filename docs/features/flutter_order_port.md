@@ -219,16 +219,29 @@ the server stays as React's engine bridge.
    guard accepted as documented deviations; negative balance red400
    for lack of a red300 token, like the pill tints). Final gates:
    engine 154/154, server 113/113, app 269/269, all analyze clean.
-8. **Customer order-history timeline** (owner request 2026-12-28, added
-   mid-port): the customer preview screen (`customer_preview_page.dart`)
-   shows that customer's orders as a vertical timeline, newest first —
-   order number, date, status + priority pills, item count and total.
-   Data: a `customerOrdersProvider` (family by customerId) filtering the
-   already-loaded orders list client-side — no engine contract change
-   (small-shop volume; revisit as `listByCustomer` on the
-   OrderRepository contract if volume grows). Display-only for now
-   (no order detail screen exists yet — follow-up). Flutter-first;
-   React parity becomes moot when `web/` is dropped.
+8. **Customer order-history timeline** (owner request 2026-12-28) —
+   DONE (2026-12-28). `app/lib/providers/customer_orders_provider.dart`
+   — a `FutureProvider.family<List<CustomerOrderEntry>, String>` that
+   watches `ordersProvider` (auto-refreshes when the list reloads),
+   filters client-side (NO engine contract change — small-shop volume;
+   revisit as `listByCustomer` on OrderRepository if volume grows),
+   sorts newest first (orderDate desc, createdAt tie-break) and
+   fetches each order's lines in parallel. `CustomerOrderEntry`
+   carries `itemCount` = **total quantity across lines** (pieces
+   bought — owner-facing semantic decision; the wizard summary's
+   'Items (n)' stays line count) and `total`. Rule 6: full errors
+   logged at the source (provider catch, once per failure). UI:
+   `app/lib/widgets/customer_order_timeline.dart` (leg8-timeline
+   subagent) — vertical timeline, status-colored dots + connecting
+   rail, monospace order number, status + priority pills,
+   'yyyy-MM-dd · N item(s) · ₹total'; integrated into
+   `customer_preview_page.dart` under an 'Order history' heading.
+   Display-only (no order detail screen — follow-up). Tests: 6
+   provider + 5 widget (incl. deterministic loading via a slow-repo
+   fake and error via a throwing-repo fake). Reviewer: approve with
+   minor issues — all fixed (doc comment, source-level error logging,
+   createdAt tie-break test, loading/error widget tests). Flutter-first;
+   React parity moot when `web/` drops.
 9. **PDF export** (owner decision 2026-12-28, added mid-port): export an
    order as a PDF — **full order document** (shop header, order
    number/date/priority, customer, consultation + prescription, item
