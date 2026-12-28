@@ -47,7 +47,7 @@ void main() {
     expect(find.byType(PremiumBottomNav), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 
-    // The sliding selection pill uses the neon green accent.
+    // The sliding selection pill uses the white accent.
     final pill = tester.widget<DecoratedBox>(
       find.descendant(
         of: find.byType(PremiumBottomNav),
@@ -55,7 +55,7 @@ void main() {
       ),
     );
     final decoration = pill.decoration as BoxDecoration;
-    expect(decoration.color, const Color(0xFF39FF14));
+    expect(decoration.color, const Color(0xFFFFFFFF));
     // Rounded square: 25% of the 40dp pill = 10dp corners.
     expect(decoration.borderRadius, BorderRadius.circular(10));
 

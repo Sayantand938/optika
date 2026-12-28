@@ -24,9 +24,11 @@ class BottomNavItem {
 /// border, soft lifted shadow, and a rounded-square selection pill
 /// (40dp tile, 25% corners — same shape language as the RoundedAvatar)
 /// that **slides** between destinations (AnimatedPositioned) while the
-/// icon crossfades and the label color/weight animate. The selected destination uses
-/// the user-requested neon green accent ([neonAccent]) for the pill
-/// and label, with [onNeonAccent] for the icon on the pill. Tap feedback
+/// icon crossfades and the label color/weight animate. The selected
+/// destination uses the user-requested white accent ([navAccent]) for
+/// the pill, with [onNavAccent] for the icon on the pill; the selected
+/// label is white on dark bars and near-black on light bars so it
+/// stays readable. Tap feedback
 /// is the selection animation itself — no ink ripple (user-requested).
 /// Other colors come from M3 `colorScheme` roles; motion uses M3
 /// emphasized-decelerate timing (300ms ease-out-cubic).
@@ -87,7 +89,7 @@ class PremiumBottomNav extends StatelessWidget {
                       height: _pillSize,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: neonAccent,
+                          color: navAccent,
                           borderRadius:
                               BorderRadius.circular(_pillSize * 0.25),
                         ),
@@ -137,7 +139,7 @@ class PremiumBottomNav extends StatelessWidget {
                       selected ? item.selectedIcon : item.icon,
                       size: 22,
                       color: selected
-                          ? onNeonAccent
+                          ? onNavAccent
                           : scheme.onSurfaceVariant,
                     ),
                   ),
@@ -152,7 +154,9 @@ class PremiumBottomNav extends StatelessWidget {
                   fontWeight:
                       selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
-                      ? neonAccent
+                      ? (scheme.brightness == Brightness.dark
+                          ? navAccent
+                          : onNavAccent)
                       : scheme.onSurfaceVariant,
                 ),
                 child: Text(
