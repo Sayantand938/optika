@@ -17,6 +17,10 @@ class Customer {
   final String ageGroup;
   final String phone1;
   final String? phone2;
+  /// Whether [phone1] is reachable on WhatsApp.
+  final bool phone1HasWhatsapp;
+  /// Whether [phone2] is reachable on WhatsApp.
+  final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
 
@@ -29,6 +33,8 @@ class Customer {
     required this.ageGroup,
     required this.phone1,
     this.phone2,
+    this.phone1HasWhatsapp = false,
+    this.phone2HasWhatsapp = false,
     this.email,
     this.address,
   });
@@ -47,6 +53,10 @@ class CustomerDraft {
   final String ageGroup;
   final String phone1;
   final String? phone2;
+  /// Whether [phone1] is reachable on WhatsApp.
+  final bool phone1HasWhatsapp;
+  /// Whether [phone2] is reachable on WhatsApp.
+  final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
 
@@ -58,6 +68,8 @@ class CustomerDraft {
     required this.ageGroup,
     required this.phone1,
     this.phone2,
+    this.phone1HasWhatsapp = false,
+    this.phone2HasWhatsapp = false,
     this.email,
     this.address,
   });
@@ -70,6 +82,11 @@ class CustomerDraft {
     requireNonEmpty('gender', gender);
     requireNonEmpty('ageGroup', ageGroup);
     requireNonEmpty('phone1', phone1);
+    if (phone2HasWhatsapp &&
+        (phone2 == null || phone2!.trim().isEmpty)) {
+      throw ValidationException(
+          'phone2 must not be empty when marked WhatsApp-active');
+    }
     requireValidEmail('email', email);
   }
 }

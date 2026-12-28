@@ -8,11 +8,24 @@ import '../theme/app_theme.dart';
 /// navy-800. Delete carries the destructive red. [onEdit] is optional:
 /// order rows are delete-only until the wizard port lands, so the Edit
 /// item is omitted when no callback is given.
+///
+/// Callers can inject additional entries via [extraItems] (placed
+/// between Edit and Delete so the destructive action stays last); their
+/// values route to [onExtraSelected]. Used by the person preview screens
+/// for the WhatsApp/Call actions (docs/features/whatsapp_contact.md).
 class KebabMenu extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback onDelete;
+  final List<PopupMenuEntry<String>> extraItems;
+  final void Function(String value)? onExtraSelected;
 
-  const KebabMenu({super.key, this.onEdit, required this.onDelete});
+  const KebabMenu({
+    super.key,
+    this.onEdit,
+    required this.onDelete,
+    this.extraItems = const [],
+    this.onExtraSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -34,32 +47,61 @@ class KebabMenu extends StatelessWidget {
           side: BorderSide(color: AppColors.navy700),
         ),
         onSelected: (value) {
-          if (value == 'edit') onEdit?.call();
-          if (value == 'delete') onDelete();
+          if (value == 'edit') {
+            onEdit?.call();
+          } else if (value == 'delete') {
+            onDelete();
+          } else {
+            onExtraSelected?.call(value);
+          }
         },
         itemBuilder: (context) => [
           if (onEdit != null)
-            PopupMenuItem(
-              value: 'edit',
-              child: _item(Icons.edit_outlined, 'Edit', AppColors.neutral200),
+            menuItem(
+              'edit',
+              Icon(Icons.edit_outlined, size: 16, color: AppColors.neutral200),
+              'Edit',
             ),
-          PopupMenuItem(
-            value: 'delete',
-            child: _item(Icons.delete_outline, 'Delete', AppColors.red400),
+          ...extraItems,
+          menuItem(
+            'delete',
+            Icon(Icons.delete_outline, size: 16, color: AppColors.red400),
+            'Delete',
+            labelColor: AppColors.red400,
           ),
         ],
       ),
     );
   }
 
-  static Widget _item(IconData icon, String label, Color color) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 12),
-        Text(label, style: TextStyle(fontSize: 14, color: color)),
-      ],
+  /// Builds a consistent menu entry: 16px icon, 12px gap, 14px label.
+  /// Public so callers can build [extraItems] that match the built-ins.
+  static PopupMenuItem<String> menuItem(
+    String value,
+    Widget icon,
+    String label, {
+    Color? labelColor,
+  }) {
+    final color = labelColor ?? AppColors.neutral200;
+    return PopupMenuItem(
+      value: value,
+      child: Row(
+        children: [
+          icon,
+          const SizedBox(width: 12),
+          // Expanded + ellipsis: long labels (e.g. "Call +91 98765…")
+          // must not overflow the menu — the test font renders every
+          // glyph full-width, so fixed-size Rows overflow in tests.
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 14, color: color),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

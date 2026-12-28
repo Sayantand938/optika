@@ -19,6 +19,11 @@ class PersonFormController extends ChangeNotifier {
   String salutation;
   String gender;
 
+  /// WhatsApp-active flags, one per phone number (docs/features/
+  /// whatsapp_contact.md). Toggled inline on the phone fields.
+  bool phone1HasWhatsapp = false;
+  bool phone2HasWhatsapp = false;
+
   PersonFormController({
     this.salutation = 'Mr.',
     this.gender = 'Male',
@@ -35,6 +40,18 @@ class PersonFormController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Toggle the WhatsApp flag for a phone number. Phone 2 can only be
+  /// flagged while it has a number — the engine validates the same rule.
+  void toggleWhatsapp(int which) {
+    if (which == 1) {
+      phone1HasWhatsapp = !phone1HasWhatsapp;
+    } else {
+      if (!phone2HasWhatsapp && phone2.text.trim().isEmpty) return;
+      phone2HasWhatsapp = !phone2HasWhatsapp;
+    }
+    notifyListeners();
+  }
+
   /// Pre-fills the shared fields when editing an existing record.
   void loadPerson({
     required String salutation,
@@ -45,7 +62,11 @@ class PersonFormController extends ChangeNotifier {
     String? phone2,
     String? email,
     String? address,
+    bool phone1HasWhatsapp = false,
+    bool phone2HasWhatsapp = false,
   }) {
+    this.phone1HasWhatsapp = phone1HasWhatsapp;
+    this.phone2HasWhatsapp = phone2HasWhatsapp;
     this.salutation = salutation;
     this.gender = gender;
     this.firstName.text = firstName;

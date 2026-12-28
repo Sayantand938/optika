@@ -20,6 +20,8 @@ Customer customerFromRow(Map<String, dynamic> row) => Customer(
   phone2: row['phone2'] as String?,
   email: row['email'] as String?,
   address: row['address'] as String?,
+  phone1HasWhatsapp: row['phone1_has_whatsapp'] as bool? ?? false,
+  phone2HasWhatsapp: row['phone2_has_whatsapp'] as bool? ?? false,
 );
 
 Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
@@ -32,6 +34,8 @@ Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
   'phone2': d.phone2,
   'email': d.email,
   'address': d.address,
+  'phone1_has_whatsapp': d.phone1HasWhatsapp,
+  'phone2_has_whatsapp': d.phone2HasWhatsapp,
 };
 
 // ---------- Consultants ----------
@@ -47,6 +51,8 @@ Consultant consultantFromRow(Map<String, dynamic> row) => Consultant(
   phone2: row['phone2'] as String?,
   email: row['email'] as String?,
   address: row['address'] as String?,
+  phone1HasWhatsapp: row['phone1_has_whatsapp'] as bool? ?? false,
+  phone2HasWhatsapp: row['phone2_has_whatsapp'] as bool? ?? false,
   fees: (row['fees'] as num).toDouble(),
 );
 
@@ -60,6 +66,8 @@ Map<String, dynamic> consultantDraftToRow(ConsultantDraft d) => {
   'phone2': d.phone2,
   'email': d.email,
   'address': d.address,
+  'phone1_has_whatsapp': d.phone1HasWhatsapp,
+  'phone2_has_whatsapp': d.phone2HasWhatsapp,
   'fees': d.fees,
 };
 

@@ -6,7 +6,11 @@ import '../theme/app_theme.dart';
 /// `readOnlyInputClass` Tailwind styles (inputFieldSurface recipe:
 /// neutral-900 fill, hairline border, rounded-lg, white focus ring;
 /// read-only uses the neutral-800 fill).
-InputDecoration darkInputDecoration({String? hintText, bool readOnly = false}) {
+InputDecoration darkInputDecoration({
+  String? hintText,
+  bool readOnly = false,
+  Widget? suffixIcon,
+}) {
   OutlineInputBorder border(Color color, {double width = 1}) =>
       OutlineInputBorder(
         borderRadius: BorderRadius.circular(8),
@@ -20,6 +24,7 @@ InputDecoration darkInputDecoration({String? hintText, bool readOnly = false}) {
         ? AppDecorations.inputFillReadOnly
         : AppDecorations.inputFill,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    suffixIcon: suffixIcon,
     border: border(AppDecorations.hairline),
     enabledBorder: border(AppDecorations.hairline),
     focusedBorder: border(AppDecorations.focusRing, width: 2),
@@ -38,6 +43,9 @@ class AppFormField extends StatelessWidget {
   final bool fullWidth;
   final bool readOnly;
   final String? Function(String?)? validator;
+  /// Trailing widget inside the input — e.g. the inline WhatsApp toggle
+  /// on the phone fields (docs/features/whatsapp_contact.md).
+  final Widget? suffixIcon;
 
   const AppFormField({
     super.key,
@@ -50,6 +58,7 @@ class AppFormField extends StatelessWidget {
     this.fullWidth = false,
     this.readOnly = false,
     this.validator,
+    this.suffixIcon,
   });
 
   @override
@@ -85,6 +94,7 @@ class AppFormField extends StatelessWidget {
           decoration: darkInputDecoration(
             hintText: hintText,
             readOnly: readOnly,
+            suffixIcon: suffixIcon,
           ),
         ),
       ],

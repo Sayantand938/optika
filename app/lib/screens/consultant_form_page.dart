@@ -60,6 +60,8 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
       phone2: existing.phone2,
       email: existing.email,
       address: existing.address,
+      phone1HasWhatsapp: existing.phone1HasWhatsapp,
+      phone2HasWhatsapp: existing.phone2HasWhatsapp,
     );
     _role = existing.role;
     // Preserve fractional fees on edit (no toStringAsFixed(0) rounding).
@@ -98,6 +100,8 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
       phone2: PersonFormController.blankToNull(p.phone2.text),
       email: PersonFormController.blankToNull(p.email.text),
       address: PersonFormController.blankToNull(p.address.text),
+      phone1HasWhatsapp: p.phone1HasWhatsapp,
+      phone2HasWhatsapp: p.phone2HasWhatsapp,
       fees: double.parse(_fees.text.trim()),
     );
     final notifier = ref.read(consultantsProvider.notifier);

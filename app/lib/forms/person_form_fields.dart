@@ -5,6 +5,7 @@ import '../providers/dropdown_options_provider.dart';
 import '../widgets/app_form_field.dart';
 import '../widgets/form_grid.dart';
 import '../widgets/form_select.dart';
+import '../widgets/whatsapp_toggle.dart';
 import 'person_form_controller.dart';
 
 /// Compact field builders shared by the form pages (AGENTS.md Rule 3:
@@ -33,6 +34,7 @@ import 'person_form_controller.dart';
   bool fullWidth = false,
   TextInputType? keyboardType,
   String? Function(String?)? validator,
+  Widget? suffixIcon,
 }) => (
   child: AppFormField(
     label: label,
@@ -43,6 +45,7 @@ import 'person_form_controller.dart';
     fullWidth: fullWidth,
     keyboardType: keyboardType,
     validator: validator,
+    suffixIcon: suffixIcon,
   ),
   fullWidth: fullWidth,
 );
@@ -114,12 +117,20 @@ class PersonFormFields extends ConsumerWidget {
           required: true,
           keyboardType: TextInputType.phone,
           validator: requiredValidator,
+          suffixIcon: WhatsappToggle(
+            active: c.phone1HasWhatsapp,
+            onToggle: () => c.toggleWhatsapp(1),
+          ),
         ),
         inputField(
           'Phone 2',
           c.phone2,
           hint: phone2Hint,
           keyboardType: TextInputType.phone,
+          suffixIcon: WhatsappToggle(
+            active: c.phone2HasWhatsapp,
+            onToggle: () => c.toggleWhatsapp(2),
+          ),
         ),
         inputField(
           'Email',

@@ -14,6 +14,10 @@ class Consultant {
   final String role;
   final String phone1;
   final String? phone2;
+  /// Whether [phone1] is reachable on WhatsApp.
+  final bool phone1HasWhatsapp;
+  /// Whether [phone2] is reachable on WhatsApp.
+  final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
   final double fees;
@@ -27,6 +31,8 @@ class Consultant {
     required this.role,
     required this.phone1,
     this.phone2,
+    this.phone1HasWhatsapp = false,
+    this.phone2HasWhatsapp = false,
     this.email,
     this.address,
     required this.fees,
@@ -44,6 +50,10 @@ class ConsultantDraft {
   final String role;
   final String phone1;
   final String? phone2;
+  /// Whether [phone1] is reachable on WhatsApp.
+  final bool phone1HasWhatsapp;
+  /// Whether [phone2] is reachable on WhatsApp.
+  final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
   final double fees;
@@ -56,6 +66,8 @@ class ConsultantDraft {
     required this.role,
     required this.phone1,
     this.phone2,
+    this.phone1HasWhatsapp = false,
+    this.phone2HasWhatsapp = false,
     this.email,
     this.address,
     required this.fees,
@@ -69,6 +81,11 @@ class ConsultantDraft {
     requireNonEmpty('gender', gender);
     requireNonEmpty('role', role);
     requireNonEmpty('phone1', phone1);
+    if (phone2HasWhatsapp &&
+        (phone2 == null || phone2!.trim().isEmpty)) {
+      throw ValidationException(
+          'phone2 must not be empty when marked WhatsApp-active');
+    }
     requireValidEmail('email', email);
     if (fees < 0) {
       throw ValidationException('fees must not be negative');

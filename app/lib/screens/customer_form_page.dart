@@ -57,6 +57,8 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       phone2: existing.phone2,
       email: existing.email,
       address: existing.address,
+      phone1HasWhatsapp: existing.phone1HasWhatsapp,
+      phone2HasWhatsapp: existing.phone2HasWhatsapp,
     );
     _ageGroup = existing.ageGroup;
     _loadedForId = existing.id;
@@ -81,6 +83,8 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       phone2: PersonFormController.blankToNull(p.phone2.text),
       email: PersonFormController.blankToNull(p.email.text),
       address: PersonFormController.blankToNull(p.address.text),
+      phone1HasWhatsapp: p.phone1HasWhatsapp,
+      phone2HasWhatsapp: p.phone2HasWhatsapp,
     );
     final notifier = ref.read(customersProvider.notifier);
     final existing = _existing;

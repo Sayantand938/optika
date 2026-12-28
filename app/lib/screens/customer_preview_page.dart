@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/contact_actions.dart';
 import '../utils/responsive.dart';
 import '../widgets/app_button.dart';
 import '../widgets/avatar.dart';
@@ -89,6 +90,9 @@ class CustomerPreviewPage extends ConsumerWidget {
                 const Spacer(),
                 KebabMenu(
                   onEdit: onEdit,
+                  extraItems: contactMenuItems(customer.contactPhones),
+                  onExtraSelected: (value) =>
+                      handleContactSelection(value, customer.contactPhones),
                   onDelete: () async {
                     final notifier = ref.read(customersProvider.notifier);
                     final messenger = ScaffoldMessenger.of(context);
