@@ -97,6 +97,34 @@ const navAccent = Color(0xFFFFFFFF);
 /// where white text would be unreadable).
 const onNavAccent = Color(0xFF0A0A0A);
 
+/// Eye-soothing avatar palette — soft, desaturated pastels (low
+/// saturation, no glare on light or dark/OLED backgrounds). Assigned
+/// deterministically by hashing the avatar text, so each person keeps
+/// their color across sessions and themes.
+const avatarPalette = <Color>[
+  Color(0xFFA8C3A0), // soft sage
+  Color(0xFFA3B8CC), // dusty blue
+  Color(0xFFC3B2D9), // muted lavender
+  Color(0xFFE3C9A8), // warm sand
+  Color(0xFFE0B4B8), // soft rose
+  Color(0xFF9FC5C0), // muted teal
+  Color(0xFFE6D9A8), // soft butter
+  Color(0xFFC9A9B8), // dusty mauve
+];
+
+/// Dark neutral text on the pastel avatar tiles.
+const avatarTextColor = Color(0xFF2E2E2E);
+
+/// Deterministic pastel pick for an avatar's initials — stable across
+/// runs (plain code-unit hash, not String.hashCode).
+Color avatarColorFor(String text) {
+  var h = 0;
+  for (final c in text.codeUnits) {
+    h = (h * 31 + c) & 0x7FFFFFFF;
+  }
+  return avatarPalette[h % avatarPalette.length];
+}
+
 /// Builds the app ThemeData from a color scheme. Stock M3 throughout;
 /// the compact bottom navigation's premium styling lives in
 /// [PremiumBottomNav] (lib/widgets/premium_bottom_nav.dart), not here.

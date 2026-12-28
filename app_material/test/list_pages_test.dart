@@ -1,4 +1,5 @@
 import 'package:app_material/app.dart';
+import 'package:app_material/theme/app_theme.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:app_material/widgets/rounded_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,6 +87,8 @@ void main() {
     final decoration = container.decoration! as BoxDecoration;
     // 25% of the default 40dp size = 10dp corner radius.
     expect(decoration.borderRadius, BorderRadius.circular(10));
+    // Colorful but eye-soothing: one of the soft pastel palette.
+    expect(avatarPalette, contains(decoration.color));
   });
 
   testWidgets('consultants list renders via the More sheet', (tester) async {

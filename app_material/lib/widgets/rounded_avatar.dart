@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 /// Rounded-square initials avatar — user-requested exception to the
 /// stock-widgets rule (like [PremiumBottomNav]). A square tile with a
-/// 25% corner radius (10dp at the default 40dp size) showing initials,
-/// colored from M3 roles exactly like the stock CircleAvatar it
-/// replaces (primaryContainer fill, onPrimaryContainer text).
+/// 25% corner radius (10dp at the default 40dp size) showing initials.
+/// Fill comes from the eye-soothing pastel [avatarPalette], picked
+/// deterministically from the initials so each person keeps their
+/// color; text is the dark [avatarTextColor] for contrast.
 class RoundedAvatar extends StatelessWidget {
   const RoundedAvatar({super.key, required this.text, this.size = 40});
 
@@ -13,19 +16,18 @@ class RoundedAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: scheme.primaryContainer,
+        color: avatarColorFor(text),
         borderRadius: BorderRadius.circular(size * 0.25),
       ),
       child: Center(
         child: Text(
           text,
           style: TextStyle(
-            color: scheme.onPrimaryContainer,
+            color: avatarTextColor,
             fontWeight: FontWeight.w600,
             fontSize: size * 0.4,
           ),
