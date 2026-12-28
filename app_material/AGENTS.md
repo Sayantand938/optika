@@ -25,8 +25,8 @@ conflicts with the root file inside `app_material/`, this file wins.
   providers.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
-  exceptions are the brand seed, the monochrome palette constants and
-  the white nav accent, all in `lib/theme/app_theme.dart`.
+  exceptions are the brand seed, the monochrome + OLED palette
+  constants and the white nav accent, all in `lib/theme/app_theme.dart`.
 - Dynamic color (wallpaper-derived, Android 12+) via `package:
   dynamic_color`; brand-seed fallback on other platforms. Light + dark
   both follow the system.

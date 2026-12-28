@@ -14,7 +14,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('monochrome toggle switches the color scheme to black',
+  testWidgets('palette button cycles system -> monochrome -> oled',
       (tester) async {
     await pump(tester);
 
@@ -22,22 +22,35 @@ void main() {
         tester.widget<MaterialApp>(find.byType(MaterialApp));
     expect(app().theme!.colorScheme.primary, isNot(const Color(0xFF000000)));
 
-    await tester.tap(find.byTooltip('Use monochrome palette'));
+    // system -> monochrome: black primary (light), white (dark).
+    await tester.tap(find.byTooltip('Change color palette'));
     await tester.pumpAndSettle();
-
-    expect(
-      app().theme!.colorScheme.primary,
-      const Color(0xFF000000),
-    );
+    expect(app().theme!.colorScheme.primary, const Color(0xFF000000));
     expect(
       app().darkTheme!.colorScheme.primary,
       const Color(0xFFFFFFFF),
     );
 
-    // Toggle back.
-    await tester.tap(find.byTooltip('Use system palette'));
+    // monochrome -> oled: pure black dark surface, pure white light.
+    await tester.tap(find.byTooltip('Change color palette'));
+    await tester.pumpAndSettle();
+    expect(
+      app().darkTheme!.colorScheme.surface,
+      const Color(0xFF000000),
+    );
+    expect(
+      app().theme!.colorScheme.surface,
+      const Color(0xFFFFFFFF),
+    );
+
+    // oled -> system: back to the seeded scheme.
+    await tester.tap(find.byTooltip('Change color palette'));
     await tester.pumpAndSettle();
     expect(app().theme!.colorScheme.primary, isNot(const Color(0xFF000000)));
+    expect(
+      app().darkTheme!.colorScheme.surface,
+      isNot(const Color(0xFF000000)),
+    );
   });
 
   testWidgets('compact width uses the premium floating bottom nav',

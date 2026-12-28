@@ -7,9 +7,9 @@ import 'theme/app_theme.dart';
 import 'widgets/app_shell.dart';
 
 /// Root composition — stock M3 theming only. The palette provider
-/// chooses between dynamic color (wallpaper on Android 12+, brand-seed
-/// fallback elsewhere) and the monochrome black-and-white scheme.
-/// Light and dark both follow the system.
+/// cycles three palettes: dynamic color (wallpaper on Android 12+,
+/// brand-seed fallback elsewhere), monochrome black-and-white, and
+/// true OLED black & white. Light and dark both follow the system.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
@@ -25,15 +25,18 @@ class _OptikaRoot extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = ref.watch(paletteProvider);
-    final monochrome = palette == AppPalette.monochrome;
     return DynamicColorBuilder(
       builder: (lightDynamic, darkDynamic) {
-        final light = monochrome
-            ? monochromeLightScheme()
-            : (lightDynamic ?? fallbackLightScheme());
-        final dark = monochrome
-            ? monochromeDarkScheme()
-            : (darkDynamic ?? fallbackDarkScheme());
+        final light = switch (palette) {
+          AppPalette.system => lightDynamic ?? fallbackLightScheme(),
+          AppPalette.monochrome => monochromeLightScheme(),
+          AppPalette.oled => oledLightScheme(),
+        };
+        final dark = switch (palette) {
+          AppPalette.system => darkDynamic ?? fallbackDarkScheme(),
+          AppPalette.monochrome => monochromeDarkScheme(),
+          AppPalette.oled => oledDarkScheme(),
+        };
         return MaterialApp(
           title: 'Optika',
           debugShowCheckedModeBanner: false,

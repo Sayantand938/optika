@@ -39,19 +39,16 @@ class AppShell extends ConsumerWidget {
         title: Text(destination.label),
         actions: [
           IconButton(
-            tooltip: palette == AppPalette.monochrome
-                ? 'Use system palette'
-                : 'Use monochrome palette',
+            tooltip: 'Change color palette',
             icon: Icon(
-              palette == AppPalette.monochrome
-                  ? Icons.palette
-                  : Icons.contrast,
+              switch (palette) {
+                AppPalette.system => Icons.contrast,
+                AppPalette.monochrome => Icons.invert_colors,
+                AppPalette.oled => Icons.dark_mode,
+              },
             ),
-            onPressed: () => ref.read(paletteProvider.notifier).select(
-              palette == AppPalette.monochrome
-                  ? AppPalette.system
-                  : AppPalette.monochrome,
-            ),
+            onPressed: () =>
+                ref.read(paletteProvider.notifier).cycle(),
           ),
         ],
       ),
