@@ -1,4 +1,5 @@
 import 'package:app_material/app.dart';
+import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,9 +20,11 @@ void main() {
     return (appBar.title! as Text).data!;
   }
 
-  testWidgets('compact width shows the bottom NavigationBar', (tester) async {
+  testWidgets('compact width shows the premium floating bottom nav',
+      (tester) async {
     await pump(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(PremiumBottomNav), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
     expect(find.byType(NavigationRail), findsNothing);
     expect(appBarTitle(tester), 'Dashboard');
   });
@@ -31,7 +34,7 @@ void main() {
     await pump(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(PremiumBottomNav),
         matching: find.text('Orders'),
       ),
     );
@@ -44,7 +47,7 @@ void main() {
     await pump(tester);
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(PremiumBottomNav),
         matching: find.text('More'),
       ),
     );
@@ -63,7 +66,7 @@ void main() {
       (tester) async {
     await pump(tester, size: const Size(800, 600));
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(PremiumBottomNav), findsNothing);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(appBarTitle(tester), 'Settings');

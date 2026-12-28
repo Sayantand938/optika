@@ -1,4 +1,5 @@
 import 'package:app_material/app.dart';
+import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,7 @@ void main() {
   Future<void> openCustomers(WidgetTester tester) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(PremiumBottomNav),
         matching: find.text('Customers'),
       ),
     );
@@ -29,7 +30,7 @@ void main() {
   Future<void> openConsultants(WidgetTester tester) async {
     await tester.tap(
       find.descendant(
-        of: find.byType(NavigationBar),
+        of: find.byType(PremiumBottomNav),
         matching: find.text('More'),
       ),
     );

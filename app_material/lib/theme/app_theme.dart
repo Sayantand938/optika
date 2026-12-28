@@ -44,37 +44,10 @@ ColorScheme monochromeDarkScheme() => ColorScheme.fromSeed(
 /// shape (shape-medium, 12dp) so all surfaces read as one family.
 const surfaceCornerRadius = Radius.circular(12);
 
-/// Builds the app ThemeData from a color scheme. Component theme data
-/// stays stock M3 — only role-based tuning (no hardcoded colors):
-/// a slimmer, tonal bottom navigation bar with a strong selected
-/// indicator and emphasized selected label.
+/// Builds the app ThemeData from a color scheme. Stock M3 throughout;
+/// the compact bottom navigation's premium styling lives in
+/// [PremiumBottomNav] (lib/widgets/premium_bottom_nav.dart), not here.
 ThemeData buildAppTheme(ColorScheme scheme) => ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      navigationBarTheme: NavigationBarThemeData(
-        height: 72,
-        elevation: 2,
-        shadowColor: scheme.shadow.withValues(alpha: 0.08),
-        backgroundColor: scheme.surfaceContainer,
-        indicatorColor: scheme.primaryContainer,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        iconTheme: WidgetStateProperty.resolveWith(
-          (states) => IconThemeData(
-            color: states.contains(WidgetState.selected)
-                ? scheme.onPrimaryContainer
-                : scheme.onSurfaceVariant,
-          ),
-        ),
-        labelTextStyle: WidgetStateProperty.resolveWith(
-          (states) => TextStyle(
-            fontSize: 12,
-            fontWeight: states.contains(WidgetState.selected)
-                ? FontWeight.w700
-                : FontWeight.w500,
-            color: states.contains(WidgetState.selected)
-                ? scheme.primary
-                : scheme.onSurfaceVariant,
-          ),
-        ),
-      ),
     );

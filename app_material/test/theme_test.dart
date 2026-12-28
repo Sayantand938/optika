@@ -1,9 +1,10 @@
 import 'package:app_material/app.dart';
+import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Theme tests — monochrome palette toggle (AppBar action) and the
-/// tuned bottom NavigationBar theme data.
+/// custom premium bottom navigation at compact width.
 void main() {
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -39,24 +40,22 @@ void main() {
     expect(app().theme!.colorScheme.primary, isNot(const Color(0xFF000000)));
   });
 
-  testWidgets('bottom navigation bar uses the tuned theme data',
+  testWidgets('compact width uses the premium floating bottom nav',
       (tester) async {
     await pump(tester);
 
-    final element = tester.element(find.byType(NavigationBar));
-    final theme = Theme.of(element);
-    expect(theme.navigationBarTheme.height, 72);
-    expect(
-      theme.navigationBarTheme.backgroundColor,
-      theme.colorScheme.surfaceContainer,
+    expect(find.byType(PremiumBottomNav), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+
+    // Destinations are tappable through the custom bar.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PremiumBottomNav),
+        matching: find.text('Customers'),
+      ),
     );
-    expect(
-      theme.navigationBarTheme.indicatorColor,
-      theme.colorScheme.primaryContainer,
-    );
-    expect(
-      theme.navigationBarTheme.labelBehavior,
-      NavigationDestinationLabelBehavior.alwaysShow,
-    );
+    await tester.pumpAndSettle();
+    final appBar = tester.widget<AppBar>(find.byType(AppBar));
+    expect((appBar.title! as Text).data, 'Customers');
   });
 }

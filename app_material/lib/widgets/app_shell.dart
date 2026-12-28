@@ -7,11 +7,12 @@ import '../providers/palette_provider.dart';
 import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
 import '../screens/products_page.dart';
+import 'premium_bottom_nav.dart';
 
 /// Adaptive M3 app shell — stock Material widgets only.
 ///
 /// Window size classes (M3 canonical):
-/// - compact (<600dp): bottom [NavigationBar] with the primary
+/// - compact (<600dp): floating [PremiumBottomNav] with the primary
 ///   destinations plus a More sheet for the rest;
 /// - medium (600–839dp): [NavigationRail] with all destinations;
 /// - expanded (>=840dp): extended [NavigationRail].
@@ -80,22 +81,23 @@ class AppShell extends ConsumerWidget {
         ],
       ),
       bottomNavigationBar: compact
-          ? NavigationBar(
-              selectedIndex: _bottomBarIndex(destination, primary),
-              onDestinationSelected: (i) =>
-                  _onBottomBarTap(context, ref, i, primary),
-              destinations: [
+          ? PremiumBottomNav(
+              items: [
                 for (final d in primary)
-                  NavigationDestination(
-                    icon: Icon(d.icon),
-                    selectedIcon: Icon(d.selectedIcon),
+                  BottomNavItem(
+                    icon: d.icon,
+                    selectedIcon: d.selectedIcon,
                     label: d.label,
                   ),
-                const NavigationDestination(
-                  icon: Icon(Icons.more_horiz),
+                const BottomNavItem(
+                  icon: Icons.more_horiz,
+                  selectedIcon: Icons.more_horiz,
                   label: 'More',
                 ),
               ],
+              selectedIndex: _bottomBarIndex(destination, primary),
+              onDestinationSelected: (i) =>
+                  _onBottomBarTap(context, ref, i, primary),
             )
           : null,
     );

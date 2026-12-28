@@ -13,9 +13,12 @@ conflicts with the root file inside `app_material/`, this file wins.
   NavigationRail, FilledButton/OutlinedButton/TextButton, TextField,
   Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
   buttons/cards/badges. Component theme *data* tuned purely from
-  `colorScheme` roles (e.g. `NavigationBarThemeData` in
-  `lib/theme/app_theme.dart`) is allowed when the user asks for
-  visual polish.
+  `colorScheme` roles is allowed when the user asks for visual polish.
+- **Exception (user-requested):** the compact bottom navigation is a
+  custom component — `PremiumBottomNav` in
+  `lib/widgets/premium_bottom_nav.dart`, a floating pill bar with
+  M3-role colors and M3 emphasized-decelerate motion. Every other
+  screen stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
