@@ -24,6 +24,7 @@ class InMemoryAppointmentRepository implements AppointmentRepository {
   @override
   Future<Appointment> create(AppointmentDraft draft) async {
     draft.validate();
+    requireNoDoubleBooking(_records, draft);
     final appointment = Appointment(
       id: const Uuid().v4(),
       date: draft.date,
@@ -43,6 +44,11 @@ class InMemoryAppointmentRepository implements AppointmentRepository {
     final index = _records.indexWhere((a) => a.id == id);
     if (index == -1) throw NotFoundException('Appointment not found: $id');
     final current = _records[index];
+    // Only a scheduled record can double-book after the update —
+    // terminal records keep their status and free their slot.
+    if (current.status == AppointmentStatus.scheduled) {
+      requireNoDoubleBooking(_records, draft, excludeId: id);
+    }
     final updated = Appointment(
       id: id,
       date: draft.date,

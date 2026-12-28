@@ -91,12 +91,55 @@ class AppointmentDraft {
 
   /// Throws [ValidationException] if any business rule is violated.
   ///
-  /// Past dates are allowed (recording a walk-in after the fact);
-  /// double-booking prevention is deliberately out of scope for v1
-  /// (docs/features/appointments.md).
+  /// Past dates are allowed (recording a walk-in after the fact).
+  /// Double-booking prevention is a cross-record rule and lives in
+  /// [requireNoDoubleBooking], enforced by the repository layer.
   void validate() {
     requireNonEmpty('timeSlot', timeSlot);
     requireNonEmpty('customerId', customerId);
     requireNonEmpty('consultantId', consultantId);
   }
+}
+
+/// Throws [ValidationException] if [draft] would double-book the
+/// consultant: another **scheduled** appointment already exists for the
+/// same consultant on the same date (compared date-only) in the same
+/// time slot.
+///
+/// Cancelled and completed appointments never block — their slots are
+/// free again. [excludeId] skips one record (the appointment being
+/// edited on update, so a record never conflicts with itself).
+///
+/// Cross-record rule: the draft alone cannot see other appointments,
+/// so the repository layer loads the candidate records and calls this
+/// on every create/update (docs/features/appointments.md). Customer-side
+/// double-booking (same customer in two slots at once) is a possible
+/// extension, deliberately not part of this rule.
+void requireNoDoubleBooking(
+  List<Appointment> existing,
+  AppointmentDraft draft, {
+  String? excludeId,
+}) {
+  for (final a in existing) {
+    if (a.id == excludeId) continue;
+    if (a.status != AppointmentStatus.scheduled) continue;
+    if (a.consultantId != draft.consultantId) continue;
+    if (!_sameDay(a.date, draft.date)) continue;
+    if (a.timeSlot != draft.timeSlot) continue;
+    throw ValidationException(
+      'Double booking: this consultant already has a scheduled '
+      'appointment at ${a.timeSlot} on ${_formatDay(a.date)}',
+    );
+  }
+}
+
+bool _sameDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+String _formatDay(DateTime d) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
 }

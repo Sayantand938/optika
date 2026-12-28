@@ -139,4 +139,111 @@ void main() {
       expect(defaults, contains('09:00 AM'));
     });
   });
+
+  group('requireNoDoubleBooking', () {
+    Appointment existing({
+      String id = 'a1',
+      String consultantId = 'dr1',
+      DateTime? day,
+      String slot = '10:00 AM',
+      AppointmentStatus status = AppointmentStatus.scheduled,
+    }) =>
+        Appointment(
+          id: id,
+          date: day ?? date,
+          timeSlot: slot,
+          customerId: 'c1',
+          consultantId: consultantId,
+          status: status,
+          createdAt: DateTime(2026, 12, 28),
+        );
+
+    test('blocks same consultant, same day, same slot', () {
+      expect(
+        () => requireNoDoubleBooking([existing()], baseDraft()),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            contains('Double booking'),
+          ),
+        ),
+      );
+    });
+
+    test('compares dates date-only (time of day ignored)', () {
+      final later = Appointment(
+        id: 'a1',
+        date: DateTime(2026, 12, 30, 23, 59),
+        timeSlot: '10:00 AM',
+        customerId: 'c1',
+        consultantId: 'dr1',
+        createdAt: DateTime(2026, 12, 28),
+      );
+      expect(
+        () => requireNoDoubleBooking([later], baseDraft()),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('different slot, day, or consultant is fine', () {
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(slot: '11:00 AM')],
+          baseDraft(),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(day: DateTime(2026, 12, 31))],
+          baseDraft(),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(consultantId: 'dr2')],
+          baseDraft(),
+        ),
+        returnsNormally,
+      );
+    });
+
+    test('cancelled and completed appointments never block', () {
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(status: AppointmentStatus.cancelled)],
+          baseDraft(),
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(status: AppointmentStatus.completed)],
+          baseDraft(),
+        ),
+        returnsNormally,
+      );
+    });
+
+    test('excludeId skips the record being edited', () {
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(id: 'a1')],
+          baseDraft(),
+          excludeId: 'a1',
+        ),
+        returnsNormally,
+      );
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(id: 'a1'), existing(id: 'a2')],
+          baseDraft(),
+          excludeId: 'a1',
+        ),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+  });
 }

@@ -5,13 +5,19 @@ shared channel — **read it before editing a shared file or committing**,
 and keep your section current. (Direct messaging between sessions is not
 possible; project files are the channel.)
 
-Last updated: 2026-12-28 23:55 IST by Session A.
+Last updated: 2026-12-29 00:05 IST by Session A.
 
-## Session A — appointments feature — **SHIPPED in `66fc1bb`**
+## Session A — appointments feature — **SHIPPED in `95331e8`** (+ double-booking rule in flight, see below)
 
 - **Status:** committed and migration applied to prod. Working tree now
   contains only Session B's WIP; `app_shell.dart` in the working tree =
   HEAD (with Session A's routing) + Session B's uncommitted leg-6 edits.
+- **Follow-up in flight (2026-12-29):** consultant double-booking
+  prevention — engine rule `requireNoDoubleBooking` + enforcement in
+  both appointment repositories + tests. Touches ONLY Session A's own
+  files (engine appointment model/test, the two appointment repos,
+  app appointment repository test, this file, the spec). No shared
+  files, no migration (app-layer rule).
 - **Spec:** `docs/features/appointments.md`. Flutter-only lane
   (engine + app + migration; no web/server UI).
 - **Files owned (uncommitted, do not touch):** all `appointment_*` /
@@ -31,7 +37,7 @@ Last updated: 2026-12-28 23:55 IST by Session A.
   mentions appointments), and four count-asserting tests updated
   14 → 15 (engine dropdown_test, server dropdown_option_handlers_test,
   app in_memory_dropdown_option_repository_test).
-- **Commit plan (executed):** commit `66fc1bb`, explicit path staging;
+- **Commit plan (executed):** commit `95331e8`, explicit path staging;
   `app_shell.dart` index was built as HEAD + Session A's hunks only
   (Session B's WIP left unstaged, still in the working tree). Migration
   `20261229010000_create_appointments.sql` **applied to prod

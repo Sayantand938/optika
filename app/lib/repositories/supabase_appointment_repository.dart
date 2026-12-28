@@ -3,6 +3,7 @@ import 'package:supabase/supabase.dart';
 
 import 'appointment_mappers.dart';
 import 'dropdown_membership.dart';
+import 'order_mappers.dart' show dateOnly;
 import 'postgrest_errors.dart';
 
 /// Supabase-backed [AppointmentRepository] for the Flutter app.
@@ -55,6 +56,7 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
     await requireMembers(_dropdowns, {
       'appointment_time_slot': draft.timeSlot,
     });
+    await _requireNoDoubleBooking(draft);
     try {
       final row = await _client
           .from(_table)
@@ -73,6 +75,15 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
     await requireMembers(_dropdowns, {
       'appointment_time_slot': draft.timeSlot,
     });
+    final current = await getById(id);
+    if (current == null) {
+      throw NotFoundException('Appointment not found: $id');
+    }
+    // Only a scheduled record can double-book after the update —
+    // terminal records keep their status and free their slot.
+    if (current.status == AppointmentStatus.scheduled) {
+      await _requireNoDoubleBooking(draft, excludeId: id);
+    }
     try {
       final row = await _client
           .from(_table)
@@ -126,6 +137,31 @@ class SupabaseAppointmentRepository implements AppointmentRepository {
       if (row == null) {
         throw NotFoundException('Appointment not found: $id');
       }
+    } on PostgrestException catch (e) {
+      rethrowAsValidation(e);
+    }
+  }
+
+  /// Loads the consultant's scheduled appointments on the draft's date
+  /// and applies the engine double-booking rule — the query narrows the
+  /// candidates, the engine rule ([requireNoDoubleBooking]) makes the
+  /// final call and owns the error message. App-layer enforcement,
+  /// same pattern as dropdown membership (docs/features/
+  /// appointments.md); the small-shop write volume makes the
+  /// check-then-write race acceptable.
+  Future<void> _requireNoDoubleBooking(
+    AppointmentDraft draft, {
+    String? excludeId,
+  }) async {
+    try {
+      final rows = await _client
+          .from(_table)
+          .select()
+          .eq('consultant_id', draft.consultantId)
+          .eq('appointment_date', dateOnly(draft.date))
+          .eq('status', AppointmentStatus.scheduled.label);
+      final candidates = rows.map(appointmentFromRow).toList();
+      requireNoDoubleBooking(candidates, draft, excludeId: excludeId);
     } on PostgrestException catch (e) {
       rethrowAsValidation(e);
     }

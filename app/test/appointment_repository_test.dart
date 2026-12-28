@@ -7,11 +7,16 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final date = DateTime(2026, 12, 30);
 
-  AppointmentDraft draft({String slot = '10:00 AM'}) => AppointmentDraft(
-        date: date,
+  AppointmentDraft draft({
+    String slot = '10:00 AM',
+    String consultantId = 'dr1',
+    DateTime? day,
+  }) =>
+      AppointmentDraft(
+        date: day ?? date,
         timeSlot: slot,
         customerId: 'c1',
-        consultantId: 'dr1',
+        consultantId: consultantId,
       );
 
   group('create', () {
@@ -135,6 +140,65 @@ void main() {
         repo.delete('nope'),
         throwsA(isA<NotFoundException>()),
       );
+    });
+  });
+
+  group('double-booking prevention', () {
+    test('create blocks same consultant, day and slot', () async {
+      final repo = InMemoryAppointmentRepository();
+      await repo.create(draft());
+      await expectLater(
+        repo.create(draft()),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            contains('Double booking'),
+          ),
+        ),
+      );
+    });
+
+    test('create allows a different consultant or slot', () async {
+      final repo = InMemoryAppointmentRepository();
+      await repo.create(draft());
+      await repo.create(draft(consultantId: 'dr2'));
+      await repo.create(draft(slot: '11:00 AM'));
+      expect(await repo.list(), hasLength(3));
+    });
+
+    test('cancelled appointments free their slot', () async {
+      final repo = InMemoryAppointmentRepository();
+      final a = await repo.create(draft());
+      await repo.setStatus(a.id, AppointmentStatus.cancelled);
+      await repo.create(draft()); // same slot re-booked
+      expect(await repo.list(), hasLength(2));
+    });
+
+    test('update never conflicts with itself', () async {
+      final repo = InMemoryAppointmentRepository();
+      final a = await repo.create(draft());
+      final updated = await repo.update(a.id, draft());
+      expect(updated.timeSlot, '10:00 AM');
+    });
+
+    test('update blocks moving onto another scheduled appointment', () async {
+      final repo = InMemoryAppointmentRepository();
+      await repo.create(draft()); // dr1, 30 Dec, 10:00 AM
+      final b = await repo.create(draft(slot: '11:00 AM'));
+      await expectLater(
+        repo.update(b.id, draft()), // move b onto the taken 10:00 slot
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('terminal records keep their slot free on update', () async {
+      final repo = InMemoryAppointmentRepository();
+      final a = await repo.create(draft());
+      await repo.setStatus(a.id, AppointmentStatus.completed);
+      await repo.create(draft()); // slot re-booked by another record
+      final updated = await repo.update(a.id, draft());
+      expect(updated.status, AppointmentStatus.completed);
     });
   });
 }

@@ -39,6 +39,17 @@ The **time slot** is the 15th managed dropdown
 can edit slots in Settings → Dropdowns; membership is enforced at the
 repository layer like the other managed labels.
 
+**Double-booking prevention** (added 2026-12-28): the engine rule
+`requireNoDoubleBooking` throws when a create/update would give a
+consultant two **scheduled** appointments on the same date
+(date-only comparison) in the same time slot. Cancelled/completed
+records never block (their slots are free); updates exclude the record
+being edited; terminal records skip the check entirely (update
+preserves their status, so they cannot double-book). Enforced at the
+repository layer on every create/update — an app-layer rule like
+dropdown membership, no DB constraint; the form surfaces the message
+as a SnackBar through the existing ValidationException path.
+
 ## 3. Persistence
 
 New `public.appointments` table (migration
@@ -57,9 +68,9 @@ seeded with mock data — never the server HTTP API.
 
 ## 4. Explicitly out of scope (v1)
 
-- **Double-booking prevention** (two scheduled appointments for the
-  same consultant at the same date + slot) — natural follow-up; needs
-  a cross-record rule at the repository layer.
+- **Customer-side double-booking** (the same customer booked into two
+  slots at once) — the consultant-side rule is implemented; the
+  customer variant is the same shape if ever wanted.
 - Reminders / SMS / WhatsApp notifications for appointments.
 - Recurring appointments.
 - Server lane endpoints (Flutter-only feature; web/ is retired).
