@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT EDIT.
 // ignore_for_file: unnecessary_getters_setters
-// Source: web/src/index.css (@theme base + [data-theme=...] blocks).
+// Source: app/tool/design_tokens.css (@theme base + [data-theme=...] blocks).
 // Regenerate with: dart run tool/generate_app_tokens.dart  (from the app/ directory)
 
 import 'package:material_ui/material_ui.dart';
@@ -76,8 +76,8 @@ class AppPalette {
   final Color white;
 }
 
-/// The selectable themes, generated from web/src/index.css.
-/// Map keys match the web data-theme attribute values.
+/// The selectable themes, generated from the token file.
+/// Map keys match the data-theme ids in the token file.
 abstract final class AppThemePresets {
   static const navy = AppPalette(
     isLight: false,

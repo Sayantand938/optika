@@ -1,4 +1,4 @@
-// Generates app/lib/theme/app_tokens.dart from web/src/index.css:
+// Generates app/lib/theme/app_tokens.dart from app/tool/design_tokens.css:
 // the @theme base block (the 'navy' default) plus every
 // [data-theme='...'] override block, merged over the base. Pure Dart
 // (dart:io only). Run from anywhere:
@@ -6,13 +6,13 @@
 import 'dart:io';
 
 void main() {
-  // Resolve the repo root from this script's own location, independent of
-  // the current working directory:
+  // Resolve paths from this script's own location, independent of the
+  // current working directory:
   //   <root>/app/tool/generate_app_tokens.dart
   //   script file -> tool/ (1) -> app/ (2) -> <root> (3)
   final scriptFile = File(Platform.script.toFilePath());
   final root = scriptFile.parent.parent.parent;
-  final cssFile = File('${root.path}/web/src/index.css');
+  final cssFile = File('${scriptFile.parent.path}/design_tokens.css');
   final outFile = File('${root.path}/app/lib/theme/app_tokens.dart');
 
   if (!cssFile.existsSync()) {
@@ -113,7 +113,8 @@ void main() {
     ..writeln('// GENERATED CODE - DO NOT EDIT.')
     ..writeln('// ignore_for_file: unnecessary_getters_setters')
     ..writeln(
-      '// Source: web/src/index.css (@theme base + [data-theme=...] blocks).',
+      '// Source: app/tool/design_tokens.css '
+      '(@theme base + [data-theme=...] blocks).',
     )
     ..writeln(
       '// Regenerate with: dart run tool/generate_app_tokens.dart  '
@@ -143,8 +144,8 @@ void main() {
   buffer
     ..writeln('}')
     ..writeln()
-    ..writeln('/// The selectable themes, generated from web/src/index.css.')
-    ..writeln('/// Map keys match the web data-theme attribute values.')
+    ..writeln('/// The selectable themes, generated from the token file.')
+    ..writeln('/// Map keys match the data-theme ids in the token file.')
     ..writeln('abstract final class AppThemePresets {');
   for (final id in themeIds) {
     final t = themes[id]!;
