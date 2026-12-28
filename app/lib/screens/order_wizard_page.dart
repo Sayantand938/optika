@@ -10,11 +10,12 @@ import '../widgets/wizard_card.dart';
 import '../widgets/wizard_stepper.dart';
 import 'order_step_consultation.dart';
 import 'order_step_customer.dart';
+import 'order_step_products.dart';
 
 /// New-order wizard shell — port of web/src/components/OrderWizardPage.tsx.
 /// Back button, 'New Order' title, 'Step X of 5' counter and the
 /// stepper; the content switches on [OrderWizardState.currentStep].
-/// Steps 3-5 are placeholders until their port legs land — they are
+/// Steps 4-5 are placeholders until their port legs land — they are
 /// marked "(soon)" in the stepper via `WizardStep.implemented == false`.
 class OrderWizardPage extends ConsumerWidget {
   final VoidCallback onExit;
@@ -24,7 +25,7 @@ class OrderWizardPage extends ConsumerWidget {
   static const _steps = [
     WizardStep(id: 'customer', label: 'Customer & Date'),
     WizardStep(id: 'consultation', label: 'Consultation'),
-    WizardStep(id: 'products', label: 'Products', implemented: false),
+    WizardStep(id: 'products', label: 'Products'),
     WizardStep(id: 'billing', label: 'Billing', implemented: false),
     WizardStep(id: 'summary', label: 'Summary', implemented: false),
   ];
@@ -39,7 +40,7 @@ class OrderWizardPage extends ConsumerWidget {
       child: SingleChildScrollView(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
+            constraints: const BoxConstraints(maxWidth: 1024),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -77,6 +78,8 @@ class OrderWizardPage extends ConsumerWidget {
         return const OrderStepCustomer();
       case 2:
         return const OrderStepConsultation();
+      case 3:
+        return const OrderStepProducts();
       default:
         return _placeholder(wizard, notifier);
     }

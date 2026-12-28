@@ -157,16 +157,61 @@ the server stays as React's engine bridge.
    bundle a monospace asset + pubspec entry — another agent owns
    pubspec.yaml concurrently). Re-verification verdict: **approve**
    (all 7 fixes confirmed).
-6. **Step 3** — product picker with the **faceted filter bar**: port
-   `web/src/utils/productFilters.ts` to `app/lib/utils/product_filters.dart`
-   (pure Dart, unit-tested: cascading options, narrowing, prefill,
-   numeric-aware index sort) + frame/lens toggle + order lines with
-   quantity controls. Verify: unit + widget tests + Marionette.
+6. **Step 3** — product picker with the **faceted filter bar** — DONE
+   (2026-12-28, uncommitted at time of writing). Files:
+   `app/lib/utils/product_filters.dart` (pure Dart port of
+   productFilters.ts: FilterField<T>, cascading availableOptions with
+   own-value inclusion, numeric-aware compareOptions, filtersFromProduct),
+   `app/lib/utils/order_format.dart` (formatINR, en-IN grouping,
+   carry-safe 2-decimal rounding), `app/lib/providers/order_items_provider.dart`
+   (port of useOrderItemsStore.ts — lines persist immediately, reload
+   after each mutation with its own error handling), `app/lib/widgets/product_filter_bar.dart`
+   + `product_picker.dart` + `product_picker_row.dart` (ports of
+   ProductFilterBar/ProductPicker; row extracted for Rule 3 headroom;
+   Add disables when the selected product left the catalogue),
+   `app/lib/screens/order_step_products.dart` (port of
+   OrderStepProducts.tsx; compact 28px steppers for narrow screens;
+   two-panel layout at >=1024px — wizard page widened from 720 to 1024
+   to match React max-w-5xl so the side-by-side layout actually renders).
+   Built with two parallel nano-coder subagents (filter bar; picker) +
+   main-session domain core/screen/wiring. Verification: 43/43 leg-6
+   tests, analyze clean on all leg-6 files, reviewer "approve with
+   minor issues" — findings fixed (dead 1024px branch, 300-line picker
+   extracted, fraction rounding-carry, reload-error mislabeling,
+   silent Add no-op, narrow-screen stepper overflow, error-path tests
+   added); accepted: compareTo vs localeCompare (catalogue values
+   consistently cased), type chip navy800 vs chipSubtleSurface.
+   NOTE: the full suite currently shows 1 failure
+   (in_memory_dropdown_option_repository_test.dart expects 14 catalog
+   keys, the engine now has 15) and 2 analyze errors
+   (appointments_page.dart) — both caused by another agent's
+   in-flight WIP (dropdown key + appointments feature), not leg 6.
 7. **Steps 4–5** — billing (discount/advance/payment method, balance due)
    + summary/confirm (draft→confirmed). Verify: widget tests + Marionette.
-8. **Full gates** — `flutter analyze` clean, `flutter test` green,
-   end-to-end Marionette walkthrough creating a real order on device
-   (marionette config already in `app/lib/debug/marionette_config.dart`).
+8. **Customer order-history timeline** (owner request 2026-12-28, added
+   mid-port): the customer preview screen (`customer_preview_page.dart`)
+   shows that customer's orders as a vertical timeline, newest first —
+   order number, date, status + priority pills, item count and total.
+   Data: a `customerOrdersProvider` (family by customerId) filtering the
+   already-loaded orders list client-side — no engine contract change
+   (small-shop volume; revisit as `listByCustomer` on the
+   OrderRepository contract if volume grows). Display-only for now
+   (no order detail screen exists yet — follow-up). Flutter-first;
+   React parity becomes moot when `web/` is dropped.
+9. **PDF export** (owner decision 2026-12-28, added mid-port): export an
+   order as a PDF — **full order document** (shop header, order
+   number/date/priority, customer, consultation + prescription, item
+   lines with quantities/prices, billing incl. discount/advance/
+   payment/balance due). Lane: **engine + Flutter only** — a pure-Dart
+   PDF document builder in `engine/` (the `pdf` package is pure Dart,
+   unit-tested there) + save/share in the Flutter app (`pdf`/`printing`
+   packages); no React/server work since `web/` is being retired.
+   Buttons: wizard summary step + orders-list row action. Stands as
+   leg 9 (after billing/summary exist in leg 7).
+10. **Full gates** — `flutter analyze` clean, `flutter test` green,
+   end-to-end Marionette walkthrough on device creating a real order
+   **including the PDF export flow** (marionette config already in
+   `app/lib/debug/marionette_config.dart`).
 
 ## Then-drop checklist (after parity)
 

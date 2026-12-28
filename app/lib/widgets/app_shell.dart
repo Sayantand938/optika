@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_nav.dart';
 import '../providers/order_consultation_provider.dart';
+import '../providers/order_items_provider.dart';
 import '../providers/order_wizard_provider.dart';
 import '../screens/appointment_form_page.dart';
 import '../screens/appointment_preview_page.dart';
@@ -197,6 +198,7 @@ class AppShell extends ConsumerWidget {
             wizard.reset();
             wizard.loadNextSeq();
             ref.read(orderConsultationProvider.notifier).reset();
+            ref.read(orderItemsProvider.notifier).reset();
             notifier.openWizard();
           },
         );
