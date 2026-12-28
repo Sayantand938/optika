@@ -5,18 +5,24 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/customers_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 
-/// Add-customer form — stock M3 widgets only (TextFormField,
-/// DropdownButtonFormField, SwitchListTile, FilledButton). Opened from
-/// the customers list FAB; saves through the engine draft validation
-/// (Rule 6: engine throws, the UI shows the clean message).
-class AddCustomerPage extends ConsumerStatefulWidget {
-  const AddCustomerPage({super.key});
+/// Customer form — stock M3 widgets only (TextFormField,
+/// DropdownButtonFormField, SwitchListTile, FilledButton). Dual mode:
+/// no [existing] customer → add (opened from the list FAB); with one →
+/// edit (opened from the preview screen), prefilled and saving through
+/// `replace`. Validation runs through the engine draft (Rule 6:
+/// engine throws, the UI shows the clean message).
+class CustomerFormPage extends ConsumerStatefulWidget {
+  const CustomerFormPage({super.key, this.existing});
+
+  /// Null → add mode; non-null → edit mode for this customer.
+  final Customer? existing;
 
   @override
-  ConsumerState<AddCustomerPage> createState() => _AddCustomerPageState();
+  ConsumerState<CustomerFormPage> createState() =>
+      _CustomerFormPageState();
 }
 
-class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
+class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
@@ -30,6 +36,27 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
   var _phone1WhatsApp = false;
   var _phone2WhatsApp = false;
   var _saving = false;
+
+  bool get _isEdit => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    if (e != null) {
+      _salutation = e.salutation;
+      _firstName.text = e.firstName;
+      _lastName.text = e.lastName;
+      _gender = e.gender;
+      _ageGroup = e.ageGroup;
+      _phone1.text = e.phone1;
+      _phone2.text = e.phone2 ?? '';
+      _phone1WhatsApp = e.phone1HasWhatsapp;
+      _phone2WhatsApp = e.phone2HasWhatsapp;
+      _email.text = e.email ?? '';
+      _address.text = e.address ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -63,7 +90,12 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
           _address.text.trim().isEmpty ? null : _address.text.trim(),
     );
     try {
-      await ref.read(customersProvider.notifier).add(draft);
+      final notifier = ref.read(customersProvider.notifier);
+      if (_isEdit) {
+        await notifier.replace(widget.existing!.id, draft);
+      } else {
+        await notifier.add(draft);
+      }
       if (mounted) Navigator.of(context).pop();
     } on ValidationException catch (e) {
       if (mounted) {
@@ -82,7 +114,9 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
     final genders = ref.watch(dropdownLabelsProvider('gender'));
     final ageGroups = ref.watch(dropdownLabelsProvider('age_group'));
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Customer')),
+      appBar: AppBar(
+        title: Text(_isEdit ? 'Edit Customer' : 'Add Customer'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -150,7 +184,7 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save Customer'),
+                  : Text(_isEdit ? 'Save Changes' : 'Save Customer'),
             ),
           ],
         ),

@@ -1,0 +1,105 @@
+import 'package:app_material/app.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Preview + edit tests — list card tap opens the preview, the
+/// preview's edit action opens the prefilled form, and saving
+/// propagates back through the shared providers to both the preview
+/// and the list. Tall viewport so the whole form is built.
+void main() {
+  Future<void> pump(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openDestination(WidgetTester tester, String label) async {
+    final inBottomBar = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(label),
+    );
+    if (inBottomBar.evaluate().isNotEmpty) {
+      await tester.tap(inBottomBar);
+    } else {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text('More'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+    }
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('customer card opens the preview with detail rows',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+
+    // Name in the AppBar title and the header card.
+    expect(find.text('Mr. Rajesh Kumar'), findsNWidgets(2));
+    expect(find.text('Gender'), findsOneWidget);
+    expect(find.text('Age Group'), findsOneWidget);
+    expect(find.byTooltip('Edit customer'), findsOneWidget);
+  });
+
+  testWidgets('editing a customer propagates to preview and list',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit customer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Customer'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    final firstName =
+        tester.widget<TextFormField>(fields.at(0)).controller!;
+    expect(firstName.text, 'Rajesh'); // prefilled
+
+    await tester.enterText(fields.at(0), 'Raj');
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    // Back on the preview, now showing the updated name.
+    expect(find.text('Mr. Raj Kumar'), findsNWidgets(2));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Mr. Raj Kumar'), findsOneWidget);
+    expect(find.text('6 of 6 customers'), findsOneWidget);
+  });
+
+  testWidgets('consultant preview shows role and fees; edit saves',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Consultants');
+
+    await tester.tap(find.text('Dr. Vikram Singh'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dr. Vikram Singh'), findsNWidgets(2));
+    expect(find.text('Fees'), findsOneWidget);
+    expect(find.text('Ophthalmologist'), findsWidgets);
+
+    await tester.tap(find.byTooltip('Edit consultant'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit Consultant'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(2), '2000'); // fees
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('₹2,000'), findsOneWidget);
+  });
+}

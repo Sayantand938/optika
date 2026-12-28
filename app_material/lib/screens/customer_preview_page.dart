@@ -1,0 +1,103 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../providers/customers_provider.dart';
+import 'customer_form_page.dart';
+
+/// Customer preview — stock M3 widgets only. Watches the shared
+/// customers provider by id, so edits saved from the form reflect
+/// here immediately. Order history arrives with the orders leg.
+class CustomerPreviewPage extends ConsumerWidget {
+  const CustomerPreviewPage({super.key, required this.customerId});
+
+  final String customerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final customer = ref.watch(customerByIdProvider(customerId));
+    if (customer == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Customer')),
+        body: const Center(child: Text('Customer not found')),
+      );
+    }
+    final name =
+        '${customer.salutation} ${customer.firstName} ${customer.lastName}';
+    final initials =
+        '${customer.firstName.isNotEmpty ? customer.firstName[0] : ''}'
+        '${customer.lastName.isNotEmpty ? customer.lastName[0] : ''}';
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(name),
+        actions: [
+          IconButton(
+            tooltip: 'Edit customer',
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CustomerFormPage(existing: customer),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(child: Text(initials)),
+              title: Text(name),
+              subtitle: Text(customer.phone1),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                _row(
+                  context,
+                  'Phone 1',
+                  customer.phone1,
+                  trailing: customer.phone1HasWhatsapp
+                      ? const Chip(label: Text('WhatsApp'))
+                      : null,
+                ),
+                if (customer.phone2 != null)
+                  _row(
+                    context,
+                    'Phone 2',
+                    customer.phone2!,
+                    trailing: customer.phone2HasWhatsapp
+                        ? const Chip(label: Text('WhatsApp'))
+                        : null,
+                  ),
+                _row(context, 'Gender', customer.gender),
+                _row(context, 'Age Group', customer.ageGroup),
+                if (customer.email != null)
+                  _row(context, 'Email', customer.email!),
+                if (customer.address != null)
+                  _row(context, 'Address', customer.address!),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, String label, String value,
+      {Widget? trailing}) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      title: Text(
+        label,
+        style: text.labelMedium
+            ?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+      subtitle: Text(value, style: text.bodyLarge),
+      trailing: trailing,
+    );
+  }
+}

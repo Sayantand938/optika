@@ -5,17 +5,22 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 
-/// Add-consultant form — stock M3 widgets only. Opened from the
-/// consultants list FAB; saves through the engine draft validation.
-class AddConsultantPage extends ConsumerStatefulWidget {
-  const AddConsultantPage({super.key});
+/// Consultant form — stock M3 widgets only. Dual mode like
+/// [CustomerFormPage]: no [existing] consultant → add (list FAB);
+/// with one → edit (preview screen), prefilled, saving through
+/// `replace`. Validation runs through the engine draft.
+class ConsultantFormPage extends ConsumerStatefulWidget {
+  const ConsultantFormPage({super.key, this.existing});
+
+  /// Null → add mode; non-null → edit mode for this consultant.
+  final Consultant? existing;
 
   @override
-  ConsumerState<AddConsultantPage> createState() =>
-      _AddConsultantPageState();
+  ConsumerState<ConsultantFormPage> createState() =>
+      _ConsultantFormPageState();
 }
 
-class _AddConsultantPageState extends ConsumerState<AddConsultantPage> {
+class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
   final _formKey = GlobalKey<FormState>();
   final _firstName = TextEditingController();
   final _lastName = TextEditingController();
@@ -30,6 +35,28 @@ class _AddConsultantPageState extends ConsumerState<AddConsultantPage> {
   var _phone1WhatsApp = false;
   var _phone2WhatsApp = false;
   var _saving = false;
+
+  bool get _isEdit => widget.existing != null;
+
+  @override
+  void initState() {
+    super.initState();
+    final e = widget.existing;
+    if (e != null) {
+      _salutation = e.salutation;
+      _firstName.text = e.firstName;
+      _lastName.text = e.lastName;
+      _gender = e.gender;
+      _role = e.role;
+      _fees.text = e.fees.toStringAsFixed(e.fees.truncateToDouble() == e.fees ? 0 : 2);
+      _phone1.text = e.phone1;
+      _phone2.text = e.phone2 ?? '';
+      _phone1WhatsApp = e.phone1HasWhatsapp;
+      _phone2WhatsApp = e.phone2HasWhatsapp;
+      _email.text = e.email ?? '';
+      _address.text = e.address ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -73,7 +100,12 @@ class _AddConsultantPageState extends ConsumerState<AddConsultantPage> {
       fees: double.parse(_fees.text.trim()),
     );
     try {
-      await ref.read(consultantsProvider.notifier).add(draft);
+      final notifier = ref.read(consultantsProvider.notifier);
+      if (_isEdit) {
+        await notifier.replace(widget.existing!.id, draft);
+      } else {
+        await notifier.add(draft);
+      }
       if (mounted) Navigator.of(context).pop();
     } on ValidationException catch (e) {
       if (mounted) {
@@ -92,7 +124,9 @@ class _AddConsultantPageState extends ConsumerState<AddConsultantPage> {
     final genders = ref.watch(dropdownLabelsProvider('gender'));
     final roles = ref.watch(dropdownLabelsProvider('role'));
     return Scaffold(
-      appBar: AppBar(title: const Text('Add Consultant')),
+      appBar: AppBar(
+        title: Text(_isEdit ? 'Edit Consultant' : 'Add Consultant'),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -166,7 +200,7 @@ class _AddConsultantPageState extends ConsumerState<AddConsultantPage> {
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Text('Save Consultant'),
+                  : Text(_isEdit ? 'Save Changes' : 'Save Consultant'),
             ),
           ],
         ),

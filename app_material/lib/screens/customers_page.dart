@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
-import 'add_customer_page.dart';
+import 'customer_form_page.dart';
+import 'customer_preview_page.dart';
 
 /// Customers list — stock M3 widgets only. Search filters name, phone,
 /// email and address, case-insensitive (mirrors the old app). Item
-/// tap-through to the preview screen is wired in the previews leg.
+/// tap opens the preview screen; the FAB opens the add form.
 class CustomersPage extends ConsumerStatefulWidget {
   const CustomersPage({super.key});
 
@@ -55,7 +56,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
         tooltip: 'Add customer',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => const AddCustomerPage(),
+            builder: (_) => const CustomerFormPage(),
           ),
         ),
         shape: const RoundedRectangleBorder(
@@ -130,6 +131,12 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
         leading: CircleAvatar(child: Text(initials)),
         title: Text('${c.salutation} ${c.firstName} ${c.lastName}'),
         subtitle: Text(c.phone1),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CustomerPreviewPage(customerId: c.id),
+          ),
+        ),
       ),
     );
   }

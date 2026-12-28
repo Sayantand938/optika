@@ -3,11 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
-import 'add_consultant_page.dart';
+import 'consultant_form_page.dart';
+import 'consultant_preview_page.dart';
 
 /// Consultants list — stock M3 widgets only. Search filters name, role,
 /// phone, email and address, case-insensitive (mirrors the old app).
-/// Item tap-through to the preview screen is wired in the previews leg.
+/// Item tap opens the preview screen; the FAB opens the add form.
 class ConsultantsPage extends ConsumerStatefulWidget {
   const ConsultantsPage({super.key});
 
@@ -56,7 +57,7 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
         tooltip: 'Add consultant',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => const AddConsultantPage(),
+            builder: (_) => const ConsultantFormPage(),
           ),
         ),
         shape: const RoundedRectangleBorder(
@@ -131,6 +132,12 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
         leading: CircleAvatar(child: Text(initials)),
         title: Text('${c.salutation} ${c.firstName} ${c.lastName}'),
         subtitle: Text('${c.role} · ${c.phone1}'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ConsultantPreviewPage(consultantId: c.id),
+          ),
+        ),
       ),
     );
   }
