@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
+import '../widgets/rounded_avatar.dart';
 import 'customer_form_page.dart';
 
 /// Customer preview — stock M3 widgets only. Watches the shared
@@ -46,7 +47,7 @@ class CustomerPreviewPage extends ConsumerWidget {
         children: [
           Card(
             child: ListTile(
-              leading: CircleAvatar(child: Text(initials)),
+              leading: RoundedAvatar(text: initials),
               title: Text(name),
               subtitle: Text(customer.phone1),
             ),

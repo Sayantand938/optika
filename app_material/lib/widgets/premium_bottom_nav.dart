@@ -19,10 +19,11 @@ class BottomNavItem {
 ///
 /// Premium treatment: a floating rounded bar inset from the screen
 /// edges, tonal `surfaceContainerHigh` fill, hairline `outlineVariant`
-/// border, soft lifted shadow, and an animated `primaryContainer`
-/// pill behind the selected icon. All colors come from M3
+/// border, soft lifted shadow, and a selection pill that **slides**
+/// between destinations (AnimatedPositioned) while the icon crossfades
+/// and the label color/weight animate. All colors come from M3
 /// `colorScheme` roles; motion uses M3 emphasized-decelerate timing
-/// (250ms ease-out-cubic).
+/// (300ms ease-out-cubic).
 class PremiumBottomNav extends StatelessWidget {
   const PremiumBottomNav({
     super.key,
@@ -37,8 +38,11 @@ class PremiumBottomNav extends StatelessWidget {
 
   static const _height = 68.0;
   static const _radius = 24.0;
-  static const _duration = Duration(milliseconds: 250);
+  static const _duration = Duration(milliseconds: 300);
   static const _curve = Curves.easeOutCubic;
+  static const _pillWidth = 54.0;
+  static const _pillHeight = 32.0;
+  static const _pillTop = 8.0;
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +63,36 @@ class PremiumBottomNav extends StatelessWidget {
           ),
           child: SizedBox(
             height: _height,
-            child: Row(
-              children: [
-                for (var i = 0; i < items.length; i++)
-                  Expanded(child: _item(context, i)),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = constraints.maxWidth / items.length;
+                return Stack(
+                  children: [
+                    // Sliding selection pill — glides between items.
+                    AnimatedPositioned(
+                      duration: _duration,
+                      curve: _curve,
+                      left: selectedIndex * itemWidth +
+                          (itemWidth - _pillWidth) / 2,
+                      top: _pillTop,
+                      width: _pillWidth,
+                      height: _pillHeight,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < items.length; i++)
+                          Expanded(child: _item(context, i)),
+                      ],
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -83,30 +112,26 @@ class PremiumBottomNav extends StatelessWidget {
         borderRadius: BorderRadius.circular(_radius - 4),
         onTap: () => onDestinationSelected(index),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.only(top: _pillTop),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: _duration,
-                curve: _curve,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? scheme.primaryContainer
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 22,
-                  color: selected
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurfaceVariant,
+              SizedBox(
+                height: _pillHeight,
+                child: Center(
+                  child: AnimatedSwitcher(
+                    duration: _duration,
+                    child: Icon(
+                      key: ValueKey(selected),
+                      selected ? item.selectedIcon : item.icon,
+                      size: 22,
+                      color: selected
+                          ? scheme.onPrimaryContainer
+                          : scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 4),
               AnimatedDefaultTextStyle(
                 duration: _duration,
                 curve: _curve,

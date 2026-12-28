@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
 import '../utils/format.dart';
+import '../widgets/rounded_avatar.dart';
 import 'consultant_form_page.dart';
 
 /// Consultant preview — stock M3 widgets only. Watches the shared
@@ -48,7 +49,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
         children: [
           Card(
             child: ListTile(
-              leading: CircleAvatar(child: Text(initials)),
+              leading: RoundedAvatar(text: initials),
               title: Text(name),
               subtitle: Text(consultant.role),
             ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
 import '../theme/app_theme.dart';
+import '../widgets/rounded_avatar.dart';
 import 'customer_form_page.dart';
 import 'customer_preview_page.dart';
 
@@ -131,7 +132,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
         '${c.lastName.isNotEmpty ? c.lastName[0] : ''}';
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Text(initials)),
+        leading: RoundedAvatar(text: initials),
         title: Text('${c.salutation} ${c.firstName} ${c.lastName}'),
         subtitle: Text(c.phone1),
         trailing: const Icon(Icons.chevron_right),

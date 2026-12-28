@@ -75,9 +75,29 @@ class AppShell extends ConsumerWidget {
                   ),
               ],
             ),
-          // Placeholder content until each screen is built — stock
-          // widgets only, replaced screen-by-screen.
-          Expanded(child: _pageFor(context, destination)),
+          // Page content — AnimatedSwitcher gives destination
+          // switches a smooth fade + subtle rise (M3 timing).
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween<Offset>(
+                    begin: const Offset(0, 0.02),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: KeyedSubtree(
+                key: ValueKey(destination),
+                child: _pageFor(context, destination),
+              ),
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: compact

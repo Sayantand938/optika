@@ -1,5 +1,6 @@
 import 'package:app_material/app.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
+import 'package:app_material/widgets/rounded_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,6 +69,23 @@ void main() {
 
     expect(find.text('No customers found'), findsOneWidget);
     expect(find.text('0 of 6 customers'), findsOneWidget);
+  });
+
+  testWidgets('avatars are rounded squares with 25% corners',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+
+    expect(find.byType(RoundedAvatar), findsNWidgets(6));
+    final container = tester.widget<Container>(
+      find.descendant(
+        of: find.byType(RoundedAvatar).first,
+        matching: find.byType(Container),
+      ),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    // 25% of the default 40dp size = 10dp corner radius.
+    expect(decoration.borderRadius, BorderRadius.circular(10));
   });
 
   testWidgets('consultants list renders via the More sheet', (tester) async {

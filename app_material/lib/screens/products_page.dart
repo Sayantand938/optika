@@ -6,6 +6,7 @@ import '../providers/frames_provider.dart';
 import '../providers/lenses_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/rounded_avatar.dart';
 
 /// Which catalogue the products page is showing.
 enum ProductCategory { frames, lenses }
@@ -180,7 +181,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
   Widget _frameCard(Frame f) {
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Text(f.brandName[0])),
+        leading: RoundedAvatar(text: f.brandName[0]),
         title: Text('${f.brandName} ${f.modelCode}'),
         subtitle: Text(
           '${f.frameCategory} · ${f.frameShape} · ${f.frameColor} · ${f.size}',
@@ -193,7 +194,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
   Widget _lensCard(Lens l) {
     return Card(
       child: ListTile(
-        leading: CircleAvatar(child: Text(l.brandName[0])),
+        leading: RoundedAvatar(text: l.brandName[0]),
         title: Text('${l.brandName} ${l.modelCode}'),
         subtitle: Text(
           '${l.lensType} · ${l.lensMaterial} · ${l.lensCoating} '

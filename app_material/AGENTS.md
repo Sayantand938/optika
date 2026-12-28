@@ -14,11 +14,12 @@ conflicts with the root file inside `app_material/`, this file wins.
   Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
   buttons/cards/badges. Component theme *data* tuned purely from
   `colorScheme` roles is allowed when the user asks for visual polish.
-- **Exception (user-requested):** the compact bottom navigation is a
-  custom component — `PremiumBottomNav` in
-  `lib/widgets/premium_bottom_nav.dart`, a floating pill bar with
-  M3-role colors and M3 emphasized-decelerate motion. Every other
-  screen stays stock widgets only.
+- **Exceptions (user-requested):** two custom components —
+  `PremiumBottomNav` (`lib/widgets/premium_bottom_nav.dart`), the
+  floating pill bottom nav with a sliding selection indicator; and
+  `RoundedAvatar` (`lib/widgets/rounded_avatar.dart`), the
+  rounded-square initials avatar (25% corner radius). Both use
+  M3-role colors only. Every other screen stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
