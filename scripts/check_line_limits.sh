@@ -12,7 +12,7 @@ while IFS= read -r f; do
     echo "LINE LIMIT: $f has $lines lines (max 300 — AGENTS.md Rule 3)"
     fail=1
   fi
-done < <(find engine app server web supabase scripts \
+done < <(find engine app supabase scripts \
   -type f \( -name '*.dart' -o -name '*.ts' -o -name '*.tsx' -o -name '*.css' \
              -o -name '*.yaml' -o -name '*.yml' -o -name '*.sh' -o -name '*.sql' \) \
   -not -path '*/node_modules/*' -not -path '*/build/*' -not -path '*/dist/*' \

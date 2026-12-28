@@ -1,94 +1,97 @@
 # AGENTS.md — Optika Project Rules
 
-This file defines **hard rules** for the Optika project. These are not suggestions — they are constraints that must be enforced in every change, review, and commit.
+This file defines **hard rules** for the Optika project. These are not
+suggestions — they are constraints that must be enforced in every
+change, review, and commit.
+
+> Rule numbers are stable identifiers referenced in code comments.
+> Retired rules are omitted without renumbering the survivors.
 
 ---
 
-## Architecture: Two Lanes to the Engine
+## Architecture: Engine + App
 
-The engine is reached through **two separate lanes** — never mix them:
+The project is two packages plus migrations:
 
-- **React lane:** `web/` → HTTP → `server/` → `engine/` contracts → Supabase. The React frontend never imports the engine and never touches Supabase directly; the server's JSON API is its only contract with the engine, and the service_role key lives server-side only.
-- **Flutter lane:** `app/` → direct import → `engine/`. The Flutter app imports the engine as a path dependency and **never calls the optika server's HTTP API**. Persistence lives in app-side implementations of the engine repository contracts that talk **directly to Supabase** (publishable key injected via `--dart-define=SUPABASE_URL` / `--dart-define=SUPABASE_PUBLISHABLE_KEY`, see `app/lib/config/supabase_config.dart`); without that config the repository providers fall back to in-memory implementations (tests, design-time runs). Never embed the service_role key in the app.
+- **`engine/`** — pure Dart package. All business logic, domain models,
+  and repository contracts. Zero Flutter dependencies.
+- **`app/`** — Flutter app. Imports the engine as a path dependency and
+  implements the engine's repository contracts against **Supabase
+  directly** (publishable key injected via `--dart-define=SUPABASE_URL`
+  / `--dart-define=SUPABASE_PUBLISHABLE_KEY`, see
+  `app/lib/config/supabase_config.dart`; without that config the
+  repository providers fall back to in-memory implementations for
+  tests and design-time runs). Never embed the service_role key in
+  the app.
+- **`supabase/`** — database migrations only.
 
-In short: **React + server, Flutter + engine.**
+In short: **Flutter app → engine contracts → Supabase direct.**
 
 ---
 
 ## 1. Engine Must Be Flutter-Free
 
-The `engine/` package is a **pure Dart** package. It must have **zero Flutter dependencies**.
+The `engine/` package is a **pure Dart** package. It must have **zero
+Flutter dependencies**.
 
 - **No** `flutter` SDK imports in any `engine/` file.
 - **No** `flutter:` entries in `engine/pubspec.yaml` dependencies.
-- **No** Flutter-specific types (`BuildContext`, `Widget`, `State`, etc.) anywhere in `engine/`.
-- The engine must compile and test with `dart test` alone — no Flutter tooling required.
+- **No** Flutter-specific types (`BuildContext`, `Widget`, `State`,
+  etc.) anywhere in `engine/`.
+- The engine must compile and test with `dart test` alone — no Flutter
+  tooling required.
 
-**Rationale:** The engine is shared across Flutter app, Dart server, and potentially other targets. Keeping it pure Dart ensures portability and fast iteration.
-
-**Enforcement:**
-- `engine/pubspec.yaml` must not contain `flutter:` under `dependencies:`.
-- `dart analyze` in `engine/` must pass with zero Flutter-related warnings.
-- CI must run `dart test` in `engine/` without Flutter installed.
-
----
-
-## 2. No Engine Leaks in Frontend
-
-The `web/` (React) frontend must **never** import, reference, or depend on the `engine/` package directly. All of the React frontend's engine communication goes through the `server/` API layer. (This rule scopes to `web/` only — the Flutter app is the other lane: it imports the engine directly and never calls the server. See "Architecture: Two Lanes" above.)
-
-- **No** imports of `engine/` in any `web/` source file.
-- **No** shared Dart types crossing the wire — the server exposes JSON APIs only.
-- The frontend only knows about HTTP endpoints (`/api/engine`, etc.), never Dart classes.
-
-**Rationale:** The frontend is TypeScript/React. The engine is Dart. They are separate runtimes. The server is the only bridge.
+**Rationale:** The engine is shared across targets and keeps business
+logic portable and fast to iterate.
 
 **Enforcement:**
-- `web/package.json` must not list `engine` as a dependency.
-- PR reviews must reject any `web/` file that references Dart engine types.
-- The server API is the **only** contract between the React frontend and the engine.
+- `engine/pubspec.yaml` must not contain `flutter:` under
+  `dependencies:`.
+- `dart analyze` in `engine/` must pass with zero issues.
+- CI runs `dart test` in `engine/` without Flutter installed.
 
 ---
 
 ## 3. File Size Limit: 300 Lines Maximum
 
-**No file in the project may exceed 300 lines** (including blank lines and comments).
+**No file in the project may exceed 300 lines** (including blank lines
+and comments).
 
-- Applies to **all** source files: `.dart`, `.tsx`, `.ts`, `.css`, `.yaml`, etc.
-- Applies to `lib/`, `bin/`, `src/`, `test/` — everywhere.
-- If a file approaches 300 lines, it must be split into smaller, focused modules.
+- Applies to **all** source files: `.dart`, `.css`, `.yaml`, `.sh`,
+  `.sql`, etc.
+- Applies to `lib/`, `bin/`, `tool/`, `test/` — everywhere.
+- If a file approaches 300 lines, it must be split into smaller,
+  focused modules.
 
-**Rationale:** Large files are hard to read, review, and maintain. Small files force clear separation of concerns.
+**Rationale:** Large files are hard to read, review, and maintain.
+Small files force clear separation of concerns.
 
 **Enforcement:**
-- Pre-commit hook (or CI check) must fail if any source file exceeds 300 lines.
+- `scripts/check_line_limits.sh` (run by the pre-commit hook and CI)
+  fails if any source file exceeds 300 lines.
 - Code reviews must flag files near the limit and require splitting.
 
-**Exception:** Generated files (e.g., `*.g.dart`, `*.freezed.dart`) are exempt.
+**Exception:** Generated files (e.g. `*.g.dart`, `*.freezed.dart`,
+`app/lib/theme/app_tokens.dart`) are exempt.
 
 ---
 
-## 4. One Component Per File (Flutter + React)
+## 4. One Widget Per File (Flutter)
 
-Both the Flutter app (`app/`) and the React frontend (`web/`) follow the **one component per file** rule.
-
-### Flutter (`app/`)
 - One `StatelessWidget` or `StatefulWidget` class per `.dart` file.
-- The file name must match the widget name (e.g., `HomePage` → `home_page.dart`).
-- Private helper widgets used only by a single parent may live in the same file **only if** the total stays under 300 lines and the helper is genuinely private.
+- The file name must match the widget name in `snake_case`
+  (e.g. `HomePage` → `home_page.dart`).
+- Private helper widgets used only by a single parent may live in the
+  same file **only if** the total stays under 300 lines and the helper
+  is genuinely private.
+- Providers live in their own files (one provider per file).
 
-### React (`web/`)
-- One React component (function or class) per `.tsx` file.
-- The file name must match the component name (e.g., `HomePage` → `HomePage.tsx`).
-- Private helper components used only by a single parent may live in the same file **only if** the total stays under 300 lines and the helper is genuinely private and not exported.
-- Custom hooks, utilities, and types may share a file **only if** they are tightly coupled to the component and the file stays under 300 lines.
-
-**Rationale:** One component per file makes navigation, testing, and reuse trivial. It prevents "god files" that accumulate unrelated UI.
+**Rationale:** One widget per file makes navigation, testing, and reuse
+trivial. It prevents "god files" that accumulate unrelated UI.
 
 **Enforcement:**
-- PR reviews must reject files containing multiple public component/widget classes.
-- `flutter analyze` with custom lint rules (if configured) should flag violations.
-- ESLint rules (if configured) should flag multiple component exports per file.
+- PR reviews must reject files containing multiple public widget
+  classes.
 
 ---
 
@@ -97,96 +100,69 @@ Both the Flutter app (`app/`) and the React frontend (`web/`) follow the **one c
 Every feature follows this **strict sequential order**:
 
 ```
-1. DEFINE   → 2. ENGINE  → 3. SERVER  → 4. REACT  → 5. FLUTTER
-   feature      implement    expose API    design UI    port design
+1. DEFINE   → 2. ENGINE  → 3. APP
+   feature      implement    build UI
 ```
 
 ### Step-by-Step
 
-1. **Define the feature** — Write a clear spec: what it does, inputs, outputs, edge cases.
-2. **Implement in `engine/`** — Pure Dart logic. No UI, no Flutter, no server concerns. Write tests.
-3. **Prepare `server/`** — Expose the engine capability as JSON API endpoints. The server is the only bridge between the engine and the React frontend (the Flutter app imports the engine directly and never calls these endpoints).
-4. **Design in `web/` (React)** — Build the UI first in React. This is the **reference design**. Iterate quickly with Vite HMR.
-5. **Port to `app/` (Flutter)** — Replicate the React design in Flutter. The React implementation is the source of truth for layout, spacing, colors, and interactions.
+1. **Define the feature** — Write a clear spec: what it does, inputs,
+   outputs, edge cases.
+2. **Implement in `engine/`** — Pure Dart logic. No UI. Write tests.
+3. **Build in `app/`** — Flutter UI on top of the engine contracts,
+   Riverpod for state, widget tests.
 
 ### Rules
 
-- **Never skip a step.** No Flutter code before the React design exists. No React code before the server API exists. No server code before the engine logic exists.
-- **React is the design reference.** When porting to Flutter, match the React implementation — same layout, same spacing, same visual hierarchy.
-- **Engine first, always.** Business logic lives in `engine/`. Server and frontends are thin wrappers.
-- **One feature at a time.** Complete the full chain (engine → server → React → Flutter) before starting the next feature.
-- **Two lanes, one design reference.** The server step exists for the React lane (`web/` calls the server). The Flutter lane imports the engine directly and never interacts with the server — but it still ports the React design, so the step order is unchanged.
+- **Never skip a step.** No app UI before the engine logic exists.
+- **Engine first, always.** Business logic lives in `engine/`. The app
+  is a thin wrapper over the engine contracts.
+- **One feature at a time.** Complete the full chain
+  (engine → app) before starting the next feature.
+- **Design tokens are the design reference** (Rule 15) — visual
+  consistency comes from the generated token file, never from
+  hand-copied values.
 
-**Rationale:** This order ensures business logic is solid before any UI is built, the API contract is stable before frontends consume it, and the React design serves as a single source of truth for both frontends.
+**Rationale:** This order ensures business logic is solid before any UI
+is built and the app stays a thin, testable wrapper.
 
 ---
 
 ## 6. Error Handling Chain
 
-Errors propagate in one direction only, along each lane: **engine → server → `web/` (React)** and **engine → `app/` (Flutter, direct import)**. Never the reverse.
+Errors propagate in one direction only: **engine → app**. Never the
+reverse.
 
 ### Engine (`engine/`)
-- Throw typed exceptions (e.g., `EngineException`, `ValidationException`).
+- Throw typed exceptions (e.g. `EngineException`,
+  `ValidationException`, `NotFoundException`).
 - Never catch and swallow — let errors bubble up.
 - Error messages must be human-readable and actionable.
 
-### Server (`server/`)
-- Catch engine exceptions and convert to JSON error responses.
-- Standard error format:
-  ```json
-  { "error": { "code": "VALIDATION_ERROR", "message": "Input must be positive" } }
-  ```
-- HTTP status codes: `400` for client errors, `500` for engine/unexpected errors.
-- Never expose stack traces or internal Dart types in responses.
-
-### Frontend (`web/` + `app/`)
-- Display user-friendly messages: `web/` from the server's `message` field, `app/` from the engine exception's message (it never calls the server).
+### App (`app/`)
+- Display user-friendly messages: the engine exception's `message` or
+  a clean fallback string.
 - Never show raw error codes or technical details to end users.
-- Log full errors internally for debugging.
+- Log full errors internally for debugging via `dart:developer`
+  **with stack trace** — log at the source (provider / repository
+  catch blocks, once per failure), not inside build methods.
 
-**Rationale:** A consistent error chain means errors are handled at the right layer, frontends get clean messages, and debugging is straightforward.
-
----
-
-## 7. API Design & Versioning
-
-All server endpoints follow strict conventions. These endpoints are consumed by the React frontend only — the Flutter app never calls the server.
-
-### URL Structure
-- Always prefix with `/api/v1/` (e.g., `/api/v1/engine`, `/api/v1/calculate`).
-- Use plural nouns for resources: `/api/v1/calculations`, not `/api/v1/calculate`.
-- Use HTTP methods correctly: `GET` (read), `POST` (create), `PUT` (replace), `PATCH` (update), `DELETE` (remove).
-
-### Request/Response
-- All bodies are JSON. `Content-Type: application/json` required.
-- Response envelope for success:
-  ```json
-  { "data": { ... } }
-  ```
-- Response envelope for errors (see Rule 6).
-
-### Versioning
-- Breaking changes require a new version: `/api/v2/`.
-- Old versions must be supported for at least one release cycle.
-- Non-breaking additions (new fields, new endpoints) stay in the same version.
-
-**Rationale:** Consistent API design means frontends can rely on predictable patterns. Versioning prevents breaking changes from silently breaking clients.
+**Rationale:** A consistent error chain means errors are handled at
+the right layer, users get clean messages, and debugging is
+straightforward.
 
 ---
 
 ## 8. State Management
 
-### Flutter (`app/`)
-- Use **Riverpod** for all state management. No `setState` for shared/business state.
-- `StatefulWidget` + `setState` is acceptable **only** for ephemeral UI state (e.g., animation controllers, text field focus).
-- Providers live in their own files (one provider per file, follows Rule 4).
+- Use **Riverpod** for all state management. No `setState` for
+  shared/business state.
+- `StatefulWidget` + `setState` is acceptable **only** for ephemeral
+  UI state (e.g. animation controllers, text field focus).
+- Providers live in their own files (one provider per file).
 
-### React (`web/`)
-- Use **Zustand** for global/shared state. No prop drilling beyond 2 levels.
-- `useState` is acceptable for component-local UI state only.
-- Stores live in `src/stores/` — one store per file.
-
-**Rationale:** Predictable state management prevents spaghetti updates and makes debugging tractable as the app grows.
+**Rationale:** Predictable state management prevents spaghetti updates
+and makes debugging tractable as the app grows.
 
 ---
 
@@ -195,15 +171,14 @@ All server endpoints follow strict conventions. These endpoints are consumed by 
 | Package | Minimum Coverage | Enforcement |
 |---------|-----------------|-------------|
 | `engine/` | **80%** | CI fails below threshold |
-| `server/` | **70%** | CI fails below threshold |
 | `app/` | **60%** | CI warns below threshold |
-| `web/` | **60%** | CI warns below threshold |
 
 - All public engine APIs **must** have tests.
-- All server endpoints **must** have integration tests.
-- Test files mirror source structure: `lib/src/foo.dart` → `test/src/foo_test.dart`.
+- Test files mirror source structure where practical:
+  `lib/src/foo.dart` → `test/src/foo_test.dart` (app tests live flat
+  in `app/test/`).
 
-**Rationale:** The engine is the core — it needs the highest coverage. Server and frontends have slightly lower bars but still enforce quality.
+**Rationale:** The engine is the core — it needs the highest coverage.
 
 ---
 
@@ -213,31 +188,27 @@ All server endpoints follow strict conventions. These endpoints are consumed by 
 | Type | Convention | Example |
 |------|-----------|---------|
 | Dart files | `snake_case` | `engine_base.dart` |
-| React components | `PascalCase` | `HomePage.tsx` |
-| React hooks | `camelCase` starting with `use` | `useEngine.ts` |
-| React stores | `camelCase` starting with `use` | `useEngineStore.ts` |
-| Directories | `snake_case` (Dart) / `camelCase` (web) | `lib/src/`, `src/components/` |
-| Test files (Dart) | `snake_case` + `_test` | `engine_base_test.dart` |
-| Test files (web) | `PascalCase` + `.test` | `HomePage.test.tsx` |
+| Directories | `snake_case` | `lib/src/` |
+| Test files | `snake_case` + `_test` | `engine_base_test.dart` |
 
 ### Code Identifiers
-| Type | Dart | TypeScript |
-|------|------|-----------|
-| Classes | `PascalCase` | `PascalCase` |
-| Variables | `camelCase` | `camelCase` |
-| Constants | `camelCase` | `camelCase` or `SCREAMING_SNAKE_CASE` |
-| Private members | `_camelCase` | `camelCase` (use TS `private`) |
-| Enums | `PascalCase` values | `PascalCase` values |
+| Type | Convention |
+|------|-----------|
+| Classes | `PascalCase` |
+| Variables | `camelCase` |
+| Constants | `camelCase` or `SCREAMING_SNAKE_CASE` |
+| Private members | `_camelCase` |
+| Enums | `PascalCase` values |
 
-**Rationale:** Consistent naming reduces cognitive load and makes code reviews faster.
+**Rationale:** Consistent naming reduces cognitive load and makes code
+reviews faster.
 
 ---
 
 ## 11. Import Ordering
 
-Imports must be grouped and ordered consistently.
+Imports must be grouped and ordered consistently:
 
-### Dart
 ```dart
 // 1. Dart SDK imports
 import 'dart:io';
@@ -245,31 +216,19 @@ import 'dart:convert';
 
 // 2. Package imports
 import 'package:engine/engine.dart';
-import 'package:shelf/shelf.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 // 3. Relative imports
 import 'src/engine_base.dart';
 ```
 
-### TypeScript / React
-```typescript
-// 1. React / framework imports
-import { useState } from 'react'
-
-// 2. Third-party packages
-import { create } from 'zustand'
-
-// 3. Local absolute imports (via @/ alias)
-import { Engine } from '@/types'
-
-// 4. Relative imports
-import './App.css'
-```
-
 - Groups separated by a single blank line.
 - Within each group, imports are alphabetized.
+- App `lib/` files use relative imports; `test/` files use
+  `package:app/...` imports.
 
-**Rationale:** Consistent import ordering makes diffs cleaner and helps identify dependencies at a glance.
+**Rationale:** Consistent import ordering makes diffs cleaner and helps
+identify dependencies at a glance.
 
 ---
 
@@ -287,12 +246,12 @@ Format: `<type>(<scope>): <description>`
 | `docs` | Documentation only |
 | `chore` | Build, CI, dependencies |
 
-**Scopes:** `engine`, `server`, `web`, `app`, `ci`
+**Scopes:** `engine`, `app`, `ci`, `repo`
 
 Examples:
 - `feat(engine): add vector multiplication`
-- `fix(server): handle null response body`
-- `test(web): add HomePage component tests`
+- `fix(app): handle null response body`
+- `test(app): add HomePage widget tests`
 
 ### Branch Naming
 - `feat/short-description` — new features
@@ -300,26 +259,31 @@ Examples:
 - `refactor/short-description` — refactoring
 - `chore/short-description` — maintenance
 
-### PR Requirements
-Every PR must pass:
-- [ ] `dart analyze` in `engine/` and `server/` — zero issues
+### Commit Requirements
+Every commit must pass (pre-commit hook `scripts/hooks/pre-commit`;
+full gates `scripts/ci.sh`):
+- [ ] `dart analyze` in `engine/` — zero issues
 - [ ] `flutter analyze` in `app/` — zero issues
-- [ ] `npm run build` in `web/` — succeeds
-- [ ] `dart test` in `engine/` and `server/` — all pass
-- [ ] `npm test` in `web/` — all pass
+- [ ] `dart test` in `engine/` — all pass
+- [ ] `flutter test` in `app/` — all pass
 - [ ] No file exceeds 300 lines (Rule 3)
 - [ ] AGENTS.md rules followed
 
-**Rationale:** Conventional commits enable automated changelogs. Branch naming and PR checks catch issues before merge.
+**Rationale:** Conventional commits enable automated changelogs;
+branch naming and gates catch issues before they land.
 
 ---
 
 ## 13. Environment & Dependencies
 
 ### Environment Variables
-- Never commit `.env` files. Use `.env.example` as a template.
-- All env vars must be documented in `.env.example` with descriptions.
-- Server reads `PORT` (default `8080`) and `WEB_DIST` (default `../web/dist`).
+- Never commit `.env` files.
+- App Supabase config is injected at build/run time:
+  `--dart-define=SUPABASE_URL` and
+  `--dart-define=SUPABASE_PUBLISHABLE_KEY` (see
+  `app/lib/config/supabase_config.dart`).
+- **Publishable key only** — the service_role key must never enter
+  the app or any client-side artifact.
 
 ### Adding Dependencies
 
@@ -327,25 +291,17 @@ Every PR must pass:
 - Pure Dart packages only. No Flutter, no UI libraries.
 - Run `dart pub add <package>` from `engine/`.
 
-**Server (`server/`):**
-- Add via `dart pub add <package>` from `server/`.
-- Engine is added as a path dependency (already configured).
-
-**Web (`web/`):**
-- Add via `npm install <package>` from `web/`.
-- Dev dependencies via `npm install -D <package>`.
-
 **App (`app/`):**
 - Add via `flutter pub add <package>` from `app/`.
 - Engine is added as a path dependency (already configured).
-- The app never calls the optika server — it implements the engine repository contracts directly (Supabase-backed via the publishable key, or in-memory).
 
 ### Updating Dependencies
-- Update one sub-project at a time.
-- Run full test suite after each update.
-- Never mix dependency updates with feature work in the same PR.
+- Update one package at a time.
+- Run the full gates (`scripts/ci.sh`) after each update.
+- Never mix dependency updates with feature work in the same commit.
 
-**Rationale:** Isolated dependency changes make rollbacks safe and regressions easy to trace.
+**Rationale:** Isolated dependency changes make rollbacks safe and
+regressions easy to trace.
 
 ---
 
@@ -353,37 +309,65 @@ Every PR must pass:
 
 `Frame` and `Lens` are **catalogue entries**, not stock items.
 
-- **No quantity, stock, or inventory fields** on products — in the engine, the database, the API, or any UI.
-- Products have **infinite availability**: an order that references a product never checks, decrements, or reserves stock.
-- We create and maintain products (brand, model, specs) — we do not track how many exist.
-- Any future stock-like concept (e.g., supplier availability) must be modeled as a **separate feature**, never as fields on `Frame`/`Lens`.
+- **No quantity, stock, or inventory fields** on products — in the
+  engine, the database, or any UI.
+- Products have **infinite availability**: an order that references a
+  product never checks, decrements, or reserves stock.
+- We create and maintain products (brand, model, specs) — we do not
+  track how many exist.
+- Any future stock-like concept (e.g. supplier availability) must be
+  modeled as a **separate feature**, never as fields on `Frame`/`Lens`.
 
-**Rationale:** The optical center sells catalogue items made to order; treating products as inventory would introduce false constraints (stock checks, decrements) into every order flow.
+**Rationale:** The optical center sells catalogue items made to order;
+treating products as inventory would introduce false constraints
+(stock checks, decrements) into every order flow.
 
 **Enforcement:**
-- PR reviews must reject any `quantity`/`stock`/`inventory` field on product models, tables, or API payloads.
+- PR reviews must reject any `quantity`/`stock`/`inventory` field on
+  product models, tables, or payloads.
 - Order features reference products by id only.
 
 ---
 
 ## 15. Design Tokens Have One Canonical Home
 
-Design tokens (colors, text sizes) live in **exactly one machine-readable location**: the `@theme` block of `web/src/index.css` (Tailwind v4 CSS-first config). React is the design reference (Rule 5), so tokens are authored there — never hand-copied into Flutter.
+Design tokens (colors, text sizes) live in **exactly one
+machine-readable location**: **`app/tool/design_tokens.css`** — the
+`@theme` base block plus `[data-theme='...']` override blocks (navy
+default, monochrome, material, cosmic).
 
-- **Never hand-port token values to Flutter.** `app/lib/theme/app_tokens.dart` is **generated** from the `@theme` block by `app/tool/generate_app_tokens.dart`. After changing any token, regenerate:
+- **`app/lib/theme/app_tokens.dart` is GENERATED** from that file by
+  `app/tool/generate_app_tokens.dart`. After changing any token,
+  regenerate:
   ```bash
   cd app && dart run tool/generate_app_tokens.dart
   ```
-- `app/lib/theme/app_theme.dart` imports and re-exports the generated file, so widgets keep importing `app_theme.dart` — token changes never touch widget code.
-- Where tokens overlap the Tailwind default palette, values must match it exactly (e.g. `--color-neutral-900: #171717`) so existing utility classes render unchanged.
-- New scales use semantic names that do not collide with Tailwind defaults (e.g. `--text-caption`, not `--text-xs`).
-- The generated file carries a `GENERATED CODE - DO NOT EDIT` header and is exempt from the 300-line rule (Rule 3).
+- `app/lib/theme/app_theme.dart` imports and re-exports the generated
+  file, so widgets keep importing `app_theme.dart` — token changes
+  never touch widget code.
+- **Never hand-edit the generated file** (it carries a
+  `GENERATED CODE - DO NOT EDIT` header and is exempt from the
+  300-line rule, Rule 3).
+- **Never hardcode `Color(0x...)` literals** outside the generated
+  file — widgets read tokens via `AppColors` / `AppFontSizes` /
+  `AppDecorations`.
+- Token values are 6-digit hex colors and `<number>px` text sizes
+  (generator requirements). The `[data-theme='navy']` block must
+  mirror the `@theme` base exactly — the generator fails on drift.
+- `AppColors` / `AppText` members are theme-aware **getters, not
+  consts** — never write `const` on anything referencing them, and
+  never use them as default parameter values.
 
-**Rationale:** Hand-ported constants drift silently — a color changed in React stays stale in Flutter until someone catches it in a screenshot diff. One token source plus a generator turns the Flutter theme into a build artifact of the React design, making Rule 5 step 5 (port to Flutter) mechanical.
+**Rationale:** One token source plus a generator turns the app theme
+into a build artifact of the design, so colors and text sizes can
+never drift between screens.
 
 **Enforcement:**
-- PR reviews must reject hand-edited values in `app/lib/theme/app_tokens.dart` and new hardcoded `Color(0x...)` literals outside the generated file.
-- CI should re-run the generator and fail if `app_tokens.dart` would change (tokens and generated file out of sync).
+- PR reviews must reject hand-edited values in
+  `app/lib/theme/app_tokens.dart` and new hardcoded `Color(0x...)`
+  literals outside the generated file.
+- CI re-runs the generator and fails if `app_tokens.dart` would
+  change (tokens and generated file out of sync).
 
 ---
 
@@ -391,10 +375,11 @@ Design tokens (colors, text sizes) live in **exactly one machine-readable locati
 
 ```
 optika/
-├── engine/          # Pure Dart — no Flutter, no UI
-├── app/             # Flutter app — engine contracts + Supabase direct, never the optika server
-├── server/          # Dart shelf — wraps engine, serves web/ (React's only engine access)
-└── web/             # React + Vite + Tailwind — NO engine imports, talks to server only
+├── engine/          # Pure Dart — models, logic, repository contracts
+├── app/             # Flutter app — engine contracts + Supabase direct
+├── supabase/        # Database migrations
+├── scripts/         # Gates: pre-commit hook, ci.sh, line-limit check
+└── docs/            # Feature docs and coordination
 ```
 
 ---
@@ -404,22 +389,20 @@ optika/
 | Rule | Applies To | Hard Constraint |
 |------|-----------|-----------------|
 | Flutter-free engine | `engine/` | Zero Flutter imports or deps |
-| No engine leaks | `web/` | No direct engine references; API only |
-| Two lanes | `app/` + `web/` | React → server → engine → Supabase; Flutter → engine contracts → Supabase direct, never the optika server |
 | 300-line max | All source files | Hard limit, split if exceeded |
-| One component per file | `app/` + `web/` | One public widget/component class per file |
-| Feature flow | All features | engine → server → React → Flutter (never skip steps) |
-| Error handling | All layers | engine throws → server converts → frontend displays |
-| API versioning | `server/` | `/api/v1/` prefix, JSON envelope, semantic versions |
-| State management | `app/` + `web/` | Riverpod (Flutter), Zustand (React) |
-| Test coverage | All packages | engine 80%, server 70%, app/web 60% |
-| Naming conventions | All code | snake_case files (Dart), PascalCase components (React) |
-| Import ordering | All code | SDK → package → relative, grouped + alphabetized |
-| Git workflow | All commits | Conventional commits, branch naming, PR checks |
-| Environment & deps | All packages | No .env commits, isolated dependency updates |
-| Products = catalogue | All layers | No quantity/stock fields on Frame/Lens; infinite availability |
-| Design tokens | `web/` + `app/` | One canonical `@theme` source in `web/src/index.css`; Flutter constants generated, never hand-ported |
+| One widget per file | `app/` | One public widget class per file |
+| Feature flow | All features | engine → app (never skip steps) |
+| Error handling | All layers | engine throws → app displays + logs |
+| State management | `app/` | Riverpod |
+| Test coverage | All packages | engine 80%, app 60% |
+| Naming conventions | All code | snake_case files, PascalCase classes |
+| Import ordering | All code | SDK → package → relative, grouped |
+| Git workflow | All commits | Conventional commits, gates |
+| Environment & deps | All packages | No .env commits; publishable key only |
+| Products = catalogue | All layers | No stock fields on Frame/Lens |
+| Design tokens | `app/` | One canonical source; generated, never hand-edited |
 
 ---
 
-*These rules are binding. When in doubt, split the file, remove the dependency, or route through the server.*
+*These rules are binding. When in doubt, split the file, remove the
+dependency, or push the logic down into the engine.*

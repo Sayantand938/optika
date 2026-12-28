@@ -257,63 +257,38 @@ the server stays as React's engine bridge.
    **including the PDF export flow** (marionette config already in
    `app/lib/debug/marionette_config.dart`).
 
-## Retirement readiness audit (2026-12-28, owner asked "is web/server ready to retire?")
+## Retirement — EXECUTED (2026-12-28, owner command: "delete the web and server, only app and engine is fine")
 
-Verdict: **NOT yet — do not delete `web/` or `server/` now.** Evidence:
+The audit above is superseded by the owner's retirement command. What
+actually happened, in order:
 
-Feature parity (web/ vs app/):
+1. **Leg 7 (wizard steps 4–5) — DONE, committed `b3490b8`.**
+2. **Leg 8 (customer order timeline) — DONE, committed `bb2dc08`.**
+3. **Leg 9 (PDF export) — handled by a separate agent session**, not
+   this one; its WIP lives in `app/lib/utils/order_pdf_export.dart`
+   and friends.
+4. **Token re-homing (prerequisite) — DONE, committed `177b4d6`.**
+   New canonical source `app/tool/design_tokens.css` (`@theme` base +
+   4 `[data-theme]` blocks); generator reads it; regenerated
+   `app_tokens.dart` diff was comment-only.
+5. **Deletion + scrub — this commit.** `git rm -r web server`;
+   AGENTS.md rewritten (engine + app only; surviving rule numbers kept
+   stable because code comments reference them; old rules 2 and 7
+   omitted); hooks/ci/line-limit scripts scrubbed of server/web
+   lanes; CI gained the Rule 15 token-sync check
+   (`scripts/ci.sh` re-runs the generator and fails on diff).
 
-| Feature | web/ | app/ | Status |
-|---|---|---|---|
-| Dashboard | ComingSoon placeholder | ComingSoon placeholder | parity |
-| Orders list | yes | yes (leg 3) | parity |
-| Order wizard | 5 steps | 3/5 — leg 7 (steps 4–5) in flight, uncommitted | **BLOCKER** |
-| Customers / consultants / products (list+form+preview) | yes | yes | parity |
-| Settings + dropdown manager | yes | yes (`dropdown_manager.dart`) | parity |
-| Appointments | never existed | yes (Flutter-first) | n/a |
-| Mid-wizard create-customer | yes | no — deferred follow-up | known gap, decide before drop |
+Known gaps consciously accepted at retirement (Flutter-only follow-ups,
+no longer parity blockers): mid-wizard create-customer, combobox
+keyboard arrow navigation, back-navigation between wizard steps, order
+detail screen (timeline entries are display-only), bundled monospace
+font.
 
-Hard blockers:
-1. **Leg 7 uncommitted** — `OrderStepBilling.tsx` / `OrderStepSummary.tsx`
-   are the active design reference being ported right now.
-2. **Token canonical source still `web/src/index.css`** —
-   `app/tool/generate_app_tokens.dart` reads it and exits(1) without it;
-   Rule 15 + the CI token-sync check depend on it. Must be re-homed
-   BEFORE `web/` is deleted (new prerequisite leg — see below).
-3. **`server/` fate undecided** — every `apiGet`/`apiPatch`/`apiPost`
-   caller lives in `web/src`; the server also serves `web/dist` and holds
-   the service_role key. Zero consumers once web goes.
+## Then-drop checklist — superseded
 
-Retirement sequence (owner-approved direction, executing in order):
-1. Finish leg 7 (wizard steps 4–5) — DONE.
-2. Legs 8–9 (timeline, PDF) — owner-requested Flutter-only features.
-3. Leg 10 E2E on device.
-4. **Leg 7b (prerequisite, deliberately LAST before deletion): re-home
-   the design-token source** — move the `@theme` CSS out of
-   `web/src/index.css` to a neutral home, update
-   `app/tool/generate_app_tokens.dart`, regenerate `app_tokens.dart`,
-   re-run the CI sync check, update AGENTS.md Rule 15. Deferred until
-   just before deletion because `web/src/index.css` is the theme
-   agents' active workspace (commit `72f1ed3` added the 4-theme
-   picker there) — moving it mid-theme-work would disrupt them.
-5. Close or consciously accept the known gaps (mid-wizard
-   create-customer, combobox keyboard nav, back-navigation).
-6. Then: delete `web/`, decide `server/` fate, rewrite AGENTS.md rules
-   2/5/7/15, drop the web lanes from CI/hooks.
-
-## Then-drop checklist (after parity)
-
-- Re-home the design-token canonical source (today: `web/src/index.css`
-  `@theme` → generated `app/lib/theme/app_tokens.dart` via
-  `app/tool/generate_app_tokens.dart`; the generator's source must move
-  before `web/` is deleted).
-- Decide `server/` fate (it exists solely as React's engine bridge).
-- Delete `web/`; rewrite AGENTS.md rules 2, 5, 7, 15 (two-lane rules).
-- Web-side follow-ups become moot if web is dropped: prefix/seq race,
-  new-order store reset, back-navigation, orders-list priority chip,
-  vitest. Fix them in the Flutter port instead where applicable
-  (e.g., fetch next-seq before enabling Next; reset wizard state on
-  "New order").
+All items executed; see "Retirement — EXECUTED" above. This doc is now
+historical: the React design reference and the server lane no longer
+exist.
 
 ## Working agreements for this port
 
