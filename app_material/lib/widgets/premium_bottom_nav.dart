@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 /// One destination in the [PremiumBottomNav] — plain data.
 class BottomNavItem {
   const BottomNavItem({
@@ -21,9 +23,11 @@ class BottomNavItem {
 /// edges, tonal `surfaceContainerHigh` fill, hairline `outlineVariant`
 /// border, soft lifted shadow, and a selection pill that **slides**
 /// between destinations (AnimatedPositioned) while the icon crossfades
-/// and the label color/weight animate. All colors come from M3
-/// `colorScheme` roles; motion uses M3 emphasized-decelerate timing
-/// (300ms ease-out-cubic).
+/// and the label color/weight animate. The selected destination uses
+/// the user-requested neon green accent ([neonAccent]) for the pill
+/// and label, with [onNeonAccent] for the icon on the pill. Other
+/// colors come from M3 `colorScheme` roles; motion uses M3
+/// emphasized-decelerate timing (300ms ease-out-cubic).
 class PremiumBottomNav extends StatelessWidget {
   const PremiumBottomNav({
     super.key,
@@ -79,7 +83,7 @@ class PremiumBottomNav extends StatelessWidget {
                       height: _pillHeight,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: scheme.primaryContainer,
+                          color: neonAccent,
                           borderRadius: BorderRadius.circular(16),
                         ),
                       ),
@@ -125,7 +129,7 @@ class PremiumBottomNav extends StatelessWidget {
                       selected ? item.selectedIcon : item.icon,
                       size: 22,
                       color: selected
-                          ? scheme.onPrimaryContainer
+                          ? onNeonAccent
                           : scheme.onSurfaceVariant,
                     ),
                   ),
@@ -140,7 +144,7 @@ class PremiumBottomNav extends StatelessWidget {
                   fontWeight:
                       selected ? FontWeight.w700 : FontWeight.w500,
                   color: selected
-                      ? scheme.primary
+                      ? neonAccent
                       : scheme.onSurfaceVariant,
                 ),
                 child: Text(

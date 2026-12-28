@@ -47,6 +47,18 @@ void main() {
     expect(find.byType(PremiumBottomNav), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
 
+    // The sliding selection pill uses the neon green accent.
+    final pill = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(PremiumBottomNav),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    expect(
+      (pill.decoration as BoxDecoration).color,
+      const Color(0xFF39FF14),
+    );
+
     // Destinations are tappable through the custom bar.
     await tester.tap(
       find.descendant(

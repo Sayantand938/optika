@@ -44,6 +44,15 @@ ColorScheme monochromeDarkScheme() => ColorScheme.fromSeed(
 /// shape (shape-medium, 12dp) so all surfaces read as one family.
 const surfaceCornerRadius = Radius.circular(12);
 
+/// Neon green accent for the selected bottom-nav destination
+/// (user-requested). A fixed accent, not a surface role — it stays
+/// neon in every theme and palette.
+const neonAccent = Color(0xFF39FF14);
+
+/// Near-black green for content sitting on [neonAccent] (selected
+/// icon inside the neon pill).
+const onNeonAccent = Color(0xFF052B08);
+
 /// Builds the app ThemeData from a color scheme. Stock M3 throughout;
 /// the compact bottom navigation's premium styling lives in
 /// [PremiumBottomNav] (lib/widgets/premium_bottom_nav.dart), not here.
