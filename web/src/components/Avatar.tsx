@@ -44,7 +44,7 @@ export function Avatar({ firstName, lastName, size = 'sm' }: AvatarProps) {
   return (
     <div
       aria-hidden="true"
-      className={`${sizeClass} ${colorClass} flex shrink-0 items-center justify-center font-medium text-white shadow-md shadow-black/40`}
+      className={`${sizeClass} ${colorClass} flex shrink-0 items-center justify-center font-medium text-on-avatar shadow-md shadow-black/40`}
     >
       {initials}
     </div>

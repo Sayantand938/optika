@@ -16,6 +16,7 @@ import { FramePreviewPage } from './components/FramePreviewPage'
 import { LensPreviewPage } from './components/LensPreviewPage'
 import { OrderWizardPage } from './components/OrderWizardPage'
 import { OrdersPage } from './components/OrdersPage'
+import { SettingsPage } from './components/SettingsPage'
 import { useOrderStore } from './stores/useOrderStore'
 import { MENU_ITEMS, type PageId } from './types'
 
@@ -170,6 +171,8 @@ function App() {
             onPreview={(id) => setPreview({ kind: productCategory, id })}
           />
         )
+      case 'settings':
+        return <SettingsPage />
       default:
         return <ComingSoon title={activeItem?.label ?? 'Unknown'} />
     }

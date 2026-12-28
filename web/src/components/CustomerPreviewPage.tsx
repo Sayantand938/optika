@@ -6,7 +6,7 @@ import { DetailRow } from './DetailRow'
 import { KebabMenu } from './KebabMenu'
 import { Pill } from './Pill'
 import { useCustomerStore } from '../stores/useCustomerStore'
-import { cardShadow, navyCardGradient, secondaryButtonSurface } from '../theme/surfaces'
+import { cardShadow, cardGradient, secondaryButtonSurface } from '../theme/surfaces'
 
 interface CustomerPreviewPageProps {
   id: string
@@ -75,7 +75,7 @@ export function CustomerPreviewPage({ id, onBack, onEdit }: CustomerPreviewPageP
       {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
       {deleting && <p className="mb-4 text-sm text-neutral-500">Deleting…</p>}
 
-      <div className={`relative overflow-hidden rounded-xl ${navyCardGradient} ${cardShadow} p-4 md:p-6`}>
+      <div className={`relative overflow-hidden rounded-xl ${cardGradient} ${cardShadow} p-4 md:p-6`}>
         <CardDecor />
         <div className="relative flex items-center gap-4 mb-6">
           <Avatar

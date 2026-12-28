@@ -1,19 +1,20 @@
-// Surface recipes for the Optika navy theme — single source of truth on
-// the React side. Colors live in web/src/index.css (@theme block,
-// AGENTS.md Rule 15); the recipes combining them live here. Components
-// compose these constants instead of repeating raw class strings, so a
-// theme change is a one-file edit. The Flutter port reads the same
-// recipes (colors are generated into app/lib/theme/app_tokens.dart by
+// Surface recipes for the Optika design — single source of truth on
+// the React side. Colors live in web/src/index.css (@theme block plus
+// the [data-theme='...'] override blocks, AGENTS.md Rule 15); the
+// recipes combining them live here. Components compose these constants
+// instead of repeating raw class strings, so a theme change is a
+// one-file edit. The Flutter port reads the same recipes (colors are
+// generated into app/lib/theme/app_tokens.dart by
 // app/tool/generate_app_tokens.dart).
 
-/** Dark navy gradient shared by cards, tables, and the search-bar wrapper. */
-export const navyCardGradient =
+/** Card gradient shared by cards, tables, and the search-bar wrapper. */
+export const cardGradient =
   'bg-linear-to-br from-navy-950 via-navy-900 to-navy-800'
 
-/** Brighter navy gradient: primary buttons and the active nav pill. */
-export const navyAccentGradient = 'bg-linear-to-br from-navy-800 to-navy-700'
+/** Accent gradient: primary buttons and the active nav pill. */
+export const accentGradient = 'bg-linear-to-br from-accent-from to-accent-to'
 
-/** Elevation for cards and tables (compose with navyCardGradient). */
+/** Elevation for cards and tables (compose with cardGradient). */
 export const cardShadow = 'shadow-lg shadow-black/50'
 
 /** Table header band — translucent white over the navy gradient.
@@ -38,7 +39,7 @@ export const inputFieldSurface =
   'bg-neutral-900 rounded-lg border border-neutral-800 focus:outline-none focus:ring-2 focus:ring-white/50 transition-colors'
 
 /** Primary action button (compose with padding classes). */
-export const primaryButtonSurface = `${navyAccentGradient} text-white font-medium shadow-md shadow-black/50 hover:opacity-90 transition-opacity`
+export const primaryButtonSurface = `${accentGradient} text-on-accent font-medium shadow-md shadow-black/50 hover:opacity-90 transition-opacity`
 
 /** Secondary button on the black page background. */
 export const secondaryButtonSurface =
@@ -46,8 +47,8 @@ export const secondaryButtonSurface =
 
 /** Mobile list card (below md) — replaces table rows on small screens.
  *  Borderless + elevated, same recipe as the desktop cards
- *  (navyCardGradient + cardShadow). Clickable cards compose
+ *  (cardGradient + cardShadow). Clickable cards compose
  *  `w-full text-left cursor-pointer active:opacity-70` — a background-color
  *  press state would not show through the gradient. */
 export const mobileCardSurface =
-  `${navyCardGradient} ${cardShadow} rounded-xl p-4 transition`
+  `${cardGradient} ${cardShadow} rounded-xl p-4 transition`

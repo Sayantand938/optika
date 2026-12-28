@@ -1,6 +1,6 @@
 import { Construction } from 'lucide-react'
 import { CardDecor } from './CardDecor'
-import { cardShadow, navyCardGradient } from '../theme/surfaces'
+import { cardShadow, cardGradient } from '../theme/surfaces'
 
 interface ComingSoonProps {
   title: string
@@ -10,7 +10,7 @@ export function ComingSoon({ title }: ComingSoonProps) {
   return (
     <div className="flex-1 flex items-center justify-center bg-navy-950 p-4 md:p-8">
       <div
-        className={`relative overflow-hidden rounded-xl ${navyCardGradient} px-6 py-10 md:px-16 md:py-14 ${cardShadow}`}
+        className={`relative overflow-hidden rounded-xl ${cardGradient} px-6 py-10 md:px-16 md:py-14 ${cardShadow}`}
       >
         <CardDecor />
         <div className="relative text-center">

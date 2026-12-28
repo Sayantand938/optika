@@ -3,7 +3,7 @@ import { WizardStepper } from './WizardStepper'
 import { OrderStepCustomer } from './OrderStepCustomer'
 import { OrderStepConsultation } from './OrderStepConsultation'
 import { useOrderStore } from '../stores/useOrderStore'
-import { chipSubtleSurface, navyCardGradient, secondaryButtonSurface } from '../theme/surfaces'
+import { chipSubtleSurface, cardGradient, secondaryButtonSurface } from '../theme/surfaces'
 
 const WIZARD_STEPS = [
   { id: 'customer', label: 'Customer & Date' },
@@ -69,7 +69,7 @@ export function OrderWizardPage({ onCreateCustomer, onExit }: OrderWizardPagePro
         <WizardStepper steps={WIZARD_STEPS} currentStep={currentStep} />
 
         {savedOrder ? (
-          <div className={`rounded-xl ${navyCardGradient} p-4 md:p-6 shadow-md shadow-black/40`}>
+          <div className={`rounded-xl ${cardGradient} p-4 md:p-6 shadow-md shadow-black/40`}>
             <div className="flex items-center gap-3 mb-4">
               <CheckCircle2 className="w-6 h-6 text-green-400" />
               <h3 className="text-lg font-semibold text-white">

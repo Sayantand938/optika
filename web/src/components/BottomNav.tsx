@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { MoreHorizontal } from 'lucide-react'
-import { cardShadow, navyAccentGradient } from '../theme/surfaces'
+import { cardShadow, accentGradient } from '../theme/surfaces'
 import { MENU_ITEMS, type PageId } from '../types'
 
 interface BottomNavProps {
@@ -64,7 +64,7 @@ export function BottomNav({ activePage, onNavigate }: BottomNavProps) {
                 onClick={() => navigate(item.id)}
                 className={`relative w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
                   active
-                    ? `${navyAccentGradient} text-white`
+                    ? `${accentGradient} text-on-accent`
                     : 'text-neutral-300 hover:bg-navy-800'
                 }`}
               >

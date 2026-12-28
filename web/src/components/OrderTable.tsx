@@ -1,5 +1,5 @@
 import { KebabMenu } from './KebabMenu'
-import { cardShadow, chipSubtleSurface, mobileCardSurface, navyCardGradient, tableHeaderBand, tableRowHover, tableRowStripe } from '../theme/surfaces'
+import { cardShadow, chipSubtleSurface, mobileCardSurface, cardGradient, tableHeaderBand, tableRowHover, tableRowStripe } from '../theme/surfaces'
 import type { Order } from '../types'
 
 interface OrderTableProps {
@@ -52,7 +52,7 @@ export function OrderTable({ orders, customerName, onDelete }: OrderTableProps) 
       </div>
 
       {/* Desktop: table (md and up) */}
-      <div className={`hidden md:block flex-1 min-h-0 overflow-auto rounded-xl ${navyCardGradient} ${cardShadow}`}>
+      <div className={`hidden md:block flex-1 min-h-0 overflow-auto rounded-xl ${cardGradient} ${cardShadow}`}>
         <table className="w-full text-base">
           <thead>
             <tr className={tableHeaderBand}>

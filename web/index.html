@@ -13,9 +13,18 @@
       rel="stylesheet"
     />
     <title>Optika</title>
+    <script>
+      // Apply the persisted theme before first paint so the splash and
+      // the app never flash the wrong theme. Mirrors useThemeStore.ts.
+      try {
+        var t = localStorage.getItem('optika-theme')
+        if (t && t !== 'navy') document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
     <style>
       /* Brand splash shown while the JS bundle loads; removed by main.tsx
-         on mount. Colors match the @theme tokens (navy-950 page). */
+         on mount. Background references the navy-950 token so it follows
+         the active theme (the built stylesheet is render-blocking). */
       #splash {
         position: fixed;
         inset: 0;
@@ -23,7 +32,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: #030712;
+        background: var(--color-navy-950, #030712);
       }
       #splash img {
         width: 160px;

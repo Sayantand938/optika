@@ -1,5 +1,5 @@
 import { Pill } from './Pill'
-import { cardShadow, mobileCardSurface, navyCardGradient, tableHeaderBand, tableRowHover, tableRowStripe } from '../theme/surfaces'
+import { cardShadow, mobileCardSurface, cardGradient, tableHeaderBand, tableRowHover, tableRowStripe } from '../theme/surfaces'
 import type { Frame } from '../types'
 
 interface FrameTableProps {
@@ -56,7 +56,7 @@ export function FrameTable({ frames, onRowClick }: FrameTableProps) {
       </div>
 
       {/* Desktop: table (md and up) */}
-      <div className={`hidden md:block flex-1 min-h-0 overflow-auto rounded-xl ${navyCardGradient} ${cardShadow}`}>
+      <div className={`hidden md:block flex-1 min-h-0 overflow-auto rounded-xl ${cardGradient} ${cardShadow}`}>
         <table className="w-full text-base">
           <thead>
             <tr className={tableHeaderBand}>

@@ -4,7 +4,7 @@ import { CardDecor } from './CardDecor'
 import { DetailRow } from './DetailRow'
 import { KebabMenu } from './KebabMenu'
 import { useFrameStore } from '../stores/useFrameStore'
-import { cardShadow, navyCardGradient, secondaryButtonSurface } from '../theme/surfaces'
+import { cardShadow, cardGradient, secondaryButtonSurface } from '../theme/surfaces'
 
 interface FramePreviewPageProps {
   id: string
@@ -73,7 +73,7 @@ export function FramePreviewPage({ id, onBack, onEdit }: FramePreviewPageProps) 
       {error && <p className="mb-4 text-sm text-red-400">{error}</p>}
       {deleting && <p className="mb-4 text-sm text-neutral-500">Deleting…</p>}
 
-      <div className={`relative overflow-hidden rounded-xl ${navyCardGradient} ${cardShadow} p-4 md:p-6`}>
+      <div className={`relative overflow-hidden rounded-xl ${cardGradient} ${cardShadow} p-4 md:p-6`}>
         <CardDecor />
         <div className="relative grid grid-cols-1 md:grid-cols-2 gap-x-8">
           <DetailRow label="Brand Name" value={frame.brandName} />
