@@ -135,7 +135,7 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
       child: ListTile(
         leading: RoundedAvatar(text: initials),
         title: Text('${c.salutation} ${c.firstName} ${c.lastName}'),
-        subtitle: Text('${c.role} · ${c.phone1}'),
+        subtitle: Text(c.phone1),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
