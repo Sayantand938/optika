@@ -22,13 +22,16 @@ String formatEnIn(num value) {
   }
   final last3 = digits.substring(digits.length - 3);
   var rest = digits.substring(0, digits.length - 3);
-  final buffer = StringBuffer();
+  // Collect the 2-digit groups least-significant first, then reverse —
+  // accumulating into a StringBuffer without reversing scrambles the
+  // order for 8+ digit amounts (1,23,45,678 not 1,45,23,678).
+  final groups = <String>[];
   while (rest.length > 2) {
-    buffer.write(',');
-    buffer.write(rest.substring(rest.length - 2));
+    groups.add(rest.substring(rest.length - 2));
     rest = rest.substring(0, rest.length - 2);
   }
-  final grouped = '$rest${buffer.toString()},$last3$fraction';
+  groups.add(rest);
+  final grouped = '${groups.reversed.join(',')},$last3$fraction';
   return negative ? '-$grouped' : grouped;
 }
 
