@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import '../widgets/app_form_field.dart';
 import '../widgets/form_actions.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/required_hint.dart';
 
 /// Consultant add/edit form — port of web/src/components/ConsultantFormPage.tsx.
@@ -43,24 +44,28 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
     return null;
   }
 
-  @override
-  void initState() {
-    super.initState();
-    final existing = _existing;
-    if (existing != null) {
-      _person.loadPerson(
-        salutation: existing.salutation,
-        firstName: existing.firstName,
-        lastName: existing.lastName,
-        gender: existing.gender,
-        phone1: existing.phone1,
-        phone2: existing.phone2,
-        email: existing.email,
-        address: existing.address,
-      );
-      _role = existing.role;
-      _fees.text = existing.fees.toStringAsFixed(0);
-    }
+  String? _loadedForId;
+
+  /// Loads the edit target into the form controllers once per record.
+  /// Called from build (not initState) so an edit form opened while the
+  /// list is still loading fills correctly once the data arrives.
+  void _loadExisting(Consultant existing) {
+    _person.loadPerson(
+      salutation: existing.salutation,
+      firstName: existing.firstName,
+      lastName: existing.lastName,
+      gender: existing.gender,
+      phone1: existing.phone1,
+      phone2: existing.phone2,
+      email: existing.email,
+      address: existing.address,
+    );
+    _role = existing.role;
+    // Preserve fractional fees on edit (no toStringAsFixed(0) rounding).
+    _fees.text = existing.fees == existing.fees.truncateToDouble()
+        ? existing.fees.toStringAsFixed(0)
+        : existing.fees.toString();
+    _loadedForId = existing.id;
   }
 
   @override
@@ -96,6 +101,9 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
     );
     final notifier = ref.read(consultantsProvider.notifier);
     final existing = _existing;
+    // Not-found guard: an edit id that resolves to nothing must never
+    // fall through to add() (React shows "Consultant not found." instead).
+    if (widget.editId != null && existing == null) return;
     try {
       if (existing != null) {
         await notifier.replace(existing.id, draft);
@@ -121,6 +129,23 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.editId != null) {
+      final listAsync = ref.watch(consultantsProvider);
+      if (listAsync.isLoading && !listAsync.hasValue) {
+        return Container(
+          color: AppColors.navy950,
+          child: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      final existing = _existing;
+      if (existing == null) {
+        return NotFoundView(
+          message: 'Consultant not found.',
+          onBack: widget.onDone,
+        );
+      }
+      if (_loadedForId != existing.id) _loadExisting(existing);
+    }
     return ListenableBuilder(
       listenable: _person,
       builder: (context, _) => _buildForm(context),

@@ -7,8 +7,8 @@ import '../widgets/avatar.dart';
 
 /// Customers table — port of web/src/components/CustomerTable.tsx.
 /// Navy gradient card with a translucent header band, even-row stripes
-/// (React `even:` = 2nd, 4th, ... rows), hover feedback, and hairline
-/// dividers. The Name cell leads with an [Avatar]. Below the expanded
+/// (React `even:` = 2nd, 4th, ... rows), and hover feedback. The Name
+/// cell leads with an [Avatar]. Below the expanded
 /// breakpoint (phones / small tablets) renders as a card list instead —
 /// a five-column table is unreadable on narrow screens.
 class CustomerTable extends StatelessWidget {
@@ -68,7 +68,6 @@ class CustomerTable extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, color: AppDecorations.hairline),
           Expanded(
             child: ListView.builder(
               itemCount: customers.length,
@@ -89,6 +88,8 @@ class CustomerTable extends StatelessWidget {
                         child: InkWell(
                           onTap: () => onRowClick(c.id),
                           hoverColor: AppDecorations.rowHover,
+                          splashColor: AppDecorations.rowHover,
+                          highlightColor: AppDecorations.rowHover,
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -111,11 +112,12 @@ class CustomerTable extends StatelessWidget {
                                 ),
                                 _cell(c.gender.label, flex: _flexes[1]),
                                 _cell(c.ageGroup.label, flex: _flexes[2]),
-                                _cell(c.phone1, flex: _flexes[3]),
+                                _cell(c.phone1, flex: _flexes[3], tabular: true),
                                 _cell(
                                   c.phone2 ?? '—',
                                   flex: _flexes[4],
                                   color: AppColors.neutral500,
+                                  tabular: true,
                                 ),
                               ],
                             ),
@@ -123,11 +125,6 @@ class CustomerTable extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (index < customers.length - 1)
-                      const Divider(
-                        height: 1,
-                        color: AppDecorations.hairline,
-                      ),
                   ],
                 );
               },
@@ -163,6 +160,7 @@ class CustomerTable extends StatelessWidget {
                 onTap: () => onRowClick(c.id),
                 borderRadius: borderRadius,
                 hoverColor: AppDecorations.mobileCardPressed,
+                splashColor: AppDecorations.mobileCardPressed,
                 highlightColor: AppDecorations.mobileCardPressed,
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -195,6 +193,7 @@ class CustomerTable extends StatelessWidget {
                         style: const TextStyle(
                           fontSize: 14,
                           color: AppColors.neutral300,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -228,6 +227,7 @@ class CustomerTable extends StatelessWidget {
     required int flex,
     Color color = AppColors.neutral300,
     FontWeight weight = FontWeight.w400,
+    bool tabular = false,
   }) {
     return Expanded(
       flex: flex,
@@ -235,7 +235,12 @@ class CustomerTable extends StatelessWidget {
         text,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: 16, color: color, fontWeight: weight),
+        style: TextStyle(
+          fontSize: 16,
+          color: color,
+          fontWeight: weight,
+          fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
+        ),
       ),
     );
   }

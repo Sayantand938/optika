@@ -60,9 +60,27 @@ class AppShell extends ConsumerWidget {
         shape: const Border(
           bottom: BorderSide(color: AppColors.navy800),
         ),
-        title: Text(
-          nav.activePage.label,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        title: Row(
+          children: [
+            // React mobile top bar: hamburger + 28px logo + page title.
+            Image.asset(
+              'assets/images/logo.png',
+              width: 28,
+              height: 28,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                nav.activePage.label,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.white,
+                ),
+              ),
+            ),
+          ],
         ),
         leading: Builder(
           builder: (context) => IconButton(
@@ -84,6 +102,7 @@ class AppShell extends ConsumerWidget {
               notifier.navigate(page);
               Navigator.of(context).maybePop(); // closes the drawer
             },
+            onClose: () => Navigator.of(context).maybePop(),
           ),
         ),
       ),

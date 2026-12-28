@@ -57,6 +57,7 @@ class CustomerPreviewPage extends ConsumerWidget {
             AppButton(
               label: 'Back to Customers',
               variant: AppButtonVariant.secondary,
+              dense: true,
               onTap: onBack,
             ),
           ],
@@ -116,7 +117,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                   // Rings paint first; the content below sits above them.
                   const Positioned.fill(child: RingDecor()),
                   Padding(
-                    padding: EdgeInsets.all(context.isCompact ? 16 : 24),
+                    padding: EdgeInsets.all(context.isExpanded ? 24 : 16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

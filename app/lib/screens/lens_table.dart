@@ -10,7 +10,7 @@ import 'lens_card_list.dart';
 /// Lenses table — port of web/src/components/LensTable.tsx (desktop
 /// `hidden md:block` block). Navy gradient card with the translucent
 /// header band, striped rows (React `even:` = odd zero-based indices),
-/// hover feedback, hairline dividers, and a [Pill] for the lens type.
+/// hover feedback, and a [Pill] for the lens type.
 /// Columns flex to fill the card width and scroll horizontally only
 /// when the window is narrower than the minimum widths. Below the
 /// expanded breakpoint it renders [LensCardList] instead.
@@ -77,12 +77,7 @@ class LensTable extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    decoration: const BoxDecoration(
-                      color: AppDecorations.headerBand,
-                      border: Border(
-                        bottom: BorderSide(color: AppDecorations.hairline),
-                      ),
-                    ),
+                    color: AppDecorations.headerBand,
                     child: Row(
                       children: [
                         for (var i = 0; i < _headers.length; i++)
@@ -127,11 +122,6 @@ class LensTable extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (index < lenses.length - 1)
-                              const Divider(
-                                height: 1,
-                                color: AppDecorations.hairline,
-                              ),
                           ],
                         );
                       },
@@ -165,12 +155,21 @@ class LensTable extends StatelessWidget {
         _cell(4, _text(l.lensCoating.label)),
         _cell(
           5,
-          _text(l.lensIndex.toStringAsFixed(2), weight: FontWeight.w500),
+          _text(
+            l.lensIndex.toStringAsFixed(2),
+            weight: FontWeight.w500,
+            tabular: true,
+          ),
           right: true,
         ),
         _cell(
           6,
-          _text(formatInr(l.mrp), color: AppColors.neutral500, strike: true),
+          _text(
+            formatInr(l.mrp),
+            color: AppColors.neutral500,
+            strike: true,
+            tabular: true,
+          ),
           right: true,
         ),
         _cell(
@@ -179,6 +178,7 @@ class LensTable extends StatelessWidget {
             formatInr(l.offerPrice),
             color: AppColors.white,
             weight: FontWeight.w500,
+            tabular: true,
           ),
           right: true,
         ),
@@ -202,6 +202,7 @@ class LensTable extends StatelessWidget {
     Color color = AppColors.neutral300,
     FontWeight weight = FontWeight.w400,
     bool strike = false,
+    bool tabular = false,
   }) {
     return Text(
       text,
@@ -212,6 +213,7 @@ class LensTable extends StatelessWidget {
         color: color,
         fontWeight: weight,
         decoration: strike ? TextDecoration.lineThrough : null,
+        fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       ),
     );
   }

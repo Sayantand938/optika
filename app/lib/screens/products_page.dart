@@ -77,16 +77,22 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final framesAsync = ref.watch(framesProvider);
+    // Gate only on the active category's provider (React gates on the
+    // active tab too) — a lenses load failure must not block the frames
+    // list and vice versa. The inactive list is unused by _buildContent.
+    if (widget.category == ProductCategory.frame) {
+      final framesAsync = ref.watch(framesProvider);
+      return AsyncGate<List<Frame>>(
+        value: framesAsync,
+        errorLabel: 'Failed to load frames',
+        builder: (frames) => _buildContent(frames, const []),
+      );
+    }
     final lensesAsync = ref.watch(lensesProvider);
-    return AsyncGate<List<Frame>>(
-      value: framesAsync,
-      errorLabel: 'Failed to load frames',
-      builder: (frames) => AsyncGate<List<Lens>>(
-        value: lensesAsync,
-        errorLabel: 'Failed to load lenses',
-        builder: (lenses) => _buildContent(frames, lenses),
-      ),
+    return AsyncGate<List<Lens>>(
+      value: lensesAsync,
+      errorLabel: 'Failed to load lenses',
+      builder: (lenses) => _buildContent(const [], lenses),
     );
   }
 

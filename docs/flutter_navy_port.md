@@ -86,3 +86,19 @@ porting the new design. The React source of truth:
 - Inter font (React uses Inter via Google Fonts; Flutter keeps its default
   font for now — tracked as a follow-up).
 - `lib/debug/marionette_config.dart`, providers, repositories, navigation.
+
+## Accepted deviations (post-review)
+
+- **Form/detail grids keep the container-based 600px collapse** (React uses
+  the viewport-based `md:` 768px). The Flutter content area is narrower than
+  the viewport (256px sidebar), so a viewport-based check forces cramped
+  ~232px columns at 800–1088px viewports; container-based adapts correctly.
+- **Preview card padding breakpoint uses `isExpanded` (800)** rather than
+  React's `md:` (768) — consistent across all four preview pages.
+- **Sidebar items use MouseRegion + GestureDetector** instead of InkWell:
+  material_ui's ink highlights render with their alpha ignored after a
+  click (translucent hover colors paint opaque).
+- **Frame/lens preview cards have no avatar header** — the React reference
+  cards contain only CardDecor + the DetailRow grid.
+- **Sidebar inactive-item hover** brightens text to neutral-200 like React
+  (`hover:text-neutral-200`).

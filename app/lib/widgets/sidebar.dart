@@ -10,11 +10,14 @@ import '../theme/app_theme.dart';
 class Sidebar extends StatelessWidget {
   final PageId activePage;
   final ValueChanged<PageId> onNavigate;
+  /// Mobile drawer only — shows the X close button (React `md:hidden`).
+  final VoidCallback? onClose;
 
   const Sidebar({
     super.key,
     required this.activePage,
     required this.onNavigate,
+    this.onClose,
   });
 
   @override
@@ -24,13 +27,7 @@ class Sidebar extends StatelessWidget {
       height: double.infinity,
       decoration: const BoxDecoration(
         color: AppColors.navy950,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x73000000), // black/45
-            blurRadius: 24,
-            offset: Offset(8, 0),
-          ),
-        ],
+        boxShadow: AppDecorations.sidebarShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,15 +42,37 @@ class Sidebar extends StatelessWidget {
                   height: 36,
                 ),
                 const SizedBox(width: 12),
-                const Text(
-                  'Optika',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.white,
-                    letterSpacing: -0.5,
+                // Expanded + ellipsis: the row must not overflow when the
+                // close button is present (test fonts render wider than
+                // the real Inter font).
+                Expanded(
+                  child: Text(
+                    'Optika',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.white,
+                      letterSpacing: -0.5,
+                    ),
                   ),
                 ),
+                if (onClose != null)
+                  // React mobile drawer: X close button, neutral-400 with a
+                  // navy-800 hover (md:hidden ml-auto in Sidebar.tsx).
+                  IconButtonTheme(
+                    data: IconButtonThemeData(
+                      style: IconButton.styleFrom(
+                        foregroundColor: AppColors.neutral400,
+                        hoverColor: AppColors.navy800,
+                      ),
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.close, size: 20),
+                      tooltip: 'Close menu',
+                      onPressed: onClose,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -130,15 +149,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                 gradient: active ? AppDecorations.accentGradient : null,
                 color: !active && _hovering ? AppColors.navy800 : null,
                 borderRadius: BorderRadius.circular(8),
-                boxShadow: active
-                    ? const [
-                        BoxShadow(
-                          color: Color(0x66000000), // black/40 (shadow-md)
-                          blurRadius: 8,
-                          offset: Offset(0, 4),
-                        ),
-                      ]
-                    : null,
+                boxShadow: active ? AppDecorations.shadowMd : null,
               ),
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,

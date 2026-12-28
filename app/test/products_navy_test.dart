@@ -1,6 +1,3 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
 import 'package:app/main.dart';
 import 'package:app/screens/frame_card_list.dart';
 import 'package:app/screens/frame_table.dart';
@@ -9,6 +6,8 @@ import 'package:app/screens/lens_table.dart';
 import 'package:app/screens/products_page.dart';
 import 'package:app/theme/app_theme.dart';
 import 'package:app/widgets/pill.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Navy-design assertions for the products list (wave 3E). Lives in its
 /// own file — test/widget_test.dart is already near the 300-line cap.

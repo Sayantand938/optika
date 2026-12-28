@@ -1,11 +1,24 @@
 /// Formats a number the way the React design does with
 /// `value.toLocaleString('en-IN')`: last group of 3 digits, then groups
-/// of 2 (e.g. 1500 -> "1,500", 100000 -> "1,00,000").
+/// of 2 (e.g. 1500 -> "1,500", 100000 -> "1,00,000"). Fractional values
+/// keep up to 3 decimal digits with trailing zeros stripped, like
+/// toLocaleString's default (e.g. 2500.5 -> "2,500.5").
 String formatEnIn(num value) {
   final negative = value < 0;
-  final digits = value.abs().toStringAsFixed(0);
+  final abs = value.abs();
+  final intPart = abs.truncateToDouble();
+  var fraction = '';
+  if (abs > intPart) {
+    fraction = (abs - intPart).toStringAsFixed(3).substring(1);
+    while (fraction.endsWith('0')) {
+      fraction = fraction.substring(0, fraction.length - 1);
+    }
+    if (fraction == '.') fraction = '';
+  }
+  final digits = intPart.toStringAsFixed(0);
   if (digits.length <= 3) {
-    return negative ? '-$digits' : digits;
+    final plain = '$digits$fraction';
+    return negative ? '-$plain' : plain;
   }
   final last3 = digits.substring(digits.length - 3);
   var rest = digits.substring(0, digits.length - 3);
@@ -15,7 +28,7 @@ String formatEnIn(num value) {
     buffer.write(rest.substring(rest.length - 2));
     rest = rest.substring(0, rest.length - 2);
   }
-  final grouped = '$rest${buffer.toString()},$last3';
+  final grouped = '$rest${buffer.toString()},$last3$fraction';
   return negative ? '-$grouped' : grouped;
 }
 

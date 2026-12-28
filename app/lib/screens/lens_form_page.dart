@@ -12,6 +12,7 @@ import '../widgets/app_form_field.dart';
 import '../widgets/derived_description_field.dart';
 import '../widgets/form_actions.dart';
 import '../widgets/form_grid.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/required_hint.dart';
 
 /// Lens add/edit form — port of web/src/components/LensFormPage.tsx.
@@ -46,24 +47,25 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
     return null;
   }
 
-  @override
-  void initState() {
-    super.initState();
-    final existing = _existing;
-    if (existing != null) {
-      _c.brandName.text = existing.brandName;
-      _c.modelCode.text = existing.modelCode;
-      _c.lensIndex.text = ProductFormController.formatNumber(
-        existing.lensIndex,
-      );
-      _c.mrp.text = ProductFormController.formatNumber(existing.mrp);
-      _c.offerPrice.text = ProductFormController.formatNumber(
-        existing.offerPrice,
-      );
-      _lensType = existing.lensType;
-      _lensMaterial = existing.lensMaterial;
-      _lensCoating = existing.lensCoating;
-    }
+  String? _loadedForId;
+
+  /// Loads the edit target into the form controllers once per record.
+  /// Called from build (not initState) so an edit form opened while the
+  /// list is still loading fills correctly once the data arrives.
+  void _loadExisting(Lens existing) {
+    _c.brandName.text = existing.brandName;
+    _c.modelCode.text = existing.modelCode;
+    _c.lensIndex.text = ProductFormController.formatNumber(
+      existing.lensIndex,
+    );
+    _c.mrp.text = ProductFormController.formatNumber(existing.mrp);
+    _c.offerPrice.text = ProductFormController.formatNumber(
+      existing.offerPrice,
+    );
+    _lensType = existing.lensType;
+    _lensMaterial = existing.lensMaterial;
+    _lensCoating = existing.lensCoating;
+    _loadedForId = existing.id;
   }
 
   @override
@@ -105,6 +107,9 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
     );
     final notifier = ref.read(lensesProvider.notifier);
     final existing = _existing;
+    // Not-found guard: an edit id that resolves to nothing must never
+    // fall through to add() (React shows "Lens not found." instead).
+    if (widget.editId != null && existing == null) return;
     try {
       if (existing != null) {
         await notifier.replace(existing.id, draft);
@@ -131,6 +136,23 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.editId != null) {
+      final listAsync = ref.watch(lensesProvider);
+      if (listAsync.isLoading && !listAsync.hasValue) {
+        return Container(
+          color: AppColors.navy950,
+          child: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      final existing = _existing;
+      if (existing == null) {
+        return NotFoundView(
+          message: 'Lens not found.',
+          onBack: widget.onDone,
+        );
+      }
+      if (_loadedForId != existing.id) _loadExisting(existing);
+    }
     return ListenableBuilder(
       listenable: _c,
       builder: (context, _) => _buildForm(context),

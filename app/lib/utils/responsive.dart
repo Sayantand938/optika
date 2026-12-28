@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 /// - expanded (>= 800): desktop — fixed sidebar, data tables, 32px padding
 /// - below 800: drawer navigation behind a hamburger app bar, and the
 ///   data tables switch to card lists
-/// - compact (< 600): phone — 16px page padding; the form/detail grids
-///   already collapse to a single column below 600
+/// - compact (< 600): phone — 16px page padding
+/// - expanded (>= 800): desktop — fixed sidebar, data tables, 32px padding
+/// - below 800: drawer navigation behind a hamburger app bar, and the
+///   data tables switch to card lists
 abstract final class Breakpoints {
   static const compact = 600.0;
   static const expanded = 800.0;

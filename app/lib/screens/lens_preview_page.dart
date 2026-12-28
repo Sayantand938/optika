@@ -55,6 +55,7 @@ class LensPreviewPage extends ConsumerWidget {
             AppButton(
               label: 'Back to Products',
               variant: AppButtonVariant.secondary,
+              dense: true,
               onTap: onBack,
             ),
           ],

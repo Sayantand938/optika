@@ -4,7 +4,7 @@ import '../theme/app_theme.dart';
 
 /// Vertical three-dot menu with Edit / Delete — port of
 /// web/src/components/KebabMenu.tsx. Panel: navy-900 background,
-/// navy-800 border, radius 8, elevated shadow; the icon button hovers
+/// navy-700 border, radius 8, elevated shadow; the icon button hovers
 /// navy-800. Delete carries the destructive red.
 class KebabMenu extends StatelessWidget {
   final VoidCallback onEdit;
@@ -29,7 +29,7 @@ class KebabMenu extends StatelessWidget {
         shadowColor: AppColors.black,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AppColors.navy800),
+          side: const BorderSide(color: AppColors.navy700),
         ),
         onSelected: (value) {
           if (value == 'edit') onEdit();

@@ -12,12 +12,12 @@ abstract final class AppText {
   static const h2 = TextStyle(
     fontSize: AppFontSizes.h2,
     fontWeight: FontWeight.w700,
-    color: AppColors.neutral100,
+    color: AppColors.white,
   );
   static const h3 = TextStyle(
     fontSize: AppFontSizes.h3,
     fontWeight: FontWeight.w700,
-    color: AppColors.neutral100,
+    color: AppColors.white,
   );
   static const body = TextStyle(
     fontSize: AppFontSizes.body,
@@ -98,6 +98,35 @@ abstract final class AppDecorations {
   static const cardShadow = [
     BoxShadow(color: Color(0x80000000), blurRadius: 16, offset: Offset(0, 8)),
   ];
+
+  /// Tailwind shadow-md at black/40 — secondary buttons, avatars, the
+  /// active nav pill (React `shadow-md shadow-black/40`).
+  static const shadowMd = [
+    BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 4)),
+  ];
+
+  /// Tailwind shadow-md at black/50 — primary buttons (React
+  /// `shadow-md shadow-black/50`).
+  static const shadowMdStrong = [
+    BoxShadow(color: Color(0x80000000), blurRadius: 8, offset: Offset(0, 4)),
+  ];
+
+  /// Sidebar elevation — black/45, blur 24, offset (8, 0).
+  static const sidebarShadow = [
+    BoxShadow(color: Color(0x73000000), blurRadius: 24, offset: Offset(8, 0)),
+  ];
+
+  /// RingDecor stroke/fill — white at 5% (React strokeOpacity 0.05).
+  static const ringColor = Color(0x0DFFFFFF);
+
+  /// RingDecor left-fade mask — transparent until 45%, then ramping to
+  /// fully visible at the right edge where the rings originate.
+  static const ringFadeGradient = LinearGradient(
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+    colors: [Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xFFFFFFFF)],
+    stops: [0.0, 0.45, 1.0],
+  );
 
   /// Table header band — white at 7% over the navy gradient.
   static const headerBand = Color(0x12FFFFFF);

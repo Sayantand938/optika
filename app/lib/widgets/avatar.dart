@@ -65,6 +65,8 @@ class Avatar extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(radius),
+        // React Avatar: shadow-md shadow-black/40.
+        boxShadow: AppDecorations.shadowMd,
       ),
       child: Center(
         child: Text(

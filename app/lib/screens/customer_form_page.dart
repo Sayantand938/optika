@@ -9,6 +9,7 @@ import '../providers/customers_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import '../widgets/form_actions.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/required_hint.dart';
 
 /// Customer add/edit form — port of web/src/components/CustomerFormPage.tsx.
@@ -40,23 +41,24 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
     return null;
   }
 
-  @override
-  void initState() {
-    super.initState();
-    final existing = _existing;
-    if (existing != null) {
-      _person.loadPerson(
-        salutation: existing.salutation,
-        firstName: existing.firstName,
-        lastName: existing.lastName,
-        gender: existing.gender,
-        phone1: existing.phone1,
-        phone2: existing.phone2,
-        email: existing.email,
-        address: existing.address,
-      );
-      _ageGroup = existing.ageGroup;
-    }
+  String? _loadedForId;
+
+  /// Loads the edit target into the form controllers once per record.
+  /// Called from build (not initState) so an edit form opened while the
+  /// list is still loading fills correctly once the data arrives.
+  void _loadExisting(Customer existing) {
+    _person.loadPerson(
+      salutation: existing.salutation,
+      firstName: existing.firstName,
+      lastName: existing.lastName,
+      gender: existing.gender,
+      phone1: existing.phone1,
+      phone2: existing.phone2,
+      email: existing.email,
+      address: existing.address,
+    );
+    _ageGroup = existing.ageGroup;
+    _loadedForId = existing.id;
   }
 
   @override
@@ -81,6 +83,9 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
     );
     final notifier = ref.read(customersProvider.notifier);
     final existing = _existing;
+    // Not-found guard: an edit id that resolves to nothing must never
+    // fall through to add() (React shows "Customer not found." instead).
+    if (widget.editId != null && existing == null) return;
     try {
       if (existing != null) {
         await notifier.replace(existing.id, draft);
@@ -106,6 +111,23 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.editId != null) {
+      final listAsync = ref.watch(customersProvider);
+      if (listAsync.isLoading && !listAsync.hasValue) {
+        return Container(
+          color: AppColors.navy950,
+          child: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      final existing = _existing;
+      if (existing == null) {
+        return NotFoundView(
+          message: 'Customer not found.',
+          onBack: widget.onDone,
+        );
+      }
+      if (_loadedForId != existing.id) _loadExisting(existing);
+    }
     return ListenableBuilder(
       listenable: _person,
       builder: (context, _) => _buildForm(context),

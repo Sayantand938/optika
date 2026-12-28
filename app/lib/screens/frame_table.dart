@@ -10,7 +10,7 @@ import 'frame_card_list.dart';
 /// Frames table — port of web/src/components/FrameTable.tsx (desktop
 /// `hidden md:block` block). Navy gradient card with the translucent
 /// header band, striped rows (React `even:` = odd zero-based indices),
-/// hover feedback, hairline dividers, and a [Pill] for the category.
+/// hover feedback, and a [Pill] for the category.
 /// Eleven columns flex to fill the card width and scroll horizontally
 /// only when the window is narrower than the minimum widths. Below the
 /// expanded breakpoint it renders [FrameCardList] instead — eleven
@@ -93,12 +93,7 @@ class FrameTable extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
-                    decoration: const BoxDecoration(
-                      color: AppDecorations.headerBand,
-                      border: Border(
-                        bottom: BorderSide(color: AppDecorations.hairline),
-                      ),
-                    ),
+                    color: AppDecorations.headerBand,
                     child: Row(
                       children: [
                         for (var i = 0; i < _headers.length; i++)
@@ -143,11 +138,6 @@ class FrameTable extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            if (index < frames.length - 1)
-                              const Divider(
-                                height: 1,
-                                color: AppDecorations.hairline,
-                              ),
                           ],
                         );
                       },
@@ -185,7 +175,12 @@ class FrameTable extends StatelessWidget {
         _cell(8, _text(f.warranty.label)),
         _cell(
           9,
-          _text(formatInr(f.mrp), color: AppColors.neutral500, strike: true),
+          _text(
+            formatInr(f.mrp),
+            color: AppColors.neutral500,
+            strike: true,
+            tabular: true,
+          ),
           right: true,
         ),
         _cell(
@@ -194,6 +189,7 @@ class FrameTable extends StatelessWidget {
             formatInr(f.offerPrice),
             color: AppColors.white,
             weight: FontWeight.w500,
+            tabular: true,
           ),
           right: true,
         ),
@@ -217,6 +213,7 @@ class FrameTable extends StatelessWidget {
     Color color = AppColors.neutral300,
     FontWeight weight = FontWeight.w400,
     bool strike = false,
+    bool tabular = false,
   }) {
     return Text(
       text,
@@ -227,6 +224,7 @@ class FrameTable extends StatelessWidget {
         color: color,
         fontWeight: weight,
         decoration: strike ? TextDecoration.lineThrough : null,
+        fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
       ),
     );
   }

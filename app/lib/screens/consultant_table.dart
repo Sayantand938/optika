@@ -59,12 +59,7 @@ class ConsultantTable extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            decoration: const BoxDecoration(
-              color: AppDecorations.headerBand,
-              border: Border(
-                bottom: BorderSide(color: AppDecorations.hairline),
-              ),
-            ),
+            color: AppDecorations.headerBand,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
@@ -144,17 +139,19 @@ class ConsultantTable extends StatelessWidget {
                                 child: RoleBadge(role: c.role),
                               ),
                             ),
-                            _cell(c.phone1, flex: _flexes[3]),
+                            _cell(c.phone1, flex: _flexes[3], tabular: true),
                             _cell(
                               c.phone2 ?? '—',
                               flex: _flexes[4],
                               color: AppColors.neutral500,
+                              tabular: true,
                             ),
                             _cell(
                               formatInr(c.fees),
                               flex: _flexes[5],
                               align: TextAlign.right,
                               weight: FontWeight.w500,
+                              tabular: true,
                             ),
                           ],
                         ),
@@ -195,6 +192,7 @@ class ConsultantTable extends StatelessWidget {
               child: InkWell(
                 onTap: () => onRowClick(c.id),
                 borderRadius: borderRadius,
+                hoverColor: AppDecorations.mobileCardPressed,
                 splashColor: AppDecorations.mobileCardPressed,
                 highlightColor: AppDecorations.mobileCardPressed,
                 child: Padding(
@@ -232,6 +230,7 @@ class ConsultantTable extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],
@@ -251,6 +250,7 @@ class ConsultantTable extends StatelessWidget {
     Color color = AppColors.neutral300,
     FontWeight weight = FontWeight.w400,
     TextAlign align = TextAlign.left,
+    bool tabular = false,
   }) {
     return Expanded(
       flex: flex,
@@ -259,7 +259,12 @@ class ConsultantTable extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         textAlign: align,
-        style: TextStyle(fontSize: 16, color: color, fontWeight: weight),
+        style: TextStyle(
+          fontSize: 16,
+          color: color,
+          fontWeight: weight,
+          fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
+        ),
       ),
     );
   }

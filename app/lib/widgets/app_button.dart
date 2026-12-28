@@ -44,7 +44,9 @@ class AppButton extends StatelessWidget {
         gradient: primary ? AppDecorations.accentGradient : null,
         color: primary ? null : AppColors.navy800,
         borderRadius: borderRadius,
-        boxShadow: primary ? AppDecorations.cardShadow : null,
+        boxShadow: primary
+          ? AppDecorations.shadowMdStrong
+          : AppDecorations.shadowMd,
       ),
       child: Material(
         color: Colors.transparent,

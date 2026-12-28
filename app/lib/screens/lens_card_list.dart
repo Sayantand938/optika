@@ -47,6 +47,7 @@ class LensCardList extends StatelessWidget {
           child: InkWell(
             onTap: () => onRowClick(l.id),
             borderRadius: borderRadius,
+            hoverColor: AppDecorations.mobileCardPressed,
             splashColor: AppDecorations.mobileCardPressed,
             highlightColor: AppDecorations.mobileCardPressed,
             child: Padding(
@@ -103,6 +104,7 @@ class LensCardList extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -112,6 +114,7 @@ class LensCardList extends StatelessWidget {
                           fontSize: 14,
                           color: AppColors.neutral500,
                           decoration: TextDecoration.lineThrough,
+                          fontFeatures: [FontFeature.tabularFigures()],
                         ),
                       ),
                     ],

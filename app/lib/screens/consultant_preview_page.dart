@@ -59,6 +59,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
             AppButton(
               label: 'Back to Consultants',
               variant: AppButtonVariant.secondary,
+              dense: true,
               onTap: onBack,
             ),
           ],

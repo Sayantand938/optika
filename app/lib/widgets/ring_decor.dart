@@ -22,16 +22,8 @@ class RingDecor extends StatelessWidget {
         // Left→right transparent→white: fully transparent until ~45% of
         // the width, then ramping to fully visible at the right edge
         // (where the rings originate).
-        shaderCallback: (bounds) => const LinearGradient(
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-          colors: [
-            Color(0x00FFFFFF),
-            Color(0x00FFFFFF),
-            Color(0xFFFFFFFF),
-          ],
-          stops: [0.0, 0.45, 1.0],
-        ).createShader(bounds),
+        shaderCallback: (bounds) =>
+          AppDecorations.ringFadeGradient.createShader(bounds),
         child: const CustomPaint(
           painter: _RingPainter(),
           child: SizedBox.expand(),
@@ -45,7 +37,7 @@ class _RingPainter extends CustomPainter {
   const _RingPainter();
 
   /// White at 5% opacity, per the React SVG's strokeOpacity/fillOpacity.
-  static final _ringColor = AppColors.white.withValues(alpha: 0.05);
+  static const _ringColor = AppDecorations.ringColor;
 
   static const _radii = [
     25.0,
