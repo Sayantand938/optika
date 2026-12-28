@@ -29,6 +29,36 @@ void main() {
     expect(shape.side.color, dark.colorScheme.outlineVariant);
   });
 
+  testWidgets('cards render with the visible fill on OLED dark',
+      (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue =
+        Brightness.dark;
+    addTearDown(
+      tester.platformDispatcher.clearPlatformBrightnessTestValue,
+    );
+    await pump(tester);
+
+    // Open the customers list and inspect a rendered Card's Material.
+    await tester.tap(
+      find.descendant(
+        of: find.byType(PremiumBottomNav),
+        matching: find.text('Customers'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final material = tester.widget<Material>(
+      find
+          .descendant(
+            of: find.byType(Card).first,
+            matching: find.byType(Material),
+          )
+          .first,
+    );
+    // surfaceContainerHigh in the OLED dark scheme.
+    expect(material.color, const Color(0xFF161616));
+  });
+
   testWidgets('compact width uses the premium floating bottom nav',
       (tester) async {
     await pump(tester);
