@@ -1,21 +1,6 @@
 import '../errors.dart';
+import 'common.dart';
 import 'order_item.dart';
-
-/// How the customer pays for an order (wizard step 4).
-enum PaymentMethod {
-  cash('cash'),
-  upi('upi'),
-  card('card');
-
-  final String label;
-  const PaymentMethod(this.label);
-
-  static PaymentMethod fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () =>
-            throw ValidationException('Invalid payment method: $label'),
-      );
-}
 
 /// Data for wizard step 4: the billing amounts applied to a draft order.
 ///
@@ -26,7 +11,7 @@ enum PaymentMethod {
 class OrderBillingDraft {
   final double discount;
   final double advance;
-  final PaymentMethod paymentMethod;
+  final String paymentMethod;
 
   const OrderBillingDraft({
     required this.discount,
@@ -39,6 +24,7 @@ class OrderBillingDraft {
   /// [total] is the order's items total, computed by the repository
   /// from the order's current lines.
   void validate(double total) {
+    requireNonEmpty('paymentMethod', paymentMethod);
     if (discount < 0) {
       throw ValidationException('discount must not be negative');
     }

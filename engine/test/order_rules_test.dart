@@ -14,7 +14,7 @@ void main() {
         customerId: 'c1',
         orderDate: todayOnly,
         status: status,
-        priority: OrderPriority.normal,
+        priority: 'normal',
         createdAt: todayOnly,
         orderPrefix: 'ABC',
         orderSeq: 1,

@@ -222,7 +222,7 @@ Order _copyWith(
   OrderStatus? status,
   double? discount,
   double? advance,
-  PaymentMethod? paymentMethod,
+  String? paymentMethod,
 }) =>
     Order(
       id: o.id,

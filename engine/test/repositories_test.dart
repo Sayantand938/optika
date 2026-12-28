@@ -73,11 +73,11 @@ class FakeCustomerRepository implements CustomerRepository {
 }
 
 CustomerDraft _draft(String firstName) => CustomerDraft(
-      salutation: Salutation.mr,
+      salutation: 'Mr.',
       firstName: firstName,
       lastName: 'Kumar',
-      gender: Gender.male,
-      ageGroup: AgeGroup.adult,
+      gender: 'Male',
+      ageGroup: 'Adult',
       phone1: '+91 90000 00000',
     );
 
@@ -94,11 +94,11 @@ void main() {
 
   test('create validates the draft', () async {
     final bad = CustomerDraft(
-      salutation: Salutation.mr,
+      salutation: 'Mr.',
       firstName: '',
       lastName: 'Kumar',
-      gender: Gender.male,
-      ageGroup: AgeGroup.adult,
+      gender: 'Male',
+      ageGroup: 'Adult',
       phone1: '',
     );
     expect(repo.create(bad), throwsA(isA<ValidationException>()));

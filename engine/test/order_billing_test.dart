@@ -37,26 +37,12 @@ void main() {
     return order; // total = 2999 + 2*1500 = 5999
   }
 
-  group('PaymentMethod', () {
-    test('fromLabel parses known labels', () {
-      expect(PaymentMethod.fromLabel('cash'), PaymentMethod.cash);
-      expect(PaymentMethod.fromLabel('upi'), PaymentMethod.upi);
-      expect(PaymentMethod.fromLabel('card'), PaymentMethod.card);
-    });
-
-    test('fromLabel rejects unknown labels', () {
-      expect(
-        () => PaymentMethod.fromLabel('cheque'),
-        throwsA(isA<ValidationException>()),
-      );
-    });
-  });
 
   group('OrderBillingDraft.validate', () {
     const valid = OrderBillingDraft(
       discount: 500,
       advance: 2000,
-      paymentMethod: PaymentMethod.upi,
+      paymentMethod: 'upi',
     );
 
     test('accepts amounts within the total', () {
@@ -67,7 +53,7 @@ void main() {
       const draft = OrderBillingDraft(
         discount: 999,
         advance: 5000,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: 'cash',
       );
       expect(() => draft.validate(5999), returnsNormally);
     });
@@ -76,12 +62,12 @@ void main() {
       const negativeDiscount = OrderBillingDraft(
         discount: -1,
         advance: 0,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: 'cash',
       );
       const negativeAdvance = OrderBillingDraft(
         discount: 0,
         advance: -1,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: 'cash',
       );
       expect(
         () => negativeDiscount.validate(100),
@@ -97,7 +83,7 @@ void main() {
       const draft = OrderBillingDraft(
         discount: 6000,
         advance: 0,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: 'cash',
       );
       expect(
         () => draft.validate(5999),
@@ -109,7 +95,7 @@ void main() {
       const draft = OrderBillingDraft(
         discount: 500,
         advance: 6000,
-        paymentMethod: PaymentMethod.card,
+        paymentMethod: 'card',
       );
       expect(
         () => draft.validate(5999),
@@ -153,12 +139,12 @@ void main() {
         const OrderBillingDraft(
           discount: 500,
           advance: 2000,
-          paymentMethod: PaymentMethod.upi,
+          paymentMethod: 'upi',
         ),
       );
       expect(updated.discount, 500);
       expect(updated.advance, 2000);
-      expect(updated.paymentMethod, PaymentMethod.upi);
+      expect(updated.paymentMethod, 'upi');
     });
 
     test('validates against the current items total', () async {
@@ -169,7 +155,7 @@ void main() {
           const OrderBillingDraft(
             discount: 0,
             advance: 99999,
-            paymentMethod: PaymentMethod.cash,
+            paymentMethod: 'cash',
           ),
         ),
         throwsA(isA<ValidationException>()),
@@ -180,7 +166,7 @@ void main() {
       const draft = OrderBillingDraft(
         discount: 0,
         advance: 0,
-        paymentMethod: PaymentMethod.cash,
+        paymentMethod: 'cash',
       );
       expect(
         () => repo.updateBilling('nope', draft),
@@ -216,7 +202,7 @@ void main() {
           customerId: 'c1',
           orderDate: todayOnly,
           status: OrderStatus.cancelled,
-          priority: OrderPriority.normal,
+          priority: 'normal',
           createdAt: todayOnly,
           orderPrefix: 'ABC',
           orderSeq: 99,

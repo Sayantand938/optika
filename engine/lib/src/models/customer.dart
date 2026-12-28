@@ -1,30 +1,20 @@
 import '../errors.dart';
 import 'common.dart';
 
-/// Age group of a customer.
-enum AgeGroup {
-  child('Child'),
-  teen('Teen'),
-  adult('Adult'),
-  senior('Senior');
-
-  final String label;
-  const AgeGroup(this.label);
-
-  static AgeGroup fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid age group: $label'),
-      );
-}
-
 /// A customer of the optical center.
+///
+/// Dropdown fields (salutation, gender, ageGroup) are plain labels:
+/// the option lists are managed in Settings (docs/features/
+/// dropdown_management.md), so the engine cannot enum-type them.
+/// Membership in the effective list is enforced by the repository
+/// layer; [CustomerDraft.validate] requires non-empty labels.
 class Customer {
   final String id;
-  final Salutation salutation;
+  final String salutation;
   final String firstName;
   final String lastName;
-  final Gender gender;
-  final AgeGroup ageGroup;
+  final String gender;
+  final String ageGroup;
   final String phone1;
   final String? phone2;
   final String? email;
@@ -50,11 +40,11 @@ class Customer {
 ///
 /// The id is assigned by the persistence layer on create.
 class CustomerDraft {
-  final Salutation salutation;
+  final String salutation;
   final String firstName;
   final String lastName;
-  final Gender gender;
-  final AgeGroup ageGroup;
+  final String gender;
+  final String ageGroup;
   final String phone1;
   final String? phone2;
   final String? email;
@@ -74,8 +64,11 @@ class CustomerDraft {
 
   /// Throws [ValidationException] if any business rule is violated.
   void validate() {
+    requireNonEmpty('salutation', salutation);
     requireNonEmpty('firstName', firstName);
     requireNonEmpty('lastName', lastName);
+    requireNonEmpty('gender', gender);
+    requireNonEmpty('ageGroup', ageGroup);
     requireNonEmpty('phone1', phone1);
     requireValidEmail('email', email);
   }

@@ -2,61 +2,16 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('LensType', () {
-    test('parses valid labels', () {
-      expect(LensType.fromLabel('Single Vision'), LensType.singleVision);
-      expect(LensType.fromLabel('Bifocal'), LensType.bifocal);
-      expect(LensType.fromLabel('Progressive'), LensType.progressive);
-    });
 
-    test('rejects invalid label', () {
-      expect(
-        () => LensType.fromLabel('Trifocal'),
-        throwsA(isA<ValidationException>()),
-      );
-    });
-  });
 
-  group('LensMaterial', () {
-    test('parses valid labels', () {
-      expect(LensMaterial.fromLabel('Blue Cut'), LensMaterial.blueCut);
-      expect(LensMaterial.fromLabel('Blue Cut PG'), LensMaterial.blueCutPg);
-      expect(LensMaterial.fromLabel('Hard Coat'), LensMaterial.hardCoat);
-      expect(
-        LensMaterial.fromLabel('Photochromatic'),
-        LensMaterial.photochromatic,
-      );
-    });
-
-    test('rejects invalid label', () {
-      expect(
-        () => LensMaterial.fromLabel('Polycarbonate'),
-        throwsA(isA<ValidationException>()),
-      );
-    });
-  });
-
-  group('LensCoating', () {
-    test('parses valid labels', () {
-      expect(LensCoating.fromLabel('Blue'), LensCoating.blue);
-      expect(LensCoating.fromLabel('Green'), LensCoating.green);
-    });
-
-    test('rejects invalid label', () {
-      expect(
-        () => LensCoating.fromLabel('Red'),
-        throwsA(isA<ValidationException>()),
-      );
-    });
-  });
 
   group('LensDraft.validate', () {
     const valid = LensDraft(
       brandName: 'Essilor',
       modelCode: 'ES-2000',
-      lensType: LensType.progressive,
-      lensMaterial: LensMaterial.blueCut,
-      lensCoating: LensCoating.green,
+      lensType: 'Progressive',
+      lensMaterial: 'Blue Cut',
+      lensCoating: 'Green',
       lensIndex: 1.67,
       mrp: 4500,
       offerPrice: 3600,
@@ -70,9 +25,9 @@ void main() {
       const draft = LensDraft(
         brandName: '',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 3600,
@@ -84,9 +39,9 @@ void main() {
       const draft = LensDraft(
         brandName: 'Essilor',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: 0,
         mrp: 4500,
         offerPrice: 3600,
@@ -98,9 +53,9 @@ void main() {
       const draft = LensDraft(
         brandName: 'Essilor',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: -1.5,
         mrp: 4500,
         offerPrice: 3600,
@@ -112,9 +67,9 @@ void main() {
       const draft = LensDraft(
         brandName: 'Essilor',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: 1.67,
         mrp: 0,
         offerPrice: 0,
@@ -126,9 +81,9 @@ void main() {
       const draft = LensDraft(
         brandName: 'Essilor',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 5000,
@@ -143,9 +98,9 @@ void main() {
         id: 'l1',
         brandName: 'Essilor',
         modelCode: 'ES-2000',
-        lensType: LensType.progressive,
-        lensMaterial: LensMaterial.blueCut,
-        lensCoating: LensCoating.green,
+        lensType: 'Progressive',
+        lensMaterial: 'Blue Cut',
+        lensCoating: 'Green',
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 3600,
@@ -161,9 +116,9 @@ void main() {
         id: 'l2',
         brandName: 'Zeiss',
         modelCode: 'ZS-350',
-        lensType: LensType.bifocal,
-        lensMaterial: LensMaterial.hardCoat,
-        lensCoating: LensCoating.green,
+        lensType: 'Bifocal',
+        lensMaterial: 'Hard Coat',
+        lensCoating: 'Green',
         lensIndex: 1.5,
         mrp: 2800,
         offerPrice: 2240,

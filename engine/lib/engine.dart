@@ -7,6 +7,7 @@ library;
 
 export 'src/errors.dart';
 export 'src/models/common.dart';
+export 'src/models/dropdown.dart';
 export 'src/models/customer.dart';
 export 'src/models/consultant.dart';
 export 'src/models/frame.dart';

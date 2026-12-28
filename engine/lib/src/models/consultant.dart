@@ -1,28 +1,17 @@
 import '../errors.dart';
 import 'common.dart';
 
-/// Professional role of a consultant.
-enum ConsultantRole {
-  optometrist('Optometrist'),
-  ophthalmologist('Ophthalmologist');
-
-  final String label;
-  const ConsultantRole(this.label);
-
-  static ConsultantRole fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid role: $label'),
-      );
-}
-
 /// A consultant (optometrist or ophthalmologist) at the optical center.
+///
+/// Dropdown fields (salutation, gender, role) are plain labels managed
+/// in Settings — see [Customer] for why they are not enum-typed.
 class Consultant {
   final String id;
-  final Salutation salutation;
+  final String salutation;
   final String firstName;
   final String lastName;
-  final Gender gender;
-  final ConsultantRole role;
+  final String gender;
+  final String role;
   final String phone1;
   final String? phone2;
   final String? email;
@@ -48,11 +37,11 @@ class Consultant {
 
 /// Data required to create or update a [Consultant].
 class ConsultantDraft {
-  final Salutation salutation;
+  final String salutation;
   final String firstName;
   final String lastName;
-  final Gender gender;
-  final ConsultantRole role;
+  final String gender;
+  final String role;
   final String phone1;
   final String? phone2;
   final String? email;
@@ -74,8 +63,11 @@ class ConsultantDraft {
 
   /// Throws [ValidationException] if any business rule is violated.
   void validate() {
+    requireNonEmpty('salutation', salutation);
     requireNonEmpty('firstName', firstName);
     requireNonEmpty('lastName', lastName);
+    requireNonEmpty('gender', gender);
+    requireNonEmpty('role', role);
     requireNonEmpty('phone1', phone1);
     requireValidEmail('email', email);
     if (fees < 0) {

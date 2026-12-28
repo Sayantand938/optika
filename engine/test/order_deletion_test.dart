@@ -11,7 +11,7 @@ Order _order(String id, OrderStatus status) => Order(
       customerId: 'c1',
       orderDate: DateTime.utc(2026, 12, 28),
       status: status,
-      priority: OrderPriority.normal,
+      priority: 'normal',
       notes: null,
       createdAt: DateTime.utc(2026, 12, 28),
       orderPrefix: 'ABC',

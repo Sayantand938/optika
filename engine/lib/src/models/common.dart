@@ -1,36 +1,5 @@
 import '../errors.dart';
 
-/// Salutation prefix for a person's name.
-enum Salutation {
-  mr('Mr.'),
-  ms('Ms.'),
-  mrs('Mrs.'),
-  dr('Dr.');
-
-  final String label;
-  const Salutation(this.label);
-
-  static Salutation fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid salutation: $label'),
-      );
-}
-
-/// Gender of a person.
-enum Gender {
-  male('Male'),
-  female('Female'),
-  other('Other');
-
-  final String label;
-  const Gender(this.label);
-
-  static Gender fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid gender: $label'),
-      );
-}
-
 /// Shared validation helpers for drafts.
 void requireNonEmpty(String field, String value) {
   if (value.trim().isEmpty) {

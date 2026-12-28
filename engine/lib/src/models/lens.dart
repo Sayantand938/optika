@@ -1,60 +1,18 @@
 import '../errors.dart';
 import 'common.dart';
 
-/// Vision correction type of a lens.
-enum LensType {
-  singleVision('Single Vision'),
-  bifocal('Bifocal'),
-  progressive('Progressive');
-
-  final String label;
-  const LensType(this.label);
-
-  static LensType fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid lens type: $label'),
-      );
-}
-
-/// Material treatment of a lens.
-enum LensMaterial {
-  blueCut('Blue Cut'),
-  blueCutPg('Blue Cut PG'),
-  hardCoat('Hard Coat'),
-  photochromatic('Photochromatic');
-
-  final String label;
-  const LensMaterial(this.label);
-
-  static LensMaterial fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () =>
-            throw ValidationException('Invalid lens material: $label'),
-      );
-}
-
-/// Cosmetic coating colour of a lens.
-enum LensCoating {
-  blue('Blue'),
-  green('Green');
-
-  final String label;
-  const LensCoating(this.label);
-
-  static LensCoating fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid lens coating: $label'),
-      );
-}
-
 /// A lens product in the optical center's catalogue.
+///
+/// Dropdown fields (lensType, lensMaterial, lensCoating) are plain
+/// labels managed in Settings — see [Customer] for why they are not
+/// enum-typed.
 class Lens {
   final String id;
   final String brandName;
   final String modelCode;
-  final LensType lensType;
-  final LensMaterial lensMaterial;
-  final LensCoating lensCoating;
+  final String lensType;
+  final String lensMaterial;
+  final String lensCoating;
   final double lensIndex;
   final double mrp;
   final double offerPrice;
@@ -77,9 +35,9 @@ class Lens {
   String get description => [
         brandName,
         modelCode,
-        lensType.label,
-        lensMaterial.label,
-        lensCoating.label,
+        lensType,
+        lensMaterial,
+        lensCoating,
         lensIndex.toStringAsFixed(2),
       ].join(' · ');
 }
@@ -90,9 +48,9 @@ class Lens {
 class LensDraft {
   final String brandName;
   final String modelCode;
-  final LensType lensType;
-  final LensMaterial lensMaterial;
-  final LensCoating lensCoating;
+  final String lensType;
+  final String lensMaterial;
+  final String lensCoating;
   final double lensIndex;
   final double mrp;
   final double offerPrice;
@@ -112,6 +70,9 @@ class LensDraft {
   void validate() {
     requireNonEmpty('brandName', brandName);
     requireNonEmpty('modelCode', modelCode);
+    requireNonEmpty('lensType', lensType);
+    requireNonEmpty('lensMaterial', lensMaterial);
+    requireNonEmpty('lensCoating', lensCoating);
     if (lensIndex <= 0) {
       throw ValidationException('lensIndex must be greater than 0');
     }

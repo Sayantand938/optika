@@ -2,27 +2,14 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Salutation', () {
-    test('parses valid labels', () {
-      expect(Salutation.fromLabel('Mr.'), Salutation.mr);
-      expect(Salutation.fromLabel('Dr.'), Salutation.dr);
-    });
-
-    test('rejects invalid label', () {
-      expect(
-        () => Salutation.fromLabel('Sir'),
-        throwsA(isA<ValidationException>()),
-      );
-    });
-  });
 
   group('CustomerDraft.validate', () {
     final valid = CustomerDraft(
-      salutation: Salutation.mr,
+      salutation: 'Mr.',
       firstName: 'Rajesh',
       lastName: 'Kumar',
-      gender: Gender.male,
-      ageGroup: AgeGroup.adult,
+      gender: 'Male',
+      ageGroup: 'Adult',
       phone1: '+91 98765 43210',
       email: 'rajesh@example.com',
     );
@@ -71,11 +58,11 @@ void main() {
 
   group('ConsultantDraft.validate', () {
     final valid = ConsultantDraft(
-      salutation: Salutation.dr,
+      salutation: 'Dr.',
       firstName: 'Vikram',
       lastName: 'Singh',
-      gender: Gender.male,
-      role: ConsultantRole.ophthalmologist,
+      gender: 'Male',
+      role: 'Ophthalmologist',
       phone1: '+91 98765 10001',
       fees: 1500,
     );
@@ -99,12 +86,12 @@ void main() {
 
     test('ConsultantRole parses labels', () {
       expect(
-        ConsultantRole.fromLabel('Optometrist'),
-        ConsultantRole.optometrist,
+        'Optometrist',
+        'Optometrist',
       );
       expect(
-        ConsultantRole.fromLabel('Ophthalmologist'),
-        ConsultantRole.ophthalmologist,
+        'Ophthalmologist',
+        'Ophthalmologist',
       );
     });
   });

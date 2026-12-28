@@ -1,6 +1,5 @@
 import '../errors.dart';
 import 'common.dart';
-import 'order_billing.dart';
 import 'prescription.dart';
 
 /// Lifecycle status of an order.
@@ -15,21 +14,6 @@ enum OrderStatus {
   static OrderStatus fromLabel(String label) => values.firstWhere(
         (e) => e.label == label,
         orElse: () => throw ValidationException('Invalid order status: $label'),
-      );
-}
-
-/// Fulfilment priority of an order — a plain label for the staff,
-/// with no pricing or workflow effect (docs/features/order_wizard.md v5).
-enum OrderPriority {
-  normal('normal'),
-  urgent('urgent');
-
-  final String label;
-  const OrderPriority(this.label);
-
-  static OrderPriority fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid order priority: $label'),
       );
 }
 
@@ -53,7 +37,7 @@ class Order {
   final String customerId;
   final DateTime orderDate;
   final OrderStatus status;
-  final OrderPriority priority;
+  final String priority;
   final String? notes;
   final DateTime createdAt;
   final String? consultantId;
@@ -63,7 +47,7 @@ class Order {
   final int orderSeq;
   final double discount;
   final double advance;
-  final PaymentMethod? paymentMethod;
+  final String? paymentMethod;
 
   const Order({
     required this.id,
@@ -99,7 +83,7 @@ class OrderDraft {
   final String orderPrefix;
   final int? orderSeq;
   final String? notes;
-  final OrderPriority priority;
+  final String priority;
 
   const OrderDraft({
     required this.customerId,
@@ -107,7 +91,7 @@ class OrderDraft {
     this.orderPrefix = 'ABC',
     this.orderSeq,
     this.notes,
-    this.priority = OrderPriority.normal,
+    this.priority = 'normal',
   });
 
   /// Throws [ValidationException] if any business rule is violated.
@@ -115,6 +99,7 @@ class OrderDraft {
     requireNonEmpty('customerId', customerId);
     requireNotFuture('orderDate', orderDate);
     requireNonEmpty('orderPrefix', orderPrefix);
+    requireNonEmpty('priority', priority);
     final seq = orderSeq;
     if (seq != null && seq < 1) {
       throw ValidationException('orderSeq must be at least 1');

@@ -1,96 +1,22 @@
 import '../errors.dart';
 import 'common.dart';
 
-/// Catalogue category of a frame.
-enum FrameCategory {
-  frame('Frame'),
-  sunglass('Sunglass');
-
-  final String label;
-  const FrameCategory(this.label);
-
-  static FrameCategory fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () =>
-            throw ValidationException('Invalid frame category: $label'),
-      );
-}
-
-/// Material of a frame.
-enum FrameMaterial {
-  plastic('Plastic'),
-  tr90('TR90'),
-  shell('SHELL');
-
-  final String label;
-  const FrameMaterial(this.label);
-
-  static FrameMaterial fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () =>
-            throw ValidationException('Invalid frame material: $label'),
-      );
-}
-
-/// Shape of a frame.
-enum FrameShape {
-  square('Square'),
-  round('Round'),
-  hexa('Hexa'),
-  catEye('Cat Eye');
-
-  final String label;
-  const FrameShape(this.label);
-
-  static FrameShape fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid frame shape: $label'),
-      );
-}
-
-/// Colour of a frame.
-enum FrameColor {
-  red('Red'),
-  green('Green'),
-  blue('Blue');
-
-  final String label;
-  const FrameColor(this.label);
-
-  static FrameColor fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid frame color: $label'),
-      );
-}
-
-/// Warranty period of a frame.
-enum WarrantyPeriod {
-  threeMonths('3M'),
-  sixMonths('6M'),
-  oneYear('1Y'),
-  eighteenMonths('1.5Y');
-
-  final String label;
-  const WarrantyPeriod(this.label);
-
-  static WarrantyPeriod fromLabel(String label) => values.firstWhere(
-        (e) => e.label == label,
-        orElse: () => throw ValidationException('Invalid warranty: $label'),
-      );
-}
-
 /// A frame product in the optical center's catalogue.
+///
+/// Dropdown fields (frameCategory, gender, frameMaterial, frameShape,
+/// frameColor, warranty) are plain labels managed in Settings — see
+/// [Customer] for why they are not enum-typed.
 class Frame {
   final String id;
   final String brandName;
   final String modelCode;
   final String size;
-  final FrameCategory frameCategory;
-  final Gender gender;
-  final FrameMaterial frameMaterial;
-  final FrameShape frameShape;
-  final FrameColor frameColor;
-  final WarrantyPeriod warranty;
+  final String frameCategory;
+  final String gender;
+  final String frameMaterial;
+  final String frameShape;
+  final String frameColor;
+  final String warranty;
   final double mrp;
   final double offerPrice;
 
@@ -116,12 +42,12 @@ class Frame {
         brandName,
         modelCode,
         size,
-        frameCategory.label,
-        gender.label,
-        frameMaterial.label,
-        frameShape.label,
-        frameColor.label,
-        warranty.label,
+        frameCategory,
+        gender,
+        frameMaterial,
+        frameShape,
+        frameColor,
+        warranty,
       ].join(' · ');
 }
 
@@ -132,12 +58,12 @@ class FrameDraft {
   final String brandName;
   final String modelCode;
   final String size;
-  final FrameCategory frameCategory;
-  final Gender gender;
-  final FrameMaterial frameMaterial;
-  final FrameShape frameShape;
-  final FrameColor frameColor;
-  final WarrantyPeriod warranty;
+  final String frameCategory;
+  final String gender;
+  final String frameMaterial;
+  final String frameShape;
+  final String frameColor;
+  final String warranty;
   final double mrp;
   final double offerPrice;
 
@@ -160,6 +86,12 @@ class FrameDraft {
     requireNonEmpty('brandName', brandName);
     requireNonEmpty('modelCode', modelCode);
     requireNonEmpty('size', size);
+    requireNonEmpty('frameCategory', frameCategory);
+    requireNonEmpty('gender', gender);
+    requireNonEmpty('frameMaterial', frameMaterial);
+    requireNonEmpty('frameShape', frameShape);
+    requireNonEmpty('frameColor', frameColor);
+    requireNonEmpty('warranty', warranty);
     if (mrp <= 0) {
       throw ValidationException('mrp must be greater than 0');
     }
