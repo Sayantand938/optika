@@ -76,21 +76,16 @@ class AppShell extends ConsumerWidget {
               ],
             ),
           // Page content — AnimatedSwitcher gives destination
-          // switches a smooth fade + subtle rise (M3 timing).
+          // switches a smooth pure crossfade (300ms, M3 timing);
+          // a slide component looked janky, so fade only.
           Expanded(
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
+              duration: const Duration(milliseconds: 300),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
               transitionBuilder: (child, animation) => FadeTransition(
                 opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.02),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
+                child: child,
               ),
               child: KeyedSubtree(
                 key: ValueKey(destination),

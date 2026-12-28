@@ -25,8 +25,9 @@ class BottomNavItem {
 /// between destinations (AnimatedPositioned) while the icon crossfades
 /// and the label color/weight animate. The selected destination uses
 /// the user-requested neon green accent ([neonAccent]) for the pill
-/// and label, with [onNeonAccent] for the icon on the pill. Other
-/// colors come from M3 `colorScheme` roles; motion uses M3
+/// and label, with [onNeonAccent] for the icon on the pill. Tap feedback
+/// is the selection animation itself — no ink ripple (user-requested).
+/// Other colors come from M3 `colorScheme` roles; motion uses M3
 /// emphasized-decelerate timing (300ms ease-out-cubic).
 class PremiumBottomNav extends StatelessWidget {
   const PremiumBottomNav({
@@ -112,8 +113,11 @@ class PremiumBottomNav extends StatelessWidget {
       button: true,
       selected: selected,
       label: item.label,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(_radius - 4),
+      child: GestureDetector(
+        // No InkWell: the stock ripple/highlight flash looked like a
+        // second selected pill (user-reported). The sliding neon pill
+        // + icon crossfade are the tap feedback instead.
+        behavior: HitTestBehavior.opaque,
         onTap: () => onDestinationSelected(index),
         child: Padding(
           padding: const EdgeInsets.only(top: _pillTop),
