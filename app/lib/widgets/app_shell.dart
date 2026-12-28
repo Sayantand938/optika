@@ -15,16 +15,18 @@ import '../screens/lens_preview_page.dart';
 import '../screens/products_page.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import 'back_swipe.dart';
 import 'bottom_nav.dart';
 import 'coming_soon.dart';
 import 'sidebar.dart';
 
 /// App shell — port of web/src/App.tsx. On expanded (desktop) widths the
-/// sidebar is always visible; below that, navigation moves into a
-/// Material drawer behind a hamburger app bar. The content area switches
-/// between the active page, a form screen, or a preview screen, exactly
-/// like the React renderPage() function. Screens not yet ported (orders,
-/// settings) show ComingSoon.
+/// sidebar is always visible; below that, navigation lives in the bottom
+/// nav (BottomNav). The content area switches between the active page, a
+/// form screen, or a preview screen, exactly like the React renderPage()
+/// function. Screens not yet ported (orders, settings) show ComingSoon.
+/// On small screens, screens with a back action (forms, previews) also
+/// go back on a leftward swipe (BackSwipe).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key});
 
@@ -32,7 +34,17 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final nav = ref.watch(appNavProvider);
     final notifier = ref.read(appNavProvider.notifier);
-    final content = _content(ref, notifier, nav);
+    var content = _content(ref, notifier, nav);
+
+    // Swipe left goes back on small screens when the screen has a back
+    // action — same as its back/cancel button (React BackSwipe).
+    if (!context.isExpanded) {
+      if (nav.formScreen != null) {
+        content = BackSwipe(onBack: notifier.closeForm, child: content);
+      } else if (nav.preview != null) {
+        content = BackSwipe(onBack: notifier.closePreview, child: content);
+      }
+    }
 
     if (context.isExpanded) {
       return Scaffold(
