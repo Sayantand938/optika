@@ -21,9 +21,11 @@ class BottomNavItem {
 ///
 /// Premium treatment: a floating rounded bar inset from the screen
 /// edges, tonal `surfaceContainerHigh` fill, hairline `outlineVariant`
-/// border, soft lifted shadow, and a rounded-square selection pill
-/// (40dp tile, 25% corners — same shape language as the RoundedAvatar)
-/// that **slides** between destinations (AnimatedPositioned) while the
+/// border, soft lifted shadow — the bar itself follows the 25% corner
+/// rule (25% of its height) — and a rounded-square selection pill
+/// (32dp tile, 25% corners, same ratio as the RoundedAvatar, sized
+/// tight around the icon to keep the icon-label gap small) that
+/// **slides** between destinations (AnimatedPositioned) while the
 /// icon crossfades and the label color/weight animate. The selected
 /// destination uses the user-requested white accent ([navAccent]) for
 /// the pill, with [onNavAccent] for the icon on the pill; the selected
@@ -44,15 +46,15 @@ class PremiumBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
 
-  static const _height = 68.0;
-  static const _radius = 24.0;
+  static const _height = 64.0;
   static const _duration = Duration(milliseconds: 300);
   static const _curve = Curves.easeOutCubic;
 
-  /// Square selection pill — same 40dp tile with 25% corners (10dp)
-  /// as the RoundedAvatar, so nav and avatars share one shape language.
-  static const _pillSize = 40.0;
-  static const _pillTop = 6.0;
+  /// Square selection pill — 32dp tile with 25% corners (8dp), the
+  /// same corner ratio as the RoundedAvatar. Sized tight around the
+  /// icon so the icon-to-label gap stays small.
+  static const _pillSize = 32.0;
+  static const _pillTop = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +68,9 @@ class PremiumBottomNav extends StatelessWidget {
           elevation: 6,
           shadowColor: scheme.shadow.withValues(alpha: 0.15),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(_radius),
+            // The floating bar follows the same 25% corner rule
+            // (25% of its height) as the pill and the avatars.
+            borderRadius: BorderRadius.circular(_height * 0.25),
             side: BorderSide(
               color: scheme.outlineVariant.withValues(alpha: 0.6),
             ),
@@ -137,7 +141,7 @@ class PremiumBottomNav extends StatelessWidget {
                     child: Icon(
                       key: ValueKey(selected),
                       selected ? item.selectedIcon : item.icon,
-                      size: 22,
+                      size: 24,
                       color: selected
                           ? onNavAccent
                           : scheme.onSurfaceVariant,
@@ -145,7 +149,7 @@ class PremiumBottomNav extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 2),
               AnimatedDefaultTextStyle(
                 duration: _duration,
                 curve: _curve,
