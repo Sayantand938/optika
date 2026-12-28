@@ -40,6 +40,10 @@ ColorScheme monochromeDarkScheme() => ColorScheme.fromSeed(
       onPrimaryContainer: const Color(0xFFFFFFFF),
     );
 
+/// Corner radius for search bars and FABs — matches the stock M3 Card
+/// shape (shape-medium, 12dp) so all surfaces read as one family.
+const surfaceCornerRadius = Radius.circular(12);
+
 /// Builds the app ThemeData from a color scheme. Component theme data
 /// stays stock M3 — only role-based tuning (no hardcoded colors):
 /// a slimmer, tonal bottom navigation bar with a strong selected

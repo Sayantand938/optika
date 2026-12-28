@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
+import '../theme/app_theme.dart';
 import 'customer_form_page.dart';
 import 'customer_preview_page.dart';
 
@@ -60,7 +61,7 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
           ),
         ),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(surfaceCornerRadius),
         ),
         child: const Icon(Icons.add),
       ),
@@ -83,7 +84,9 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
                 hintText: 'Search customers',
                 leading: const Icon(Icons.search),
                 shape: const WidgetStatePropertyAll<OutlinedBorder?>(
-                  RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(surfaceCornerRadius),
+                  ),
                 ),
                 onChanged: (q) => setState(() => _query = q),
               ),

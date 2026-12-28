@@ -38,22 +38,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('FAB and search bar are square; FAB opens the add form',
+  testWidgets('FAB and search bar match the card corners; FAB opens the form',
       (tester) async {
     await pump(tester);
     await openCustomers(tester);
 
+    const expected = BorderRadius.all(Radius.circular(12));
     final fab = tester.widget<FloatingActionButton>(
       find.byType(FloatingActionButton),
     );
     expect(
       (fab.shape! as RoundedRectangleBorder).borderRadius,
-      BorderRadius.zero,
+      expected,
     );
     final searchBar = tester.widget<SearchBar>(find.byType(SearchBar));
     final searchShape = searchBar.shape!.resolve(<WidgetState>{})!
         as RoundedRectangleBorder;
-    expect(searchShape.borderRadius, BorderRadius.zero);
+    expect(searchShape.borderRadius, expected);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();

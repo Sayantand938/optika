@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/frames_provider.dart';
 import '../providers/lenses_provider.dart';
+import '../theme/app_theme.dart';
 import '../utils/format.dart';
 
 /// Which catalogue the products page is showing.
@@ -134,7 +135,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
                 hintText: isFrames ? 'Search frames' : 'Search lenses',
                 leading: const Icon(Icons.search),
                 shape: const WidgetStatePropertyAll<OutlinedBorder?>(
-                  RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(surfaceCornerRadius),
+                  ),
                 ),
                 onChanged: (q) => setState(() => _query = q),
               ),

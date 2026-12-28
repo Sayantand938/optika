@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
+import '../theme/app_theme.dart';
 import 'consultant_form_page.dart';
 import 'consultant_preview_page.dart';
 
@@ -61,7 +62,7 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
           ),
         ),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(surfaceCornerRadius),
         ),
         child: const Icon(Icons.add),
       ),
@@ -84,7 +85,9 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
                 hintText: 'Search consultants',
                 leading: const Icon(Icons.search),
                 shape: const WidgetStatePropertyAll<OutlinedBorder?>(
-                  RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(surfaceCornerRadius),
+                  ),
                 ),
                 onChanged: (q) => setState(() => _query = q),
               ),
