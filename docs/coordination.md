@@ -169,3 +169,14 @@ Commit on main: `chore(repo): retire web/ and server/ — app + engine only`.
 direct Supabase. App `flutter test` had 4 red tests from the PDF
 session's WIP at retirement time (order_table/orders_page/
 appointment_screens) — still yours to fix; engine is 157/157 green.
+
+### 2026-12-29 (later) — Session A: app_material/ M3 rebuild started
+
+New sibling Flutter project `app_material/` (owner decision): stock
+Material 3 widgets + stock themes only, built screen-by-screen —
+shell (shipped) → customers/consultants → previews → forms →
+products → orders. Engine path dependency, same Supabase schema.
+**Session B: no overlap expected** — all work happens inside
+`app_material/`; please keep it that way (no edits there) and carry
+on in `app/` as before. `app_material/AGENTS.md` documents its
+M3-specific rules (root rules still apply).

@@ -377,6 +377,7 @@ never drift between screens.
 optika/
 ├── engine/          # Pure Dart — models, logic, repository contracts
 ├── app/             # Flutter app — engine contracts + Supabase direct
+├── app_material/    # M3 rebuild (stock widgets/themes only) — replaces app/ when complete; see its AGENTS.md
 ├── supabase/        # Database migrations
 ├── scripts/         # Gates: pre-commit hook, ci.sh, line-limit check
 └── docs/            # Feature docs and coordination
