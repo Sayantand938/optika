@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
+import '../widgets/fresnel_hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'customer_form_page.dart';
 
@@ -27,6 +28,8 @@ class CustomerPreviewPage extends ConsumerWidget {
     final initials =
         '${customer.firstName.isNotEmpty ? customer.firstName[0] : ''}'
         '${customer.lastName.isNotEmpty ? customer.lastName[0] : ''}';
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(name),
@@ -45,11 +48,28 @@ class CustomerPreviewPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
-              leading: RoundedAvatar(text: initials),
-              title: Text(name),
-              subtitle: Text(customer.phone1),
+          FresnelHeroCard(
+            child: Row(
+              children: [
+                RoundedAvatar(text: initials, size: 56),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: textTheme.titleLarge),
+                      const SizedBox(height: 4),
+                      Text(
+                        customer.phone1,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
 import '../utils/format.dart';
+import '../widgets/fresnel_hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'consultant_form_page.dart';
 
@@ -28,6 +29,8 @@ class ConsultantPreviewPage extends ConsumerWidget {
     final initials =
         '${consultant.firstName.isNotEmpty ? consultant.firstName[0] : ''}'
         '${consultant.lastName.isNotEmpty ? consultant.lastName[0] : ''}';
+    final scheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(name),
@@ -47,11 +50,28 @@ class ConsultantPreviewPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            child: ListTile(
-              leading: RoundedAvatar(text: initials),
-              title: Text(name),
-              subtitle: Text(consultant.role),
+          FresnelHeroCard(
+            child: Row(
+              children: [
+                RoundedAvatar(text: initials, size: 56),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name, style: textTheme.titleLarge),
+                      const SizedBox(height: 4),
+                      Text(
+                        consultant.role,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
