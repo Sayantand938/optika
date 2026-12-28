@@ -19,8 +19,8 @@ conflicts with the root file inside `app_material/`, this file wins.
   floating pill bottom nav with a sliding selection indicator;
   `RoundedAvatar` (`lib/widgets/rounded_avatar.dart`), the
   rounded-square initials avatar (25% corner radius); and
-  `FresnelHeroCard` (`lib/widgets/fresnel_hero_card.dart`), the preview
-  hero card with a tonal gradient + fresnel-lens ring pattern. All use
+  `HeroCard` (`lib/widgets/hero_card.dart`), the preview
+  hero card with a tonal gradient + dot-grid pattern. All use
   M3-role colors only. Every other screen stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and

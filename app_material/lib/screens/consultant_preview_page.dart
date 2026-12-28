@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
 import '../utils/format.dart';
-import '../widgets/fresnel_hero_card.dart';
+import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'consultant_form_page.dart';
 
@@ -50,7 +50,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          FresnelHeroCard(
+          HeroCard(
             child: Row(
               children: [
                 RoundedAvatar(text: initials, size: 56),

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
-import '../widgets/fresnel_hero_card.dart';
+import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'customer_form_page.dart';
 
@@ -48,7 +48,7 @@ class CustomerPreviewPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          FresnelHeroCard(
+          HeroCard(
             child: Row(
               children: [
                 RoundedAvatar(text: initials, size: 56),

@@ -1,5 +1,5 @@
 import 'package:app_material/app.dart';
-import 'package:app_material/widgets/fresnel_hero_card.dart';
+import 'package:app_material/widgets/hero_card.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -105,14 +105,14 @@ void main() {
     expect(find.text('₹2,000'), findsOneWidget);
   });
 
-  testWidgets('preview hero card has a gradient and fresnel rings',
+  testWidgets('preview hero card has a gradient and dot grid pattern',
       (tester) async {
     await pump(tester);
     await openDestination(tester, 'Customers');
     await tester.tap(find.text('Mr. Rajesh Kumar'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(FresnelHeroCard), findsOneWidget);
+    expect(find.byType(HeroCard), findsOneWidget);
     final gradientBox = find.byWidgetPredicate(
       (w) =>
           w is DecoratedBox &&
@@ -122,7 +122,7 @@ void main() {
     expect(gradientBox, findsOneWidget);
     expect(
       find.descendant(
-        of: find.byType(FresnelHeroCard),
+        of: find.byType(HeroCard),
         matching: find.byWidgetPredicate(
           (w) => w is CustomPaint && w.painter != null,
         ),
