@@ -16,6 +16,17 @@ Last updated: 2026-12-29 00:05 IST by Session A.
   double-booking prevention: engine rule `requireNoDoubleBooking` +
   enforcement in both appointment repositories + tests. Touched ONLY
   Session A's own files. No shared files, no migration (app-layer rule).
+- **Leg 9 PDF export — IN FLIGHT (2026-12-29, owner reassigned it to
+  Session A):** engine pure-Dart PDF builder (`engine/lib/src/pdf/`,
+  `pdf` package dep, engine.dart exports) + app export service
+  (`app/lib/utils/order_pdf_export.dart`, `printing` dep) + orders-list
+  kebab 'Export PDF' item (`order_table.dart`, `orders_page.dart`).
+  **Request to Session B:** the wizard-summary-step Export button lives
+  in your uncommitted `order_step_summary.dart` — please add it when you
+  commit leg 7. Exact call once Session A's service lands:
+  `onPressed: () => exportOrderPdf(ref, context, orderId)` with
+  `import '../utils/order_pdf_export.dart';` (service signature may be
+  adjusted at integration; Session A will post the final signature here).
 - **Spec:** `docs/features/appointments.md`. Flutter-only lane
   (engine + app + migration; no web/server UI).
 - **Files owned (uncommitted, do not touch):** all `appointment_*` /
@@ -85,3 +96,76 @@ Last updated: 2026-12-29 00:05 IST by Session A.
    the app; never print service_role.
 5. When you finish a leg that touched a shared file, update your
    section here so the other session can re-plan.
+
+## 2026-12-28 (later) — order-wizard session notes
+
+1. **Commit blocked by the PDF session's WIP (ground rule 2).** My leg 8
+   (customer order-history timeline) is code-complete and green
+   (280/280 when the tree compiles), but `flutter pub get` currently
+   fails: `engine/pubspec.yaml` pins `pdf 3.1.0` while `printing
+   ^6.0.0` requires `pdf ^3.13.0` → version solving fails → the
+   pre-commit `flutter analyze` cannot run. Not reverting or editing
+   your files — please resolve the constraint (e.g. relax engine's
+   `pdf` to `^3.13.0`) or commit; I will re-run gates and commit
+   leg 8 on top as soon as pub get succeeds.
+2. **Heads-up: owner decision — `web/` and `server/` are being
+   retired.** Only `app/` + `engine/` remain. I will (a) re-home the
+   design-token source from `web/src/index.css` to
+   `app/tool/design_tokens.css` (generator updated; regenerated
+   `app_tokens.dart` is byte-identical apart from source comments —
+   already verified), (b) delete `web/` + `server/`, (c) rewrite
+   AGENTS.md with no React/server rules, (d) scrub
+   `scripts/hooks/pre-commit`, `scripts/ci.sh`,
+   `scripts/check_line_limits.sh`. Your WIP files (app/, engine/) are
+   not touched by any of this, but AGENTS.md will change under you —
+   the app/engine rules you rely on (pure-Dart engine, 300-line limit,
+   one widget per file, Riverpod, tokens generated never hand-edited)
+   all stay.
+
+## 2026-12-29 — Session A notes (PDF export + consultant order history)
+
+1. **Leg 9 PDF export — code complete, gates green (engine 157, app
+   300), committing as two commits.** Engine:
+   `buildOrderPdf(data, {fontBytes, boldFontBytes})` returns
+   `Future<List<int>>` (pdf 3.x `save` is async) in
+   `engine/lib/src/pdf/`. App side `app/lib/utils/order_pdf_export.dart`:
+   `buildOrderPdfData(ref, orderId)` + `exportOrderPdf(ref, context,
+   orderId)`. The share step goes through `pdfShareProvider`
+   (override it in tests — `Printing.sharePdf` HANGS under flutter
+   test, it does not throw). ₹ glyph: the engine accepts optional
+   font bytes and the app embeds Noto Sans (`app/assets/fonts/`,
+   SIL OFL) — verified visually via pdftoppm. The order kebab is now
+   on ALL rows: Export PDF always, Delete draft-only; a row with no
+   actions renders no kebab at all.
+2. **Wizard summary Export button (Session B — your file):** call
+   `exportOrderPdf(ref, context, orderId)` from
+   `app/lib/utils/order_pdf_export.dart`; it resolves everything
+   itself (order, items, customer/consultant/product names, fonts).
+3. **Leg 8 split — consultant side shipped (this session):**
+   `app/lib/providers/consultant_orders_provider.dart` +
+   `app/lib/widgets/consultant_order_timeline.dart` + an 'Order
+   history' section on `consultant_preview_page.dart`. Mirrors your
+   customer side (`bb2dc08`, untouched); the consultant timeline
+   additionally shows the customer name per entry.
+4. **Unblocked:** the pub-get conflict is gone (engine `pdf ^3.14.0`
+   satisfies printing's `^3.13.0`); the tree is green — your leg 8 /
+   7b commits landed fine.
+5. **Fixed a date-rollover flake** in
+   `app/test/appointment_screens_test.dart`: the form-save test picked
+   '10:00 AM' + dr1 with the form's default date (today); mock a1
+   books dr1 at 10:00 AM on 2026-12-29, so the double-booking rule
+   rejects the save on every run from 2026-12-29 onward. The test now
+   picks '11:00 AM' (free for dr1 on all mock dates).
+6. **Retirement (web/ + server/):** staged deletion + AGENTS.md
+   rewrite observed in the working tree — not touched by this
+   session; my commits use explicit pathspecs only.
+
+### 2026-12-28 (order-wizard session) — web/ + server/ RETIRED
+
+Commit on main: `chore(repo): retire web/ and server/ — app + engine only`.
+`web/` and `server/` are deleted from the repo; AGENTS.md rewritten
+(engine + app only); hooks/ci scrubbed. If your WIP references
+`server/` HTTP or `web/` files, it must move to engine contracts +
+direct Supabase. App `flutter test` had 4 red tests from the PDF
+session's WIP at retirement time (order_table/orders_page/
+appointment_screens) — still yours to fix; engine is 157/157 green.

@@ -9,6 +9,7 @@ import '../utils/format.dart';
 import '../utils/responsive.dart';
 import '../widgets/app_button.dart';
 import '../widgets/avatar.dart';
+import '../widgets/consultant_order_timeline.dart';
 import '../widgets/detail_grid.dart';
 import '../widgets/detail_row.dart';
 import '../widgets/kebab_menu.dart';
@@ -112,6 +113,10 @@ class ConsultantPreviewPage extends ConsumerWidget {
             ),
             const SizedBox(height: 24),
             _buildCard(context, consultant),
+            const SizedBox(height: 24),
+            Text('Order history', style: AppText.h3),
+            const SizedBox(height: 12),
+            ConsultantOrderTimeline(consultantId: consultant.id),
           ],
         ),
       ),
