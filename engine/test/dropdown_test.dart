@@ -2,12 +2,12 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Tests for the manageable-dropdown catalog (docs/features/
-/// dropdown_management.md): the 14 keys, their default label lists
+/// dropdown_management.md): the 15 keys, their default label lists
 /// (fallback + seed data), and label validation.
 void main() {
   group('DropdownCatalog', () {
-    test('exposes exactly the 14 manageable dropdowns', () {
-      expect(DropdownCatalog.keys, hasLength(14));
+    test('exposes exactly the 15 manageable dropdowns', () {
+      expect(DropdownCatalog.keys, hasLength(15));
       expect(DropdownCatalog.keys, containsAll([
         'salutation',
         'gender',
@@ -23,6 +23,7 @@ void main() {
         'lens_coating',
         'order_priority',
         'payment_method',
+        'appointment_time_slot',
       ]));
     });
 

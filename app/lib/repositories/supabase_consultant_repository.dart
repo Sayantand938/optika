@@ -114,9 +114,10 @@ class SupabaseConsultantRepository implements ConsultantRepository {
       }
     } on PostgrestException catch (e) {
       if (postgrestCode(e) == '23503') {
-        // orders.consultant_id references this consultant
+        // orders.consultant_id / appointments.consultant_id reference this
         throw ValidationException(
-          'Cannot delete this consultant — existing orders reference them',
+          'Cannot delete this consultant — existing orders or appointments '
+          'reference them',
         );
       }
       rethrowAsValidation(e);

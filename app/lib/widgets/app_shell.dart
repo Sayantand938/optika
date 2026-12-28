@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../navigation/app_nav.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/order_wizard_provider.dart';
+import '../screens/appointment_form_page.dart';
+import '../screens/appointment_preview_page.dart';
+import '../screens/appointments_page.dart';
 import '../screens/consultant_form_page.dart';
 import '../screens/consultant_preview_page.dart';
 import '../screens/consultants_page.dart';
@@ -107,6 +110,11 @@ class AppShell extends ConsumerWidget {
           return FrameFormPage(editId: form.editId, onDone: notifier.closeForm);
         case EntityKind.lens:
           return LensFormPage(editId: form.editId, onDone: notifier.closeForm);
+        case EntityKind.appointment:
+          return AppointmentFormPage(
+            editId: form.editId,
+            onDone: notifier.closeForm,
+          );
       }
     }
     final preview = nav.preview;
@@ -140,6 +148,13 @@ class AppShell extends ConsumerWidget {
             onEdit: () =>
                 notifier.openForm(EntityKind.lens, editId: preview.id),
           );
+        case EntityKind.appointment:
+          return AppointmentPreviewPage(
+            id: preview.id,
+            onBack: notifier.closePreview,
+            onEdit: () =>
+                notifier.openForm(EntityKind.appointment, editId: preview.id),
+          );
       }
     }
     if (nav.wizardOpen) {
@@ -155,6 +170,12 @@ class AppShell extends ConsumerWidget {
         return ConsultantsPage(
           onAdd: () => notifier.openForm(EntityKind.consultant),
           onPreview: (id) => notifier.openPreview(EntityKind.consultant, id),
+        );
+      case PageId.appointments:
+        return AppointmentsPage(
+          onAdd: () => notifier.openForm(EntityKind.appointment),
+          onPreview: (id) =>
+              notifier.openPreview(EntityKind.appointment, id),
         );
       case PageId.products:
         final kind = nav.productCategory == ProductCategory.frame

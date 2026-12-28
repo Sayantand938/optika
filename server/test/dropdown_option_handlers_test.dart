@@ -36,13 +36,13 @@ void main() {
   }
 
   group('GET /api/v1/dropdown-options', () {
-    test('lists all 14 dropdowns with display names and labels', () async {
+    test('lists all 15 dropdowns with display names and labels', () async {
       final res = await handlers.list(
         request('GET', '/api/v1/dropdown-options'),
       );
       expect(res.statusCode, 200);
       final data = jsonDecode(await res.readAsString())['data'] as List;
-      expect(data, hasLength(14));
+      expect(data, hasLength(15));
       final salutation = data.firstWhere((g) => g['key'] == 'salutation');
       expect(salutation['displayName'], 'Salutation');
       expect(salutation['labels'], contains('Dr.'));

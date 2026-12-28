@@ -2,10 +2,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Top-level pages of the app shell — mirrors web/src/types.ts MENU_ITEMS.
-enum PageId { dashboard, orders, products, consultants, customers, settings }
+enum PageId {
+  dashboard,
+  orders,
+  appointments,
+  products,
+  consultants,
+  customers,
+  settings,
+}
 
 /// Entity kinds that have form/preview screens — mirrors App.tsx EntityKind.
-enum EntityKind { customer, consultant, frame, lens }
+enum EntityKind { customer, consultant, frame, lens, appointment }
 
 /// Products page segmented toggle — mirrors App.tsx productCategory state.
 /// Lives in nav state (not inside the page) so it survives navigation,
@@ -127,6 +135,7 @@ final appNavProvider = NotifierProvider<AppNavNotifier, AppNavState>(
 final menuItems = <({PageId id, String label, IconData icon})>[
   (id: PageId.dashboard, label: 'Dashboard', icon: Icons.grid_view_rounded),
   (id: PageId.orders, label: 'Orders', icon: Icons.inventory_2_outlined),
+  (id: PageId.appointments, label: 'Appointments', icon: Icons.event_available_outlined),
   (id: PageId.products, label: 'Products', icon: Icons.visibility_outlined),
   (id: PageId.consultants, label: 'Consultants', icon: Icons.groups_outlined),
   (id: PageId.customers, label: 'Customers', icon: Icons.contact_page_outlined),

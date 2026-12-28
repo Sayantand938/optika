@@ -12,9 +12,9 @@ void main() {
     repo = InMemoryDropdownOptionRepository();
   });
 
-  test('lists the catalog defaults for all 14 keys', () async {
+  test('lists the catalog defaults for all 15 keys', () async {
     final labels = await repo.listLabels();
-    expect(labels.length, 14);
+    expect(labels.length, 15);
     expect(labels['salutation'], ['Mr.', 'Ms.', 'Mrs.', 'Dr.']);
     expect(labels['payment_method'], ['cash', 'upi', 'card']);
   });

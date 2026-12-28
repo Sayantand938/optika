@@ -6,6 +6,7 @@
 library;
 
 export 'src/errors.dart';
+export 'src/models/appointment.dart';
 export 'src/models/common.dart';
 export 'src/models/dropdown.dart';
 export 'src/models/customer.dart';
@@ -16,6 +17,7 @@ export 'src/models/order.dart';
 export 'src/models/order_billing.dart';
 export 'src/models/order_item.dart';
 export 'src/models/prescription.dart';
+export 'src/repositories/appointment_repository.dart';
 export 'src/repositories/customer_repository.dart';
 export 'src/repositories/consultant_repository.dart';
 export 'src/repositories/dropdown_option_repository.dart';

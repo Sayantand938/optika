@@ -113,9 +113,10 @@ class SupabaseCustomerRepository implements CustomerRepository {
       }
     } on PostgrestException catch (e) {
       if (postgrestCode(e) == '23503') {
-        // orders.customer_id references this customer
+        // orders.customer_id / appointments.customer_id reference this
         throw ValidationException(
-          'Cannot delete this customer — existing orders reference them',
+          'Cannot delete this customer — existing orders or appointments '
+          'reference them',
         );
       }
       rethrowAsValidation(e);

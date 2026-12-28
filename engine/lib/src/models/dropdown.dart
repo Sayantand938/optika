@@ -19,7 +19,7 @@ class DropdownOption {
   });
 }
 
-/// The 14 manageable dropdowns: keys, display names, and the default
+/// The 15 manageable dropdowns: keys, display names, and the default
 /// option lists (today's hardcoded values). The defaults are the
 /// fallback when the managed lists are unavailable (migration not yet
 /// applied, table unreachable) and the seed data for the
@@ -42,6 +42,7 @@ abstract final class DropdownCatalog {
     'lens_coating': 'Lens Coating',
     'order_priority': 'Order Priority',
     'payment_method': 'Payment Method',
+    'appointment_time_slot': 'Appointment Time Slot',
   };
 
   static const Map<String, List<String>> defaultLabels = {
@@ -59,6 +60,18 @@ abstract final class DropdownCatalog {
     'lens_coating': ['Blue', 'Green'],
     'order_priority': ['normal', 'urgent'],
     'payment_method': ['cash', 'upi', 'card'],
+    'appointment_time_slot': [
+      '09:00 AM',
+      '10:00 AM',
+      '11:00 AM',
+      '12:00 PM',
+      '01:00 PM',
+      '02:00 PM',
+      '03:00 PM',
+      '04:00 PM',
+      '05:00 PM',
+      '06:00 PM',
+    ],
   };
 
   static List<String> get keys => displayNames.keys.toList();

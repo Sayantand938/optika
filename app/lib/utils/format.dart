@@ -34,3 +34,14 @@ String formatEnIn(num value) {
 
 /// Rupee amount as shown in the React tables/previews: ₹1,500.
 String formatInr(num value) => '₹${formatEnIn(value)}';
+
+/// Date as shown in the appointments list/preview: 29 Dec 2026.
+/// Manual formatting (no intl dependency), same approach as the order
+/// wizard's yyyy-MM-dd helper.
+String formatDate(DateTime d) {
+  const months = [
+    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  ];
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
+}
