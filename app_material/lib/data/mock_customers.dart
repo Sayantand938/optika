@@ -15,6 +15,7 @@ final mockCustomers = <Customer>[
     ageGroup: 'Adult',
     phone1: '+91 98765 43210',
     phone2: '+91 91234 56780',
+    phone1HasWhatsapp: true,
     email: 'rajesh.kumar@email.com',
     address: '42 MG Road, Bangalore',
   ),

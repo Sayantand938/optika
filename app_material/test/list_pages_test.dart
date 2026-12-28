@@ -5,10 +5,13 @@ import 'package:app_material/widgets/rounded_avatar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'font_loader.dart';
+
 /// Leg 2 tests — customers + consultants list screens. The default
 /// providers fall back to the in-memory repositories seeded with the
 /// mock data (no Supabase config under flutter test).
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;

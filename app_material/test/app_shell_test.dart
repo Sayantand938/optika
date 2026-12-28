@@ -3,7 +3,10 @@ import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'font_loader.dart';
+
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(
     WidgetTester tester, {
     Size size = const Size(400, 800),

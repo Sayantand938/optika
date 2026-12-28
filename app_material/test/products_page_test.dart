@@ -4,11 +4,14 @@ import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'font_loader.dart';
+
 /// Products list tests — frames/lenses SegmentedButton toggle,
 /// client-side search, counts and empty state. Mock catalogue:
 /// 5 frames (Titan TT-1024, Ray-Ban RB-3447, ...), 5 lenses
 /// (Essilor ES-2000, Hoya HY-100, Zeiss ZS-350, ...).
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 1000);
     tester.view.devicePixelRatio = 1.0;

@@ -15,6 +15,7 @@ final mockConsultants = <Consultant>[
     role: 'Ophthalmologist',
     phone1: '+91 98765 10001',
     phone2: '+91 98765 10002',
+    phone1HasWhatsapp: true,
     email: 'vikram.singh@optika.com',
     address: '100 Health Avenue, Bangalore',
     fees: 1500,

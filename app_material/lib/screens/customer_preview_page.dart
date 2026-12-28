@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
+import '../utils/preview_actions.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'customer_form_page.dart';
@@ -34,13 +35,29 @@ class CustomerPreviewPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(name),
         actions: [
-          IconButton(
-            tooltip: 'Edit customer',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => CustomerFormPage(existing: customer),
+          buildPreviewKebabMenu(
+            whatsAppEnabled: customer.phone1HasWhatsapp ||
+                customer.phone2HasWhatsapp,
+            onSelected: (action) => handlePreviewMenuAction(
+              context,
+              action,
+              onEdit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CustomerFormPage(existing: customer),
+                ),
               ),
+              onDelete: () => deleteWithConfirmation(
+                context,
+                displayName: name,
+                entityLabel: 'customer',
+                remove: () => ref
+                    .read(customersProvider.notifier)
+                    .remove(customer.id),
+              ),
+              whatsappPhone: customer.phone1HasWhatsapp
+                  ? customer.phone1
+                  : customer.phone2,
+              callPhone: customer.phone1,
             ),
           ),
         ],

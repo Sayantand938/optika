@@ -3,9 +3,12 @@ import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'font_loader.dart';
+
 /// Theme tests — the OLED black & white palette (the only palette,
 /// per user decision) and the custom premium bottom navigation.
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 800);
     tester.view.devicePixelRatio = 1.0;

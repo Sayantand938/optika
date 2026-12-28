@@ -3,9 +3,12 @@ import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'font_loader.dart';
+
 /// Tests for the list FABs (square) and the add-customer /
 /// add-consultant forms pulled forward from the forms leg.
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(WidgetTester tester) async {
     // Tall viewport: the form ListView builds lazily, so a short
     // viewport would leave the lower fields and the Save button

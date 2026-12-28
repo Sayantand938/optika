@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
 import '../utils/format.dart';
+import '../utils/preview_actions.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'consultant_form_page.dart';
@@ -35,14 +36,30 @@ class ConsultantPreviewPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(name),
         actions: [
-          IconButton(
-            tooltip: 'Edit consultant',
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) =>
-                    ConsultantFormPage(existing: consultant),
+          buildPreviewKebabMenu(
+            whatsAppEnabled: consultant.phone1HasWhatsapp ||
+                consultant.phone2HasWhatsapp,
+            onSelected: (action) => handlePreviewMenuAction(
+              context,
+              action,
+              onEdit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ConsultantFormPage(existing: consultant),
+                ),
               ),
+              onDelete: () => deleteWithConfirmation(
+                context,
+                displayName: name,
+                entityLabel: 'consultant',
+                remove: () => ref
+                    .read(consultantsProvider.notifier)
+                    .remove(consultant.id),
+              ),
+              whatsappPhone: consultant.phone1HasWhatsapp
+                  ? consultant.phone1
+                  : consultant.phone2,
+              callPhone: consultant.phone1,
             ),
           ),
         ],

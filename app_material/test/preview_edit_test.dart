@@ -1,14 +1,18 @@
 import 'package:app_material/app.dart';
+import 'package:app_material/utils/preview_actions.dart';
 import 'package:app_material/widgets/hero_card.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'font_loader.dart';
 
 /// Preview + edit tests — list card tap opens the preview, the
 /// preview's edit action opens the prefilled form, and saving
 /// propagates back through the shared providers to both the preview
 /// and the list. Tall viewport so the whole form is built.
 void main() {
+  setUpAll(loadInterFont);
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 1600);
     tester.view.devicePixelRatio = 1.0;
@@ -49,7 +53,7 @@ void main() {
     expect(find.text('Mr. Rajesh Kumar'), findsNWidgets(2));
     expect(find.text('Gender'), findsOneWidget);
     expect(find.text('Age Group'), findsOneWidget);
-    expect(find.byTooltip('Edit customer'), findsOneWidget);
+    expect(find.byTooltip('More actions'), findsOneWidget);
   });
 
   testWidgets('editing a customer propagates to preview and list',
@@ -59,7 +63,9 @@ void main() {
     await tester.tap(find.text('Mr. Rajesh Kumar'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Edit customer'));
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
     expect(find.text('Edit Customer'), findsOneWidget);
@@ -93,7 +99,9 @@ void main() {
     expect(find.text('Fees'), findsOneWidget);
     expect(find.text('Ophthalmologist'), findsWidgets);
 
-    await tester.tap(find.byTooltip('Edit consultant'));
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
     expect(find.text('Edit Consultant'), findsOneWidget);
 
@@ -153,5 +161,103 @@ void main() {
     await tester.tap(find.text('Mr. Anita Desai'));
     await tester.pumpAndSettle();
     expect(find.text('WhatsApp'), findsOneWidget); // preview Chip
+  });
+
+  testWidgets('kebab menu lists all four actions', (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit'), findsOneWidget);
+    expect(
+      find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'),
+      findsOneWidget,
+    );
+    expect(find.text('Call'), findsOneWidget);
+    expect(find.text('Delete'), findsOneWidget);
+  });
+
+  testWidgets('whatsapp menu item follows the phone flags',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+
+    // Rajesh has WhatsApp on phone 1 (mock data) — item enabled.
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    var item = tester.widget<PopupMenuItem<String>>(
+      find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'),
+    );
+    expect(item.enabled, isTrue);
+
+    // Dismiss the menu via its barrier, then check Priya (no flag).
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ms. Priya Sharma'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    item = tester.widget<PopupMenuItem<String>>(
+      find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'),
+    );
+    expect(item.enabled, isFalse);
+  });
+
+  testWidgets('delete via kebab menu confirms and removes',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete?'), findsOneWidget);
+    await tester.tap(find.text('Delete')); // dialog confirm button
+    await tester.pumpAndSettle();
+
+    expect(find.text('5 of 5 customers'), findsOneWidget);
+    expect(find.text('Mr. Rajesh Kumar'), findsNothing);
+    expect(find.text('Customer deleted'), findsOneWidget);
+  });
+
+  testWidgets('call and whatsapp actions snack when launch fails',
+      (tester) async {
+    // Stub the external launcher: the real platform channel is slow
+    // and unavailable under flutter test.
+    final original = externalLauncher;
+    externalLauncher = (_) async => false;
+    addTearDown(() => externalLauncher = original);
+
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+    await tester.tap(find.text('Mr. Rajesh Kumar'));
+    await tester.pumpAndSettle();
+
+    // Call: no phone app under flutter test -> snack.
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Call'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not open Phone'), findsOneWidget);
+
+    // WhatsApp: Rajesh's phone 1 is WhatsApp-active -> wa.me launch
+    // also fails under test -> snack.
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not open WhatsApp'), findsOneWidget);
   });
 }
