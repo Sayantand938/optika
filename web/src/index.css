@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Canonical design tokens — single source of truth for the Optika
+     dark design (web + Flutter). Flutter constants are GENERATED from
+     this block; do not hand-edit app/lib/theme/app_tokens.dart:
+       cd app && dart run tool/generate_app_tokens.dart
+     Color values match the Tailwind default palette, so existing
+     utility classes (bg-neutral-900, text-sm, ...) are unchanged. */
+
+  /* Neutrals — OLED black design */
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-800: #262626;
+  --color-neutral-900: #171717;
+
+  /* Accents */
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-green-400: #4ade80;
+
+  /* Avatar backgrounds — muted lens-coating tints (the colors reflected
+     off anti-reflective lens coatings). Values match the Tailwind default
+     700 shades exactly; all keep white initials at >= 4.5:1 contrast. */
+  --color-avatar-teal: #0f766e;
+  --color-avatar-violet: #6d28d9;
+  --color-avatar-amber: #b45309;
+  --color-avatar-green: #15803d;
+  --color-avatar-rose: #be123c;
+  --color-avatar-blue: #1d4ed8;
+
+  /* Navy — dark navy blue card surface. The preview detail cards use a
+     diagonal gradient (navy-950 -> navy-800) instead of the flat gray
+     neutral-900. Values match the Tailwind default palette exactly:
+     navy-950 = gray-950, navy-900 = slate-950, navy-800 = slate-900,
+     navy-700 = blue-950 (the brighter end, used where the navy must stay
+     visible on the black sidebar, e.g. the active nav item). */
+  --color-navy-950: #030712;
+  --color-navy-900: #020617;
+  --color-navy-800: #0f172a;
+  --color-navy-700: #172554;
+
+  /* Raised surface — flat dark blue-gray for the search bar, sitting
+     between the navy-950 page and the navy-800 card edges. */
+  --color-surface: #13151c;
+
+  /* Text sizes — semantic names, deliberately not colliding with
+     Tailwind's default text-xs/sm/base/lg/2xl/3xl scale */
+  --text-caption: 12px;
+  --text-label: 14px;
+  --text-body: 16px;
+  --text-title: 18px;
+  --text-h2: 24px;
+  --text-h3: 30px;
+}
+
+/* Native widgets (date-picker icons, select popups, form controls)
+   render in dark mode to match the theme. Verified: only effect is the
+   calendar-picker indicator becoming visible (white) on dark inputs. */
+:root {
+  color-scheme: dark;
+}
+
+/* Scrollbars — gray thumb on navy-950 track.
+   Colors reference the @theme tokens above (each of these colors is
+   also used by utility classes, so the variables are always emitted). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-neutral-700) var(--color-navy-950);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--color-navy-950);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--color-neutral-700);
+  border-radius: 6px;
+  border: 2px solid var(--color-navy-950);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-neutral-600);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--color-navy-950);
+}

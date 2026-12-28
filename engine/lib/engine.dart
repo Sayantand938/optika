@@ -1,0 +1,20 @@
+/// Optika engine — pure Dart business logic and domain contracts.
+///
+/// Flutter-free per AGENTS.md Rule 1: no Flutter imports, no UI types.
+/// Persistence-agnostic: repositories are abstract interfaces implemented
+/// outside this package (Supabase in the server, in-memory in tests).
+library;
+
+export 'src/errors.dart';
+export 'src/models/common.dart';
+export 'src/models/customer.dart';
+export 'src/models/consultant.dart';
+export 'src/models/frame.dart';
+export 'src/models/lens.dart';
+export 'src/models/order.dart';
+export 'src/models/prescription.dart';
+export 'src/repositories/customer_repository.dart';
+export 'src/repositories/consultant_repository.dart';
+export 'src/repositories/frame_repository.dart';
+export 'src/repositories/lens_repository.dart';
+export 'src/repositories/order_repository.dart';
