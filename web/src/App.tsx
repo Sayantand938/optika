@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { BottomNav } from './components/BottomNav'
+import { BackSwipe } from './components/BackSwipe'
 import { ComingSoon } from './components/ComingSoon'
 import { CustomersPage } from './components/CustomersPage'
 import { ConsultantsPage } from './components/ConsultantsPage'
@@ -180,7 +181,21 @@ function App() {
           bottom navigation instead. */}
       <Sidebar activePage={activePage} onNavigate={handleNavigate} />
       <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
-        {renderPage()}
+        {/* Swipe left goes back on screens that have a back action
+            (forms, previews) — same as their back/cancel button. */}
+        {formScreen != null || preview != null ? (
+          <BackSwipe
+            onBack={
+              formScreen != null
+                ? () => setFormScreen(null)
+                : () => setPreview(null)
+            }
+          >
+            {renderPage()}
+          </BackSwipe>
+        ) : (
+          renderPage()
+        )}
         {/* Bottom navigation on small screens (below md) */}
         <BottomNav activePage={activePage} onNavigate={handleNavigate} />
       </div>
