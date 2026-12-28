@@ -5,6 +5,7 @@ import '../navigation/app_destination.dart';
 import '../navigation/current_destination_provider.dart';
 import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
+import '../screens/orders_page.dart';
 import '../screens/products_page.dart';
 import 'premium_bottom_nav.dart';
 
@@ -102,6 +103,7 @@ class AppShell extends ConsumerWidget {
   static Widget _pageFor(BuildContext context, AppDestination d) {
     return switch (d) {
       AppDestination.customers => const CustomersPage(),
+      AppDestination.orders => const OrdersPage(),
       AppDestination.consultants => const ConsultantsPage(),
       AppDestination.products => const ProductsPage(),
       _ => Center(
