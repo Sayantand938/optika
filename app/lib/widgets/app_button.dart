@@ -57,22 +57,32 @@ class AppButton extends StatelessWidget {
           hoverColor: primary ? AppDecorations.rowHover : AppColors.navy700,
           child: Padding(
             padding: padding,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: fg),
-                  const SizedBox(width: 8),
-                ],
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: fg,
+            // Center wraps the content row so the label stays centered
+            // when the button is stretched (e.g. the 50/50 form actions
+            // on compact widths); in natural-width rows it shrink-wraps
+            // and changes nothing. Flexible + ellipsis keeps long labels
+            // from overflowing narrow half-width buttons.
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: fg,
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

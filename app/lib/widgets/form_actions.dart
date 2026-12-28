@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/responsive.dart';
 import 'app_button.dart';
 
-/// Save / Cancel actions for the form pages. On compact (phone) widths
-/// the buttons stack full-width — two labels side by side overflow
-/// narrow screens; on wider screens they sit in a row, as in React.
+/// Save / Cancel actions for the form pages. One row at every width:
+/// on compact (phone) widths the two buttons share the row 50/50
+/// (React: `flex-1 md:flex-none`); on wider screens they sit side by
+/// side at their natural widths, as in React.
 class FormActions extends StatelessWidget {
   final String saveLabel;
   final VoidCallback onSave;
@@ -27,9 +28,12 @@ class FormActions extends StatelessWidget {
       onTap: onCancel,
     );
     if (context.isCompact) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [save, const SizedBox(height: 12), cancel],
+      return Row(
+        children: [
+          Expanded(child: save),
+          const SizedBox(width: 12),
+          Expanded(child: cancel),
+        ],
       );
     }
     return Row(children: [save, const SizedBox(width: 12), cancel]);
