@@ -118,7 +118,7 @@ class ConsultantTable extends StatelessWidget {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Text(
-                                      '${c.salutation.label} ${c.firstName} ${c.lastName}',
+                                      '${c.salutation} ${c.firstName} ${c.lastName}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -131,7 +131,7 @@ class ConsultantTable extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            _cell(c.gender.label, flex: _flexes[1]),
+                            _cell(c.gender, flex: _flexes[1]),
                             Expanded(
                               flex: _flexes[2],
                               child: Align(
@@ -209,7 +209,7 @@ class ConsultantTable extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${c.salutation.label} ${c.firstName} ${c.lastName}',
+                              '${c.salutation} ${c.firstName} ${c.lastName}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(

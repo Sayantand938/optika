@@ -134,22 +134,22 @@ class FramePreviewPage extends ConsumerWidget {
                 DetailRow(label: 'Size', value: frame.size),
                 DetailRow(
                   label: 'Frame Category',
-                  value: frame.frameCategory.label,
+                  value: frame.frameCategory,
                 ),
-                DetailRow(label: 'Gender', value: frame.gender.label),
+                DetailRow(label: 'Gender', value: frame.gender),
                 DetailRow(
                   label: 'Frame Material',
-                  value: frame.frameMaterial.label,
+                  value: frame.frameMaterial,
                 ),
                 DetailRow(
                   label: 'Frame Shape',
-                  value: frame.frameShape.label,
+                  value: frame.frameShape,
                 ),
                 DetailRow(
                   label: 'Frame Color',
-                  value: frame.frameColor.label,
+                  value: frame.frameColor,
                 ),
-                DetailRow(label: 'Warranty', value: frame.warranty.label),
+                DetailRow(label: 'Warranty', value: frame.warranty),
                 DetailRow(label: 'MRP', value: formatInr(frame.mrp)),
                 DetailRow(
                   label: 'Offer Price',

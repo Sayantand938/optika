@@ -30,7 +30,7 @@ class CustomerFormPage extends ConsumerStatefulWidget {
 class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final _person = PersonFormController();
-  var _ageGroup = AgeGroup.adult;
+  var _ageGroup = 'Adult';
 
   Customer? get _existing {
     final id = widget.editId;
@@ -169,10 +169,10 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                         middleFields: [
                           selectField(
                             'Age Group',
-                            _ageGroup.label,
-                            [for (final a in AgeGroup.values) a.label],
+                            _ageGroup,
+                            DropdownCatalog.defaultsFor('age_group'),
                             (v) => setState(
-                              () => _ageGroup = AgeGroup.fromLabel(v),
+                              () => _ageGroup = v,
                             ),
                           ),
                         ],

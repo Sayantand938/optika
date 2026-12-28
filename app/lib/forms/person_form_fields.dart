@@ -77,12 +77,12 @@ class PersonFormFields extends StatelessWidget {
     final c = controller;
     return FormGrid(
       fields: [
-        selectField('Salutation', c.salutation.label, [
-          for (final s in Salutation.values) s.label,
-        ], (v) => c.selectSalutation(Salutation.fromLabel(v))),
-        selectField('Gender', c.gender.label, [
-          for (final g in Gender.values) g.label,
-        ], (v) => c.selectGender(Gender.fromLabel(v))),
+        selectField('Salutation', c.salutation, [
+          for (final s in DropdownCatalog.defaultsFor('salutation')) s,
+        ], (v) => c.selectSalutation(v)),
+        selectField('Gender', c.gender, [
+          for (final g in DropdownCatalog.defaultsFor('gender')) g,
+        ], (v) => c.selectGender(v)),
         inputField(
           'First Name',
           c.firstName,

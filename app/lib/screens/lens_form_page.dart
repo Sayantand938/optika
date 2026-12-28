@@ -34,9 +34,9 @@ class LensFormPage extends ConsumerStatefulWidget {
 class _LensFormPageState extends ConsumerState<LensFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final _c = ProductFormController();
-  var _lensType = LensType.singleVision;
-  var _lensMaterial = LensMaterial.blueCut;
-  var _lensCoating = LensCoating.blue;
+  var _lensType = 'Single Vision';
+  var _lensMaterial = 'Blue Cut';
+  var _lensCoating = 'Blue';
 
   Lens? get _existing {
     final id = widget.editId;
@@ -86,9 +86,9 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
     return [
       _c.brandName.text.trim(),
       _c.modelCode.text.trim(),
-      _lensType.label,
-      _lensMaterial.label,
-      _lensCoating.label,
+      _lensType,
+      _lensMaterial,
+      _lensCoating,
       index,
     ].where((s) => s.isNotEmpty).join(' · ');
   }
@@ -203,26 +203,26 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
                           ),
                           selectField(
                             'Lens Type',
-                            _lensType.label,
-                            [for (final v in LensType.values) v.label],
+                            _lensType,
+                            DropdownCatalog.defaultsFor('lens_type'),
                             (v) => setState(
-                              () => _lensType = LensType.fromLabel(v),
+                              () => _lensType = v,
                             ),
                           ),
                           selectField(
                             'Lens Material',
-                            _lensMaterial.label,
-                            [for (final v in LensMaterial.values) v.label],
+                            _lensMaterial,
+                            DropdownCatalog.defaultsFor('lens_material'),
                             (v) => setState(
-                              () => _lensMaterial = LensMaterial.fromLabel(v),
+                              () => _lensMaterial = v,
                             ),
                           ),
                           selectField(
                             'Lens Coating',
-                            _lensCoating.label,
-                            [for (final v in LensCoating.values) v.label],
+                            _lensCoating,
+                            DropdownCatalog.defaultsFor('lens_coating'),
                             (v) => setState(
-                              () => _lensCoating = LensCoating.fromLabel(v),
+                              () => _lensCoating = v,
                             ),
                           ),
                           inputField(

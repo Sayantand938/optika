@@ -135,13 +135,13 @@ class CustomerPreviewPage extends ConsumerWidget {
                                     CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    '${customer.salutation.label} '
+                                    '${customer.salutation} '
                                     '${customer.firstName} '
                                     '${customer.lastName}',
                                     style: AppText.h2,
                                   ),
                                   const SizedBox(height: 6),
-                                  Pill(label: customer.ageGroup.label),
+                                  Pill(label: customer.ageGroup),
                                 ],
                               ),
                             ),
@@ -152,7 +152,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                           rows: [
                             DetailRow(
                               label: 'Gender',
-                              value: customer.gender.label,
+                              value: customer.gender,
                             ),
                             DetailRow(
                               label: 'Phone 1',

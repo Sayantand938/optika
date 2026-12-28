@@ -76,14 +76,14 @@ class FrameCardList extends StatelessWidget {
                           runSpacing: 4,
                           children: [
                             Pill(
-                              label: f.frameCategory.label,
-                              variant: f.frameCategory == FrameCategory.sunglass
+                              label: f.frameCategory,
+                              variant: f.frameCategory == 'Sunglass'
                                   ? PillVariant.strong
                                   : PillVariant.subtle,
                             ),
                             Text(
-                              '${f.gender.label}, ${f.frameMaterial.label}, '
-                              '${f.frameShape.label}',
+                              '${f.gender}, ${f.frameMaterial}, '
+                              '${f.frameShape}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.neutral400,

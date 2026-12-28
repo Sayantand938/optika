@@ -145,14 +145,14 @@ class LensTable extends StatelessWidget {
         _cell(
           2,
           Pill(
-            label: l.lensType.label,
-            variant: l.lensType == LensType.progressive
+            label: l.lensType,
+            variant: l.lensType == 'Progressive'
                 ? PillVariant.strong
                 : PillVariant.subtle,
           ),
         ),
-        _cell(3, _text(l.lensMaterial.label)),
-        _cell(4, _text(l.lensCoating.label)),
+        _cell(3, _text(l.lensMaterial)),
+        _cell(4, _text(l.lensCoating)),
         _cell(
           5,
           _text(

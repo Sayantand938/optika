@@ -110,8 +110,8 @@ class CustomerTable extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                _cell(c.gender.label, flex: _flexes[1]),
-                                _cell(c.ageGroup.label, flex: _flexes[2]),
+                                _cell(c.gender, flex: _flexes[1]),
+                                _cell(c.ageGroup, flex: _flexes[2]),
                                 _cell(c.phone1, flex: _flexes[3], tabular: true),
                                 _cell(
                                   c.phone2 ?? '—',
@@ -178,7 +178,7 @@ class CustomerTable extends StatelessWidget {
                             _name(c),
                             const SizedBox(height: 2),
                             Text(
-                              '${c.gender.label}, ${c.ageGroup.label}',
+                              '${c.gender}, ${c.ageGroup}',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.neutral400,
@@ -211,7 +211,7 @@ class CustomerTable extends StatelessWidget {
   /// `text-white font-medium` / mobile `truncate`).
   static Widget _name(Customer c) {
     return Text(
-      '${c.salutation.label} ${c.firstName} ${c.lastName}',
+      '${c.salutation} ${c.firstName} ${c.lastName}',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(

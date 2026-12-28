@@ -161,18 +161,18 @@ class FrameTable extends StatelessWidget {
         _cell(
           2,
           Pill(
-            label: f.frameCategory.label,
-            variant: f.frameCategory == FrameCategory.sunglass
+            label: f.frameCategory,
+            variant: f.frameCategory == 'Sunglass'
                 ? PillVariant.strong
                 : PillVariant.subtle,
           ),
         ),
-        _cell(3, _text(f.gender.label)),
-        _cell(4, _text(f.frameMaterial.label)),
-        _cell(5, _text(f.frameShape.label)),
-        _cell(6, _text(f.frameColor.label)),
+        _cell(3, _text(f.gender)),
+        _cell(4, _text(f.frameMaterial)),
+        _cell(5, _text(f.frameShape)),
+        _cell(6, _text(f.frameColor)),
         _cell(7, _text(f.size)),
-        _cell(8, _text(f.warranty.label)),
+        _cell(8, _text(f.warranty)),
         _cell(
           9,
           _text(

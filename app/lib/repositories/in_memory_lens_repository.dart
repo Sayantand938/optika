@@ -26,9 +26,9 @@ class InMemoryLensRepository implements LensRepository {
   static bool _matches(Lens l, String q) =>
       l.brandName.toLowerCase().contains(q) ||
       l.modelCode.toLowerCase().contains(q) ||
-      l.lensType.label.toLowerCase().contains(q) ||
-      l.lensMaterial.label.toLowerCase().contains(q) ||
-      l.lensCoating.label.toLowerCase().contains(q);
+      l.lensType.toLowerCase().contains(q) ||
+      l.lensMaterial.toLowerCase().contains(q) ||
+      l.lensCoating.toLowerCase().contains(q);
 
   @override
   Future<Lens?> getById(String id) async {

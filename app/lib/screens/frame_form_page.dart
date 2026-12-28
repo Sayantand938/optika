@@ -33,12 +33,12 @@ class FrameFormPage extends ConsumerStatefulWidget {
 class _FrameFormPageState extends ConsumerState<FrameFormPage> {
   final _formKey = GlobalKey<FormState>();
   late final _c = ProductFormController();
-  var _frameCategory = FrameCategory.frame;
-  var _gender = Gender.male;
-  var _frameMaterial = FrameMaterial.plastic;
-  var _frameShape = FrameShape.square;
-  var _frameColor = FrameColor.red;
-  var _warranty = WarrantyPeriod.threeMonths;
+  var _frameCategory = 'Frame';
+  var _gender = 'Male';
+  var _frameMaterial = 'Plastic';
+  var _frameShape = 'Square';
+  var _frameColor = 'Red';
+  var _warranty = '3M';
 
   Frame? get _existing {
     final id = widget.editId;
@@ -83,12 +83,12 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
     _c.brandName.text.trim(),
     _c.modelCode.text.trim(),
     _c.size.text.trim(),
-    _frameCategory.label,
-    _gender.label,
-    _frameMaterial.label,
-    _frameShape.label,
-    _frameColor.label,
-    _warranty.label,
+    _frameCategory,
+    _gender,
+    _frameMaterial,
+    _frameShape,
+    _frameColor,
+    _warranty,
   ].where((s) => s.isNotEmpty).join(' · ');
 
   Future<void> _save() async {
@@ -210,50 +210,50 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           ),
                           selectField(
                             'Frame Category',
-                            _frameCategory.label,
-                            [for (final v in FrameCategory.values) v.label],
+                            _frameCategory,
+                            DropdownCatalog.defaultsFor('frame_category'),
                             (v) => setState(
-                              () => _frameCategory = FrameCategory.fromLabel(v),
+                              () => _frameCategory = v,
                             ),
                           ),
                           selectField(
                             'Gender',
-                            _gender.label,
-                            [for (final v in Gender.values) v.label],
+                            _gender,
+                            DropdownCatalog.defaultsFor('gender'),
                             (v) => setState(
-                              () => _gender = Gender.fromLabel(v),
+                              () => _gender = v,
                             ),
                           ),
                           selectField(
                             'Frame Material',
-                            _frameMaterial.label,
-                            [for (final v in FrameMaterial.values) v.label],
+                            _frameMaterial,
+                            DropdownCatalog.defaultsFor('frame_material'),
                             (v) => setState(
-                              () => _frameMaterial = FrameMaterial.fromLabel(v),
+                              () => _frameMaterial = v,
                             ),
                           ),
                           selectField(
                             'Frame Shape',
-                            _frameShape.label,
-                            [for (final v in FrameShape.values) v.label],
+                            _frameShape,
+                            DropdownCatalog.defaultsFor('frame_shape'),
                             (v) => setState(
-                              () => _frameShape = FrameShape.fromLabel(v),
+                              () => _frameShape = v,
                             ),
                           ),
                           selectField(
                             'Frame Color',
-                            _frameColor.label,
-                            [for (final v in FrameColor.values) v.label],
+                            _frameColor,
+                            DropdownCatalog.defaultsFor('frame_color'),
                             (v) => setState(
-                              () => _frameColor = FrameColor.fromLabel(v),
+                              () => _frameColor = v,
                             ),
                           ),
                           selectField(
                             'Warranty',
-                            _warranty.label,
-                            [for (final v in WarrantyPeriod.values) v.label],
+                            _warranty,
+                            DropdownCatalog.defaultsFor('warranty'),
                             (v) => setState(
-                              () => _warranty = WarrantyPeriod.fromLabel(v),
+                              () => _warranty = v,
                             ),
                           ),
                           inputField(

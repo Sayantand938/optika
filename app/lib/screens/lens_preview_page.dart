@@ -131,14 +131,14 @@ class LensPreviewPage extends ConsumerWidget {
               rows: [
                 DetailRow(label: 'Brand Name', value: lens.brandName),
                 DetailRow(label: 'Model Code', value: lens.modelCode),
-                DetailRow(label: 'Lens Type', value: lens.lensType.label),
+                DetailRow(label: 'Lens Type', value: lens.lensType),
                 DetailRow(
                   label: 'Lens Material',
-                  value: lens.lensMaterial.label,
+                  value: lens.lensMaterial,
                 ),
                 DetailRow(
                   label: 'Lens Coating',
-                  value: lens.lensCoating.label,
+                  value: lens.lensCoating,
                 ),
                 DetailRow(
                   label: 'Lens Index',

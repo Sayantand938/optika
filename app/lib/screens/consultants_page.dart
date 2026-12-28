@@ -42,7 +42,7 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
     return consultants.where((c) {
       return c.firstName.toLowerCase().contains(q) ||
           c.lastName.toLowerCase().contains(q) ||
-          c.role.label.toLowerCase().contains(q) ||
+          c.role.toLowerCase().contains(q) ||
           c.phone1.contains(q) ||
           (c.email?.toLowerCase().contains(q) ?? false) ||
           (c.address?.toLowerCase().contains(q) ?? false);

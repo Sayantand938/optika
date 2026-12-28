@@ -40,21 +40,21 @@ void main() {
 
     test('create validates the draft, assigns an id, and persists', () async {
       const invalid = CustomerDraft(
-        salutation: Salutation.mr,
+        salutation: 'Mr.',
         firstName: '',
         lastName: 'Kumar',
-        gender: Gender.male,
-        ageGroup: AgeGroup.adult,
+        gender: 'Male',
+        ageGroup: 'Adult',
         phone1: '+91 90000 00000',
       );
       expect(() => repo.create(invalid), throwsA(isA<ValidationException>()));
 
       const draft = CustomerDraft(
-        salutation: Salutation.ms,
+        salutation: 'Ms.',
         firstName: 'Test',
         lastName: 'User',
-        gender: Gender.female,
-        ageGroup: AgeGroup.adult,
+        gender: 'Female',
+        ageGroup: 'Adult',
         phone1: '+91 90000 00000',
       );
       final created = await repo.create(draft);
@@ -67,11 +67,11 @@ void main() {
       'update replaces the record; unknown id throws NotFoundException',
       () async {
         const draft = CustomerDraft(
-          salutation: Salutation.mr,
+          salutation: 'Mr.',
           firstName: 'Rajesh',
           lastName: 'Kumar-Updated',
-          gender: Gender.male,
-          ageGroup: AgeGroup.adult,
+          gender: 'Male',
+          ageGroup: 'Adult',
           phone1: '+91 98765 43210',
         );
         final updated = await repo.update('c1', draft);
@@ -114,11 +114,11 @@ void main() {
 
     test('create validates fees and persists', () async {
       const negativeFees = ConsultantDraft(
-        salutation: Salutation.dr,
+        salutation: 'Dr.',
         firstName: 'Test',
         lastName: 'Doc',
-        gender: Gender.male,
-        role: ConsultantRole.optometrist,
+        gender: 'Male',
+        role: 'Optometrist',
         phone1: '+91 90000 00000',
         fees: -5,
       );
@@ -128,11 +128,11 @@ void main() {
       );
 
       const draft = ConsultantDraft(
-        salutation: Salutation.dr,
+        salutation: 'Dr.',
         firstName: 'Test',
         lastName: 'Doc',
-        gender: Gender.female,
-        role: ConsultantRole.ophthalmologist,
+        gender: 'Female',
+        role: 'Ophthalmologist',
         phone1: '+91 90000 00000',
         fees: 1200,
       );
@@ -143,11 +143,11 @@ void main() {
 
     test('update and delete throw NotFoundException for unknown ids', () async {
       const draft = ConsultantDraft(
-        salutation: Salutation.dr,
+        salutation: 'Dr.',
         firstName: 'Test',
         lastName: 'Doc',
-        gender: Gender.male,
-        role: ConsultantRole.optometrist,
+        gender: 'Male',
+        role: 'Optometrist',
         phone1: '+91 90000 00000',
         fees: 500,
       );

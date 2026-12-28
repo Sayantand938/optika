@@ -53,12 +53,12 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
       return f.brandName.toLowerCase().contains(q) ||
           f.modelCode.toLowerCase().contains(q) ||
           f.size.toLowerCase().contains(q) ||
-          f.frameCategory.label.toLowerCase().contains(q) ||
-          f.gender.label.toLowerCase().contains(q) ||
-          f.frameMaterial.label.toLowerCase().contains(q) ||
-          f.frameShape.label.toLowerCase().contains(q) ||
-          f.frameColor.label.toLowerCase().contains(q) ||
-          f.warranty.label.toLowerCase().contains(q);
+          f.frameCategory.toLowerCase().contains(q) ||
+          f.gender.toLowerCase().contains(q) ||
+          f.frameMaterial.toLowerCase().contains(q) ||
+          f.frameShape.toLowerCase().contains(q) ||
+          f.frameColor.toLowerCase().contains(q) ||
+          f.warranty.toLowerCase().contains(q);
     }).toList();
   }
 
@@ -69,9 +69,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
     return lenses.where((l) {
       return l.brandName.toLowerCase().contains(q) ||
           l.modelCode.toLowerCase().contains(q) ||
-          l.lensType.label.toLowerCase().contains(q) ||
-          l.lensMaterial.label.toLowerCase().contains(q) ||
-          l.lensCoating.label.toLowerCase().contains(q);
+          l.lensType.toLowerCase().contains(q) ||
+          l.lensMaterial.toLowerCase().contains(q) ||
+          l.lensCoating.toLowerCase().contains(q);
     }).toList();
   }
 

@@ -1,4 +1,3 @@
-import 'package:engine/engine.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared state for the person forms (customer + consultant): the text
@@ -15,38 +14,40 @@ class PersonFormController extends ChangeNotifier {
   final email = TextEditingController();
   final address = TextEditingController();
 
-  Salutation salutation;
-  Gender gender;
+  /// Dropdown labels (managed in Settings → Dropdowns); plain strings,
+  /// not enums — see docs/features/dropdown_management.md.
+  String salutation;
+  String gender;
 
   PersonFormController({
-    this.salutation = Salutation.mr,
-    this.gender = Gender.male,
+    this.salutation = 'Mr.',
+    this.gender = 'Male',
   });
 
   /// Select setters that notify listeners so the form rebuilds.
-  void selectSalutation(Salutation value) {
+  void selectSalutation(String value) {
     salutation = value;
     notifyListeners();
   }
 
-  void selectGender(Gender value) {
+  void selectGender(String value) {
     gender = value;
     notifyListeners();
   }
 
   /// Pre-fills the shared fields when editing an existing record.
   void loadPerson({
-    required Salutation salutation,
+    required String salutation,
     required String firstName,
     required String lastName,
-    required Gender gender,
+    required String gender,
     required String phone1,
     String? phone2,
     String? email,
     String? address,
   }) {
-    salutation = salutation;
-    gender = gender;
+    this.salutation = salutation;
+    this.gender = gender;
     this.firstName.text = firstName;
     this.lastName.text = lastName;
     this.phone1.text = phone1;

@@ -76,13 +76,13 @@ class LensCardList extends StatelessWidget {
                           runSpacing: 4,
                           children: [
                             Pill(
-                              label: l.lensType.label,
-                              variant: l.lensType == LensType.progressive
+                              label: l.lensType,
+                              variant: l.lensType == 'Progressive'
                                   ? PillVariant.strong
                                   : PillVariant.subtle,
                             ),
                             Text(
-                              '${l.lensMaterial.label}, ${l.lensCoating.label}, '
+                              '${l.lensMaterial}, ${l.lensCoating}, '
                               '${l.lensIndex.toStringAsFixed(2)}',
                               style: TextStyle(
                                 fontSize: 14,

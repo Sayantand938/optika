@@ -31,9 +31,9 @@ class ConsultantFormPage extends ConsumerStatefulWidget {
 
 class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final _person = PersonFormController(salutation: Salutation.dr);
+  late final _person = PersonFormController(salutation: 'Dr.');
   final _fees = TextEditingController();
-  var _role = ConsultantRole.optometrist;
+  var _role = 'Optometrist';
 
   Consultant? get _existing {
     final id = widget.editId;
@@ -187,10 +187,10 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
                         middleFields: [
                           selectField(
                             'Role',
-                            _role.label,
-                            [for (final r in ConsultantRole.values) r.label],
+                            _role,
+                            DropdownCatalog.defaultsFor('role'),
                             (v) => setState(
-                              () => _role = ConsultantRole.fromLabel(v),
+                              () => _role = v,
                             ),
                           ),
                           inputField(

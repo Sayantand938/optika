@@ -147,7 +147,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${consultant.salutation.label} ${consultant.firstName} ${consultant.lastName}',
+                            '${consultant.salutation} ${consultant.firstName} ${consultant.lastName}',
                             style: AppText.h2.copyWith(
                               color: AppColors.white,
                             ),
@@ -164,7 +164,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
                   rows: [
                     DetailRow(
                       label: 'Gender',
-                      value: consultant.gender.label,
+                      value: consultant.gender,
                     ),
                     DetailRow(
                       label: 'Fees',

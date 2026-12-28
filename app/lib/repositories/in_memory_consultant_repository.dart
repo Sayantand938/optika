@@ -26,7 +26,7 @@ class InMemoryConsultantRepository implements ConsultantRepository {
   static bool _matches(Consultant c, String q) =>
       c.firstName.toLowerCase().contains(q) ||
       c.lastName.toLowerCase().contains(q) ||
-      c.role.label.toLowerCase().contains(q) ||
+      c.role.toLowerCase().contains(q) ||
       c.phone1.contains(q) ||
       (c.phone2?.contains(q) ?? false) ||
       (c.email?.toLowerCase().contains(q) ?? false) ||
