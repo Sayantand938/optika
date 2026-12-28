@@ -28,11 +28,12 @@ conflicts with the root file inside `app_material/`, this file wins.
   exceptions are the OLED palette constants, the avatar pastel
   palette, the white nav accent and the WhatsApp green, all in
   `lib/theme/app_theme.dart`.
-- **All text uses the bundled Jost font** (user-requested; Spectral
-  was removed, Inter is the fallback if Jost is disliked): static
-  weights in `assets/fonts/` (SIL OFL, instanced from the variable
-  font with fonttools), declared in `pubspec.yaml`, applied via
-  `textTheme.apply(fontFamily:)` in `buildAppTheme`.
+- **All text uses the bundled Inter font** (user-requested; Jost and
+  Spectral came before): static weights in `assets/fonts/` (SIL OFL,
+  instanced from the variable font with fonttools, opsz pinned to 14),
+  declared in `pubspec.yaml`, applied via `textTheme.apply(fontFamily:)`
+  in `buildAppTheme` — the family string there is the single switch
+  point for future font changes.
 - **Buttons follow the 25% rounded-corner rule** (user-requested):
   button / icon-button / FAB corner radii are 25% of their standard
   heights (10 / 12 / 14dp), set via the button themes in

@@ -113,15 +113,16 @@ ColorScheme oledLightScheme() => ColorScheme.fromSeed(
     );
 
 /// Builds the app ThemeData from a color scheme. ALL text uses the
-/// bundled Jost font (user-requested — Spectral removed; Inter is the
-/// fallback if Jost is disliked). Cards stay clearly visible on
-/// true-black OLED surfaces (lighter fill + hairline border), and
-/// every button follows the 25% rounded-corner rule.
+/// bundled Inter font (user-requested — Jost and Spectral came before;
+/// the family string below is the single switch point). Cards stay
+/// clearly visible on true-black OLED surfaces (lighter fill +
+/// hairline border), and every button follows the 25% rounded-corner
+/// rule.
 ThemeData buildAppTheme(ColorScheme scheme) {
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   return base.copyWith(
-    textTheme: base.textTheme.apply(fontFamily: 'Jost'),
-    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Jost'),
+    textTheme: base.textTheme.apply(fontFamily: 'Inter'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Inter'),
     cardTheme: CardThemeData(
       color: scheme.surfaceContainerHigh,
       elevation: 0,

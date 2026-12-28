@@ -65,20 +65,21 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Jost (SIL OFL, see assets/fonts/OFL.txt) — bundled locally so the
+  # Inter (SIL OFL, see assets/fonts/OFL.txt) — bundled locally so the
   # whole app renders offline and in tests. Static weights instanced
-  # from the Jost variable font with fonttools. Applied everywhere via
-  # textTheme.apply(fontFamily:) in lib/theme/app_theme.dart.
+  # from the Inter variable font (opsz pinned to 14) with fonttools.
+  # Applied everywhere via textTheme.apply(fontFamily:) in
+  # lib/theme/app_theme.dart.
   fonts:
-    - family: Jost
+    - family: Inter
       fonts:
-        - asset: assets/fonts/Jost-Regular.ttf
+        - asset: assets/fonts/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Jost-Medium.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Jost-SemiBold.ttf
+        - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Jost-Bold.ttf
+        - asset: assets/fonts/Inter-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:
