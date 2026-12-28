@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
+import 'add_consultant_page.dart';
 
 /// Consultants list — stock M3 widgets only. Search filters name, role,
 /// phone, email and address, case-insensitive (mirrors the old app).
@@ -40,15 +41,29 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
   @override
   Widget build(BuildContext context) {
     final consultantsAsync = ref.watch(consultantsProvider);
-    return consultantsAsync.when(
-      data: _buildList,
-      error: (e, st) => Center(
-        child: Text(
-          'Failed to load consultants',
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+    return Scaffold(
+      body: consultantsAsync.when(
+        data: _buildList,
+        error: (e, st) => Center(
+          child: Text(
+            'Failed to load consultants',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         ),
+        loading: () => const Center(child: CircularProgressIndicator()),
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add consultant',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const AddConsultantPage(),
+          ),
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+        ),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -67,6 +82,9 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
                 controller: _search,
                 hintText: 'Search consultants',
                 leading: const Icon(Icons.search),
+                shape: const WidgetStatePropertyAll<OutlinedBorder?>(
+                  RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                ),
                 onChanged: (q) => setState(() => _query = q),
               ),
             ),

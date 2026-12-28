@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
+import 'add_customer_page.dart';
 
 /// Customers list — stock M3 widgets only. Search filters name, phone,
 /// email and address, case-insensitive (mirrors the old app). Item
@@ -39,15 +40,29 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
   @override
   Widget build(BuildContext context) {
     final customersAsync = ref.watch(customersProvider);
-    return customersAsync.when(
-      data: _buildList,
-      error: (e, st) => Center(
-        child: Text(
-          'Failed to load customers',
-          style: TextStyle(color: Theme.of(context).colorScheme.error),
+    return Scaffold(
+      body: customersAsync.when(
+        data: _buildList,
+        error: (e, st) => Center(
+          child: Text(
+            'Failed to load customers',
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
+          ),
         ),
+        loading: () => const Center(child: CircularProgressIndicator()),
       ),
-      loading: () => const Center(child: CircularProgressIndicator()),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add customer',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const AddCustomerPage(),
+          ),
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.zero,
+        ),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -66,6 +81,9 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
                 controller: _search,
                 hintText: 'Search customers',
                 leading: const Icon(Icons.search),
+                shape: const WidgetStatePropertyAll<OutlinedBorder?>(
+                  RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                ),
                 onChanged: (q) => setState(() => _query = q),
               ),
             ),
