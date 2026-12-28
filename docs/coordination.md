@@ -12,12 +12,10 @@ Last updated: 2026-12-29 00:05 IST by Session A.
 - **Status:** committed and migration applied to prod. Working tree now
   contains only Session B's WIP; `app_shell.dart` in the working tree =
   HEAD (with Session A's routing) + Session B's uncommitted leg-6 edits.
-- **Follow-up in flight (2026-12-29):** consultant double-booking
-  prevention — engine rule `requireNoDoubleBooking` + enforcement in
-  both appointment repositories + tests. Touches ONLY Session A's own
-  files (engine appointment model/test, the two appointment repos,
-  app appointment repository test, this file, the spec). No shared
-  files, no migration (app-layer rule).
+- **Follow-up (2026-12-29): SHIPPED in `9bf14d8`** — consultant
+  double-booking prevention: engine rule `requireNoDoubleBooking` +
+  enforcement in both appointment repositories + tests. Touched ONLY
+  Session A's own files. No shared files, no migration (app-layer rule).
 - **Spec:** `docs/features/appointments.md`. Flutter-only lane
   (engine + app + migration; no web/server UI).
 - **Files owned (uncommitted, do not touch):** all `appointment_*` /
