@@ -65,17 +65,20 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Spectral (SIL OFL, see assets/fonts/OFL.txt) — bundled locally so
-  # screen headers render offline and in tests. Applied to AppBar
-  # titles via appBarTheme.titleTextStyle in lib/theme/app_theme.dart.
+  # Jost (SIL OFL, see assets/fonts/OFL.txt) — bundled locally so the
+  # whole app renders offline and in tests. Static weights instanced
+  # from the Jost variable font with fonttools. Applied everywhere via
+  # textTheme.apply(fontFamily:) in lib/theme/app_theme.dart.
   fonts:
-    - family: Spectral
+    - family: Jost
       fonts:
-        - asset: assets/fonts/Spectral-Regular.ttf
+        - asset: assets/fonts/Jost-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Spectral-SemiBold.ttf
+        - asset: assets/fonts/Jost-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Jost-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Spectral-Bold.ttf
+        - asset: assets/fonts/Jost-Bold.ttf
           weight: 700
 
   # To add assets to your application, add an assets section, like this:

@@ -17,6 +17,30 @@ const onNavAccent = Color(0xFF0A0A0A);
 /// phone fields (active state); inactive uses onSurfaceVariant.
 const whatsappGreen = Color(0xFF25D366);
 
+/// Button corner radius — 25% of the standard 40dp button height
+/// (user-requested rule: every button follows the 25% corner rule).
+const buttonCornerRadius = Radius.circular(10);
+
+/// Icon-button corner radius — 25% of the 48dp touch target.
+const iconButtonCornerRadius = Radius.circular(12);
+
+/// FAB corner radius — 25% of the standard 56dp FAB.
+const fabCornerRadius = Radius.circular(14);
+
+/// Shared button shape — 25% rounded corners instead of the M3 stadium.
+const buttonShape = WidgetStatePropertyAll<OutlinedBorder?>(
+  RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(buttonCornerRadius),
+  ),
+);
+
+/// Shared icon-button shape — 25% rounded square.
+const iconButtonShape = WidgetStatePropertyAll<OutlinedBorder?>(
+  RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(iconButtonCornerRadius),
+  ),
+);
+
 /// Eye-soothing avatar palette — soft, desaturated pastels (low
 /// saturation, no glare on light or dark/OLED backgrounds). Assigned
 /// deterministically by hashing the avatar text, so each person keeps
@@ -88,29 +112,38 @@ ColorScheme oledLightScheme() => ColorScheme.fromSeed(
       outlineVariant: const Color(0xFFD4D4D4),
     );
 
-/// Builds the app ThemeData from a color scheme. Stock M3 throughout,
-/// plus a card theme that keeps cards clearly visible on true-black
-/// OLED surfaces: a slightly lighter fill (surfaceContainerHigh) with
-/// a hairline outlineVariant border instead of shadow elevation.
-/// Screen headers (AppBar titles) use the bundled Spectral serif
-/// (user-requested) — semibold, in the scheme's onSurface color.
-ThemeData buildAppTheme(ColorScheme scheme) => ThemeData(
-      useMaterial3: true,
-      colorScheme: scheme,
-      appBarTheme: AppBarTheme(
-        titleTextStyle: TextStyle(
-          fontFamily: 'Spectral',
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
+/// Builds the app ThemeData from a color scheme. ALL text uses the
+/// bundled Jost font (user-requested — Spectral removed; Inter is the
+/// fallback if Jost is disliked). Cards stay clearly visible on
+/// true-black OLED surfaces (lighter fill + hairline border), and
+/// every button follows the 25% rounded-corner rule.
+ThemeData buildAppTheme(ColorScheme scheme) {
+  final base = ThemeData(useMaterial3: true, colorScheme: scheme);
+  return base.copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'Jost'),
+    primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Jost'),
+    cardTheme: CardThemeData(
+      color: scheme.surfaceContainerHigh,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(surfaceCornerRadius),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
-      cardTheme: CardThemeData(
-        color: scheme.surfaceContainerHigh,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(surfaceCornerRadius),
-          side: BorderSide(color: scheme.outlineVariant),
-        ),
-      ),
-    );
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: const ButtonStyle(shape: buttonShape),
+    ),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: const ButtonStyle(shape: buttonShape),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: const ButtonStyle(shape: buttonShape),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: const ButtonStyle(shape: buttonShape),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: const ButtonStyle(shape: iconButtonShape),
+    ),
+  );
+}

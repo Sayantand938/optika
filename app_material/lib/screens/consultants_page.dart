@@ -63,7 +63,7 @@ class _ConsultantsPageState extends ConsumerState<ConsultantsPage> {
           ),
         ),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(surfaceCornerRadius),
+          borderRadius: BorderRadius.all(fabCornerRadius),
         ),
         child: const Icon(Icons.add),
       ),

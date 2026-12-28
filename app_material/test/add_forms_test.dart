@@ -44,18 +44,20 @@ void main() {
     await pump(tester);
     await openCustomers(tester);
 
-    const expected = BorderRadius.all(Radius.circular(12));
+    // FAB: 25% of 56dp = 14dp. Search bar keeps the card-matched 12dp.
+    const fabExpected = BorderRadius.all(Radius.circular(14));
+    const searchExpected = BorderRadius.all(Radius.circular(12));
     final fab = tester.widget<FloatingActionButton>(
       find.byType(FloatingActionButton),
     );
     expect(
       (fab.shape! as RoundedRectangleBorder).borderRadius,
-      expected,
+      fabExpected,
     );
     final searchBar = tester.widget<SearchBar>(find.byType(SearchBar));
     final searchShape = searchBar.shape!.resolve(<WidgetState>{})!
         as RoundedRectangleBorder;
-    expect(searchShape.borderRadius, expected);
+    expect(searchShape.borderRadius, searchExpected);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();

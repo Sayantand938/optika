@@ -29,16 +29,21 @@ void main() {
     expect(shape.side.color, dark.colorScheme.outlineVariant);
   });
 
-  testWidgets('screen headers use the Spectral font', (tester) async {
+  testWidgets('all text uses the Jost font', (tester) async {
     await pump(tester);
 
+    // AppBar header inherits Jost through the text theme.
     final title = find.descendant(
       of: find.byType(AppBar),
       matching: find.text('Dashboard'),
     );
     final style = DefaultTextStyle.of(tester.element(title)).style;
-    expect(style.fontFamily, 'Spectral');
-    expect(style.fontWeight, FontWeight.w600);
+    expect(style.fontFamily, 'Jost');
+
+    // The theme's text styles carry the family too.
+    final theme = Theme.of(tester.element(find.byType(AppBar)));
+    expect(theme.textTheme.bodyMedium?.fontFamily, 'Jost');
+    expect(theme.textTheme.titleLarge?.fontFamily, 'Jost');
   });
 
   testWidgets('cards render with the visible fill on OLED dark',

@@ -28,10 +28,15 @@ conflicts with the root file inside `app_material/`, this file wins.
   exceptions are the OLED palette constants, the avatar pastel
   palette, the white nav accent and the WhatsApp green, all in
   `lib/theme/app_theme.dart`.
-- **Screen headers (AppBar titles) use the bundled Spectral serif**
-  (user-requested): TTFs in `assets/fonts/` (SIL OFL), declared in
-  `pubspec.yaml`, applied via `appBarTheme.titleTextStyle` in
-  `buildAppTheme`. Body text stays on the default M3 typeface.
+- **All text uses the bundled Jost font** (user-requested; Spectral
+  was removed, Inter is the fallback if Jost is disliked): static
+  weights in `assets/fonts/` (SIL OFL, instanced from the variable
+  font with fonttools), declared in `pubspec.yaml`, applied via
+  `textTheme.apply(fontFamily:)` in `buildAppTheme`.
+- **Buttons follow the 25% rounded-corner rule** (user-requested):
+  button / icon-button / FAB corner radii are 25% of their standard
+  heights (10 / 12 / 14dp), set via the button themes in
+  `buildAppTheme` and `fabCornerRadius` for the list FABs.
 - **OLED black & white palette only** (user decision — the
   system/dynamic and monochrome palettes were removed): true
   `#000000` dark surfaces with pure white content, pure-white light
