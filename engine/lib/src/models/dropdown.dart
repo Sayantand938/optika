@@ -82,3 +82,28 @@ abstract final class DropdownCatalog {
     }
   }
 }
+
+/// Throws [ValidationException] if any chosen label in [fields]
+/// (dropdown key -> label) is not part of the effective option list
+/// [effectiveLabels] (key -> labels).
+///
+/// This replaces the database CHECK constraints dropped by the
+/// dropdown-options migration: the engine cannot know the managed
+/// lists, so the repository layer loads them and calls this on every
+/// write (docs/features/dropdown_management.md).
+void requireDropdownMembership(
+  Map<String, List<String>> effectiveLabels,
+  Map<String, String> fields,
+) {
+  final invalid = [
+    for (final entry in fields.entries)
+      if (!(effectiveLabels[entry.key] ?? const []).contains(entry.value))
+        '${entry.key}="${entry.value}"',
+  ];
+  if (invalid.isNotEmpty) {
+    throw ValidationException(
+      'Invalid option${invalid.length > 1 ? 's' : ''}: '
+      '${invalid.join(', ')}. Manage dropdown options in Settings.',
+    );
+  }
+}

@@ -18,6 +18,7 @@ export 'src/models/order_item.dart';
 export 'src/models/prescription.dart';
 export 'src/repositories/customer_repository.dart';
 export 'src/repositories/consultant_repository.dart';
+export 'src/repositories/dropdown_option_repository.dart';
 export 'src/repositories/frame_repository.dart';
 export 'src/repositories/lens_repository.dart';
 export 'src/repositories/order_repository.dart';

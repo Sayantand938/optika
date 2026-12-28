@@ -21,3 +21,14 @@ class NotFoundException implements Exception {
   @override
   String toString() => 'NotFoundException: $message';
 }
+
+/// Thrown when an operation conflicts with the current state of the
+/// data — e.g. deleting a dropdown option that existing records still
+/// reference. Maps to HTTP 409 in the server lane.
+class ConflictException implements Exception {
+  final String message;
+  const ConflictException(this.message);
+
+  @override
+  String toString() => 'ConflictException: $message';
+}
