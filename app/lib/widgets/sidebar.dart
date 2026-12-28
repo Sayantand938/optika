@@ -107,7 +107,7 @@ class _SidebarItemState extends State<_SidebarItem> {
     // React: active item keeps the gradient (no hover change); inactive items
     // get hover:bg-navy-800 and hover:text-neutral-200.
     final fg = active
-        ? AppColors.white
+        ? AppColors.onAccent
         : (_hovering ? AppColors.neutral200 : AppColors.neutral400);
     // MouseRegion + GestureDetector instead of InkWell: material_ui's ink
     // highlights render with their alpha ignored after a click (a translucent

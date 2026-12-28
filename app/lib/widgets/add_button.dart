@@ -32,7 +32,7 @@ class AddButton extends StatelessWidget {
           child: Tooltip(
             message: tooltip,
             child: Center(
-              child: Icon(Icons.add, size: 20, color: AppColors.white),
+              child: Icon(Icons.add, size: 20, color: AppColors.onAccent),
             ),
           ),
         ),

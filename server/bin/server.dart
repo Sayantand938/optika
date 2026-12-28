@@ -23,13 +23,20 @@ void main(List<String> args) async {
   final supabase =
       SupabaseClient(config.supabaseUrl, config.supabaseServiceRoleKey);
 
-  final customerHandlers =
-      CustomerHandlers(SupabaseCustomerRepository(supabase));
-  final consultantHandlers =
-      ConsultantHandlers(SupabaseConsultantRepository(supabase));
-  final frameHandlers = FrameHandlers(SupabaseFrameRepository(supabase));
-  final lensHandlers = LensHandlers(SupabaseLensRepository(supabase));
-  final orderHandlers = OrderHandlers(SupabaseOrderRepository(supabase));
+  final customerRepo = SupabaseCustomerRepository(supabase);
+  final consultantRepo = SupabaseConsultantRepository(supabase);
+  final frameRepo = SupabaseFrameRepository(supabase);
+  final lensRepo = SupabaseLensRepository(supabase);
+
+  final customerHandlers = CustomerHandlers(customerRepo);
+  final consultantHandlers = ConsultantHandlers(consultantRepo);
+  final frameHandlers = FrameHandlers(frameRepo);
+  final lensHandlers = LensHandlers(lensRepo);
+  final orderHandlers = OrderHandlers(
+    SupabaseOrderRepository(supabase),
+    frameRepo,
+    lensRepo,
+  );
 
   final router = Router()
     ..get('/api/v1/health', (_) => dataResponse({'status': 'ok'}))
@@ -58,6 +65,11 @@ void main(List<String> args) async {
     ..get('/api/v1/orders/<id>', orderHandlers.getById)
     ..post('/api/v1/orders', orderHandlers.create)
     ..patch('/api/v1/orders/<id>', orderHandlers.updateDetails)
+    ..post('/api/v1/orders/<id>/items', orderHandlers.addItem)
+    ..patch('/api/v1/orders/<id>/items/<itemId>', orderHandlers.setItemQuantity)
+    ..delete('/api/v1/orders/<id>/items/<itemId>', orderHandlers.removeItem)
+    ..patch('/api/v1/orders/<id>/billing', orderHandlers.updateBilling)
+    ..post('/api/v1/orders/<id>/confirm', orderHandlers.confirm)
     ..delete('/api/v1/orders/<id>', orderHandlers.delete);
 
   // Serve the React build output from web/dist.

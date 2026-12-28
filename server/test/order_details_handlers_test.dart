@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:server/src/handlers/order_handlers.dart';
 import 'package:test/test.dart';
 
+import 'fake_order_repository.dart';
+import 'fake_product_repositories.dart';
 import 'order_test_utils.dart';
 
 void main() {
@@ -11,7 +13,11 @@ void main() {
 
   setUp(() {
     repo = FakeOrderRepository();
-    handlers = OrderHandlers(repo);
+    handlers = OrderHandlers(
+      repo,
+      FakeFrameRepository(),
+      FakeLensRepository(),
+    );
   });
 
   group('PATCH /api/v1/orders/<id>', () {

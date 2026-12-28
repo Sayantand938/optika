@@ -11,6 +11,7 @@ void main() {
         'customer_id': 'c1',
         'order_date': '2026-12-28',
         'status': 'draft',
+        'priority': 'normal',
         'notes': null,
         'created_at': '2026-12-28T10:00:00.000Z',
         'consultant_id': null,
@@ -24,6 +25,9 @@ void main() {
         'pd': null,
         'order_prefix': 'ABC',
         'order_seq': 1,
+        'discount': 0,
+        'advance': 0,
+        'payment_method': null,
         ...?overrides,
       };
 
@@ -40,6 +44,10 @@ void main() {
       expect(o.orderPrefix, 'ABC');
       expect(o.orderSeq, 1);
       expect(o.orderNumber, 'ABC-1');
+      expect(o.priority, OrderPriority.normal);
+      expect(o.discount, 0);
+      expect(o.advance, 0);
+      expect(o.paymentMethod, isNull);
     });
 
     test('maps a full row with consultation and prescription', () {
@@ -78,6 +86,7 @@ void main() {
         'order_date': '2026-12-28',
         'order_prefix': 'ABC',
         'order_seq': 3,
+        'priority': 'normal',
         'notes': null,
       });
     });

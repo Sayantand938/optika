@@ -34,7 +34,7 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = variant == AppButtonVariant.primary;
-    final fg = primary ? AppColors.white : AppColors.neutral200;
+    final fg = primary ? AppColors.onAccent : AppColors.neutral200;
     final padding = dense
         ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
         : const EdgeInsets.symmetric(horizontal: 20, vertical: 10);

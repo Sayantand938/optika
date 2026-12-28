@@ -13,6 +13,7 @@ import '../screens/frame_preview_page.dart';
 import '../screens/lens_form_page.dart';
 import '../screens/lens_preview_page.dart';
 import '../screens/products_page.dart';
+import '../screens/settings_page.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import 'back_swipe.dart';
@@ -24,7 +25,7 @@ import 'sidebar.dart';
 /// sidebar is always visible; below that, navigation lives in the bottom
 /// nav (BottomNav). The content area switches between the active page, a
 /// form screen, or a preview screen, exactly like the React renderPage()
-/// function. Screens not yet ported (orders, settings) show ComingSoon.
+/// function. Screens not yet ported (orders) show ComingSoon.
 /// On small screens, screens with a back action (forms, previews) also
 /// go back on a leftward swipe (BackSwipe).
 class AppShell extends ConsumerWidget {
@@ -160,6 +161,8 @@ class AppShell extends ConsumerWidget {
           onAdd: () => notifier.openForm(kind),
           onPreview: (id) => notifier.openPreview(kind, id),
         );
+      case PageId.settings:
+        return const SettingsPage();
       default:
         return ComingSoon(title: nav.activePage.label);
     }

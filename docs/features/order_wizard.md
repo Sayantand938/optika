@@ -180,3 +180,66 @@ Success envelope `{"data": ...}`; errors `{"error": {code, message}}` with
 - React state: `useOrderListStore` (separate from the wizard store, which
   is near the 300-line limit); customer names are joined client-side from
   `useCustomerStore`.
+
+---
+
+## 10. v5 addendum (priority, items, billing, summary & confirm)
+
+Decisions confirmed with the owner (2026-12-28). Flutter port intentionally
+deferred — the app has no order-domain code yet, so engine contract changes
+do not break it.
+
+- **Order priority** (step 1): `normal` (default) or `urgent` — a plain
+  label on the order, no pricing or workflow effect. Stored as a column on
+  `orders`; chosen in step 1, shown in the step-5 summary.
+- **Step 3 — products as line items**: an order carries any number of
+  lines; each line references **one** catalogue product (`frame` or `lens`)
+  by id plus a **quantity** (≥ 1, "multiple copies of the same item").
+  A full-eyewear order = one frame line + one lens line; lens-only and
+  frame-only orders are just fewer lines. Quantity lives on the order
+  line, never on the product (Rule 14: no stock checks, no decrements —
+  products keep infinite availability). Re-adding the same product to the
+  same order merges into one line (quantities add up; the original unit
+  price is kept). The **unit price is snapshotted server-side** from the
+  product's current `offerPrice` when the line is first added, so later
+  catalogue price changes never alter existing orders.
+- **Step 4 — billing**: total is **auto-computed** server-side as the sum
+  of line totals (never client-typed); editable `discount`, `advance`
+  (amount paid now) and `paymentMethod` (`cash` / `upi` / `card`);
+  balance due = total − discount − advance, derived, never stored.
+  Engine validation: amounts ≥ 0, discount ≤ total, advance ≤ total −
+  discount.
+- **Step 5 — summary & confirm**: read-only summary of the whole order
+  (customer, consultation/prescription, items, billing) with a
+  **Confirm order** button that transitions `draft` → `confirmed`.
+  Confirmed orders are permanent (the existing draft-only delete rule
+  applies). While an order is a draft, every step remains editable;
+  **once confirmed, all mutations are rejected** (new engine rule
+  `ensureOrderEditable`, applied to step-2 PATCH, items, and billing;
+  `ensureOrderConfirmable` allows only draft → confirmed).
+- **API additions** (all under `/api/v1`, detail shape = order fields +
+  `items[]` + `totalAmount` + `balanceDue`; every single-order response
+  uses it — additive, same version):
+  - `POST /api/v1/orders` body gains `priority?` (`normal` default)
+  - `POST /api/v1/orders/<id>/items` `{productType, productId, quantity}`
+    → 201 detail; unknown product → 404; merges duplicate lines
+  - `PATCH /api/v1/orders/<id>/items/<itemId>` `{quantity}` → detail
+  - `DELETE /api/v1/orders/<id>/items/<itemId>` → detail
+  - `PATCH /api/v1/orders/<id>/billing` `{discount, advance, paymentMethod}`
+    → detail
+  - `POST /api/v1/orders/<id>/confirm` → detail (status `confirmed`)
+- **Schema** (migration `20261229000000_order_items_priority_billing.sql`):
+  `orders` gains `priority` (default `normal`), `discount`, `advance`
+  (defaults 0), `payment_method` (nullable); new `order_items` table
+  (`order_id` FK cascade, `product_type` check frame/lens, `product_id`,
+  `quantity` > 0, `unit_price` snapshot, `unique(order_id, product_type,
+  product_id)`). RLS enabled with no anon policies — orders stay closed
+  to the publishable key; the server keeps using service_role.
+- **React state**: the wizard store is split per step (Rule 3 — the old
+  single store was at 290/300 lines): shell + step 1 in `useOrderStore`,
+  plus `useOrderConsultationStore`, `useOrderItemsStore`,
+  `useOrderBillingStore`. Step navigation stays forward-only; back-editing
+  persisted steps is future work.
+- **Out of scope (v5)**: Flutter port, orders-list priority chip,
+  back-navigation editing, payment records beyond the single
+  advance/method pair.

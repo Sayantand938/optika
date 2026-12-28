@@ -45,19 +45,22 @@ Future<Map<String, dynamic>> readJsonBody(Request request) async {
   return decoded;
 }
 
-/// Reads the `<id>` path parameter, requiring a well-formed UUID.
+/// Reads a path parameter, requiring a well-formed UUID.
 ///
 /// Malformed ids are treated as "not found" instead of letting the
 /// database raise an invalid-uuid syntax error (which would surface as
 /// a 500). Handlers for id routes call this instead of reading
-/// `request.params['id']` directly.
-String requireIdParam(Request request) {
-  final id = request.params['id'];
-  if (id == null || !_uuidRegExp.hasMatch(id)) {
-    throw NotFoundException('No record found for id: ${id ?? '(missing)'}');
+/// `request.params[...]` directly.
+String requireUuidParam(Request request, String name) {
+  final value = request.params[name];
+  if (value == null || !_uuidRegExp.hasMatch(value)) {
+    throw NotFoundException('No record found for $name: ${value ?? '(missing)'}');
   }
-  return id;
+  return value;
 }
+
+/// Reads the `<id>` path parameter (see [requireUuidParam]).
+String requireIdParam(Request request) => requireUuidParam(request, 'id');
 
 final _uuidRegExp = RegExp(
   r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-'

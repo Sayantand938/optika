@@ -12,6 +12,8 @@ export 'src/models/consultant.dart';
 export 'src/models/frame.dart';
 export 'src/models/lens.dart';
 export 'src/models/order.dart';
+export 'src/models/order_billing.dart';
+export 'src/models/order_item.dart';
 export 'src/models/prescription.dart';
 export 'src/repositories/customer_repository.dart';
 export 'src/repositories/consultant_repository.dart';

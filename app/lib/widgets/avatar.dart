@@ -74,7 +74,11 @@ class Avatar extends StatelessWidget {
           style: TextStyle(
             fontSize: fontSize,
             fontWeight: FontWeight.w500,
-            color: AppColors.white,
+            // Initials sit on the saturated avatar colors, which keep
+            // their hues in every theme — use onAvatar (always
+            // contrast-correct), not white (which inverts in light
+            // themes). Mirrors the web's text-on-avatar.
+            color: AppColors.onAvatar,
           ),
         ),
       ),

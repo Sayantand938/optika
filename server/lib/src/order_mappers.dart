@@ -15,6 +15,7 @@ Order orderFromRow(Map<String, dynamic> row) => Order(
       customerId: row['customer_id'] as String,
       orderDate: DateTime.parse(row['order_date'] as String),
       status: OrderStatus.fromLabel(row['status'] as String),
+      priority: OrderPriority.fromLabel(row['priority'] as String),
       notes: row['notes'] as String?,
       createdAt: DateTime.parse(row['created_at'] as String),
       consultantId: row['consultant_id'] as String?,
@@ -24,6 +25,11 @@ Order orderFromRow(Map<String, dynamic> row) => Order(
       prescription: _prescriptionFromRow(row),
       orderPrefix: row['order_prefix'] as String,
       orderSeq: row['order_seq'] as int,
+      discount: (row['discount'] as num).toDouble(),
+      advance: (row['advance'] as num).toDouble(),
+      paymentMethod: row['payment_method'] == null
+          ? null
+          : PaymentMethod.fromLabel(row['payment_method'] as String),
     );
 
 Prescription? _prescriptionFromRow(Map<String, dynamic> row) {
@@ -56,6 +62,7 @@ Map<String, dynamic> orderDraftToRow(OrderDraft d, int seq) => {
       'order_date': dateOnly(d.orderDate),
       'order_prefix': d.orderPrefix,
       'order_seq': seq,
+      'priority': d.priority.label,
       'notes': d.notes,
     };
 
@@ -64,6 +71,7 @@ Map<String, dynamic> orderToApi(Order o) => {
       'customerId': o.customerId,
       'orderDate': dateOnly(o.orderDate),
       'status': o.status.label,
+      'priority': o.priority.label,
       'notes': o.notes,
       'createdAt': o.createdAt.toIso8601String(),
       'consultantId': o.consultantId,
@@ -74,6 +82,9 @@ Map<String, dynamic> orderToApi(Order o) => {
       'orderPrefix': o.orderPrefix,
       'orderSeq': o.orderSeq,
       'orderNumber': o.orderNumber,
+      'discount': o.discount,
+      'advance': o.advance,
+      'paymentMethod': o.paymentMethod?.label,
     };
 
 OrderDraft orderDraftFromApi(Map<String, dynamic> json) => OrderDraft(
@@ -86,6 +97,9 @@ OrderDraft orderDraftFromApi(Map<String, dynamic> json) => OrderDraft(
           ? null
           : requiredNum(json, 'orderSeq').toInt(),
       notes: json['notes'] as String?,
+      priority: json['priority'] == null
+          ? OrderPriority.normal
+          : OrderPriority.fromLabel(requiredString(json, 'priority')),
     );
 
 OrderDetailsDraft orderDetailsDraftFromApi(Map<String, dynamic> json) {

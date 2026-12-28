@@ -5,6 +5,8 @@ import 'package:shelf/shelf.dart';
 import 'package:server/src/handlers/order_handlers.dart';
 import 'package:test/test.dart';
 
+import 'fake_order_repository.dart';
+import 'fake_product_repositories.dart';
 import 'order_test_utils.dart';
 
 void main() {
@@ -13,7 +15,11 @@ void main() {
 
   setUp(() {
     repo = FakeOrderRepository();
-    handlers = OrderHandlers(repo);
+    handlers = OrderHandlers(
+      repo,
+      FakeFrameRepository(),
+      FakeLensRepository(),
+    );
   });
 
   group('POST /api/v1/orders', () {
@@ -162,10 +168,14 @@ void main() {
           customerId: 'c1',
           orderDate: DateTime.utc(2026, 12, 28),
           status: OrderStatus.confirmed,
+          priority: OrderPriority.normal,
           notes: null,
           createdAt: DateTime.utc(2026, 12, 28),
           orderPrefix: 'ABC',
           orderSeq: 9,
+          discount: 0,
+          advance: 0,
+          paymentMethod: null,
         ),
       );
       final res = await handlers.delete(idRequest('DELETE', fakeId(9)));
@@ -183,10 +193,14 @@ void main() {
           customerId: 'c1',
           orderDate: DateTime.utc(2026, 12, 28),
           status: OrderStatus.cancelled,
+          priority: OrderPriority.normal,
           notes: null,
           createdAt: DateTime.utc(2026, 12, 28),
           orderPrefix: 'ABC',
           orderSeq: 9,
+          discount: 0,
+          advance: 0,
+          paymentMethod: null,
         ),
       );
       final res = await handlers.delete(idRequest('DELETE', fakeId(9)));

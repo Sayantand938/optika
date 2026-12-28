@@ -143,6 +143,12 @@ export const WARRANTY_OPTIONS: WarrantyPeriod[] = ['3M', '6M', '1Y', '1.5Y']
 // --- Order ---
 
 export type OrderStatus = 'draft' | 'confirmed' | 'cancelled'
+export type OrderPriority = 'normal' | 'urgent'
+export type PaymentMethod = 'cash' | 'upi' | 'card'
+export type OrderItemType = 'frame' | 'lens'
+
+export const ORDER_PRIORITY_OPTIONS: OrderPriority[] = ['normal', 'urgent']
+export const PAYMENT_METHOD_OPTIONS: PaymentMethod[] = ['cash', 'upi', 'card']
 
 // Owned by a single order — never reused from previous orders (no history).
 export interface Prescription {
@@ -155,11 +161,25 @@ export interface Prescription {
   pd: number
 }
 
+/** One product line on an order (wizard step 3). Quantity lives on the
+ *  line, never on the product (AGENTS.md Rule 14); unitPrice is the
+ *  server-side snapshot of the catalogue offer price at first add. */
+export interface OrderItem {
+  id: string
+  orderId: string
+  productType: OrderItemType
+  productId: string
+  quantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
 export interface Order {
   id: string
   customerId: string
   orderDate: string // YYYY-MM-DD
   status: OrderStatus
+  priority: OrderPriority
   notes?: string
   createdAt: string // ISO 8601
   consultantId: string | null
@@ -168,6 +188,17 @@ export interface Order {
   orderPrefix: string
   orderSeq: number
   orderNumber: string // client-facing ID, e.g. "ABC-12"
+  discount: number
+  advance: number
+  paymentMethod: PaymentMethod | null
+}
+
+/** Single-order API shape: the order plus its lines and derived totals.
+ *  Every single-order endpoint returns this shape. */
+export interface OrderDetail extends Order {
+  items: OrderItem[]
+  totalAmount: number
+  balanceDue: number
 }
 
 export interface OrderDraftInput {
@@ -176,6 +207,7 @@ export interface OrderDraftInput {
   orderPrefix?: string // server default 'ABC'
   orderSeq?: number // omit for auto (max+1 within the prefix)
   notes?: string
+  priority?: OrderPriority // server default 'normal'
 }
 
 export interface OrderDetailsInput {
@@ -183,4 +215,16 @@ export interface OrderDetailsInput {
   consultantId?: string
   consultationDate?: string // YYYY-MM-DD
   prescription: Prescription
+}
+
+export interface OrderItemInput {
+  productType: OrderItemType
+  productId: string
+  quantity: number
+}
+
+export interface OrderBillingInput {
+  discount?: number
+  advance?: number
+  paymentMethod: PaymentMethod
 }

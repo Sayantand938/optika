@@ -218,7 +218,7 @@ class _SheetRow extends StatelessWidget {
                 Icon(
                   item.icon,
                   size: 20,
-                  color: active ? AppColors.white : AppColors.neutral300,
+                  color: active ? AppColors.onAccent : AppColors.neutral300,
                 ),
                 const SizedBox(width: 12),
                 Text(
@@ -226,7 +226,7 @@ class _SheetRow extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: active ? AppColors.white : AppColors.neutral300,
+                    color: active ? AppColors.onAccent : AppColors.neutral300,
                   ),
                 ),
               ],
