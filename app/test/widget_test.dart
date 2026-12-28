@@ -203,7 +203,7 @@ void main() {
     expect(find.text('5 of 5 consultants'), findsOneWidget);
   });
 
-  testWidgets('Mobile layout navigates via drawer, not the fixed sidebar', (
+  testWidgets('Mobile layout navigates via the bottom nav, not a sidebar', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -213,18 +213,28 @@ void main() {
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
 
-    // No fixed sidebar on phone widths; hamburger lives in the app bar.
+    // No sidebar on phone widths; the bottom nav carries the primary
+    // destinations directly.
     expect(find.text('v1.0.0'), findsNothing);
-    expect(find.byTooltip('Open navigation menu'), findsOneWidget);
+    expect(find.byTooltip('Go to Dashboard'), findsOneWidget);
+    expect(find.byTooltip('Go to Orders'), findsOneWidget);
+    expect(find.byTooltip('Go to Customers'), findsOneWidget);
+    expect(find.byTooltip('More destinations'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.tap(find.byTooltip('Go to Customers'));
     await tester.pumpAndSettle();
-    expect(find.text('v1.0.0'), findsOneWidget); // sidebar inside the drawer
-
-    await tester.tap(find.text('Customers'));
-    await tester.pumpAndSettle();
-    expect(find.text('v1.0.0'), findsNothing); // drawer closed after nav
     expect(find.text('6 of 6 customers'), findsOneWidget);
+
+    // The remaining destinations live in the More sheet.
+    await tester.tap(find.byTooltip('More destinations'));
+    await tester.pumpAndSettle();
+    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Consultants'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
+
+    await tester.tap(find.text('Products'));
+    await tester.pumpAndSettle();
+    expect(find.text('5 of 5 frames'), findsOneWidget);
   });
 
   testWidgets('Mobile customers list renders cards instead of the table', (
@@ -236,9 +246,7 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Customers'));
+    await tester.tap(find.byTooltip('Go to Customers'));
     await tester.pumpAndSettle();
 
     // No table header row on phones; customers appear as cards with an
@@ -258,9 +266,7 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open navigation menu'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Customers'));
+    await tester.tap(find.byTooltip('Go to Customers'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add customer'));
     await tester.pumpAndSettle();

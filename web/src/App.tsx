@@ -180,13 +180,6 @@ function App() {
           bottom navigation instead. */}
       <Sidebar activePage={activePage} onNavigate={handleNavigate} />
       <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
-        {/* Mobile top bar — brand + current page (below md) */}
-        <div className="md:hidden shrink-0 h-14 flex items-center gap-3 px-4 bg-navy-950 border-b border-navy-800">
-          <img src="/logo.png" alt="" className="w-7 h-7 shrink-0" />
-          <span className="font-bold text-white truncate">
-            {activeItem?.label ?? 'Optika'}
-          </span>
-        </div>
         {renderPage()}
         {/* Bottom navigation on small screens (below md) */}
         <BottomNav activePage={activePage} onNavigate={handleNavigate} />

@@ -15,6 +15,7 @@ import '../screens/lens_preview_page.dart';
 import '../screens/products_page.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import 'bottom_nav.dart';
 import 'coming_soon.dart';
 import 'sidebar.dart';
 
@@ -52,61 +53,18 @@ class AppShell extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.navy950,
-      appBar: AppBar(
-        backgroundColor: AppColors.navy950,
-        surfaceTintColor: Colors.transparent,
-        foregroundColor: AppColors.neutral100,
-        // Hairline under the mobile top bar (React: border-b border-navy-800).
-        shape: const Border(
-          bottom: BorderSide(color: AppColors.navy800),
-        ),
-        title: Row(
-          children: [
-            // React mobile top bar: hamburger + 28px logo + page title.
-            Image.asset(
-              'assets/images/logo.png',
-              width: 28,
-              height: 28,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                nav.activePage.label,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.white,
-                ),
-              ),
-            ),
-          ],
-        ),
-        leading: Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Icons.menu),
-            tooltip: 'Open navigation menu',
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
-        ),
+      // No top app bar on small screens — the page heading and the
+      // bottom nav's active tab already name the page (the title was
+      // repeated). SafeArea keeps content clear of the status bar.
+      body: SafeArea(
+        top: true,
+        bottom: false,
+        child: content,
       ),
-      drawer: Drawer(
-        width: 256,
-        backgroundColor: AppColors.navy950,
-        // Drawer does not inset its child for system bars; without this the
-        // Sidebar's Optika logo renders underneath the status bar on phones.
-        child: SafeArea(
-          child: Sidebar(
-            activePage: nav.activePage,
-            onNavigate: (page) {
-              notifier.navigate(page);
-              Navigator.of(context).maybePop(); // closes the drawer
-            },
-            onClose: () => Navigator.of(context).maybePop(),
-          ),
-        ),
+      bottomNavigationBar: BottomNav(
+        activePage: nav.activePage,
+        onNavigate: notifier.navigate,
       ),
-      body: content,
     );
   }
 

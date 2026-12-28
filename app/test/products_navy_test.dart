@@ -113,7 +113,7 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.tap(find.byTooltip('More destinations'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Products'));
     await tester.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
 
     await tester.pumpWidget(const MyApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.tap(find.byTooltip('More destinations'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Products'));
     await tester.pumpAndSettle();

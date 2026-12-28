@@ -10,14 +10,11 @@ import '../theme/app_theme.dart';
 class Sidebar extends StatelessWidget {
   final PageId activePage;
   final ValueChanged<PageId> onNavigate;
-  /// Mobile drawer only — shows the X close button (React `md:hidden`).
-  final VoidCallback? onClose;
 
   const Sidebar({
     super.key,
     required this.activePage,
     required this.onNavigate,
-    this.onClose,
   });
 
   @override
@@ -57,22 +54,6 @@ class Sidebar extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (onClose != null)
-                  // React mobile drawer: X close button, neutral-400 with a
-                  // navy-800 hover (md:hidden ml-auto in Sidebar.tsx).
-                  IconButtonTheme(
-                    data: IconButtonThemeData(
-                      style: IconButton.styleFrom(
-                        foregroundColor: AppColors.neutral400,
-                        hoverColor: AppColors.navy800,
-                      ),
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.close, size: 20),
-                      tooltip: 'Close menu',
-                      onPressed: onClose,
-                    ),
-                  ),
               ],
             ),
           ),
