@@ -126,7 +126,12 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await pick(0, '10:00 AM');
+      // NOT '10:00 AM': mock a1 books dr1 in that slot on 2026-12-29,
+      // and the form defaults to today's date — on that one calendar
+      // day the double-booking rule (same consultant, same day, same
+      // slot) rejects the save. '11:00 AM' is free for dr1 on every
+      // date in the mock data, keeping the test deterministic.
+      await pick(0, '11:00 AM');
       await pick(1, 'Mr. Rajesh Kumar');
       await pick(2, 'Dr. Vikram Singh');
 
@@ -138,7 +143,7 @@ void main() {
           c.read(appointmentsProvider).asData?.value ?? const [];
       expect(appointments, hasLength(6)); // 5 mock + 1 new
       final created = appointments.last;
-      expect(created.timeSlot, '10:00 AM');
+      expect(created.timeSlot, '11:00 AM');
       expect(created.customerId, 'c1');
       expect(created.consultantId, 'dr1');
       expect(created.status, AppointmentStatus.scheduled);
