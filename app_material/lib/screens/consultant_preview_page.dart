@@ -102,7 +102,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
                   'Phone 1',
                   consultant.phone1,
                   trailing: consultant.phone1HasWhatsapp
-                      ? const Chip(label: Text('WhatsApp'))
+                      ? whatsAppActiveIcon
                       : null,
                 ),
                 if (consultant.phone2 != null)
@@ -111,7 +111,7 @@ class ConsultantPreviewPage extends ConsumerWidget {
                     'Phone 2',
                     consultant.phone2!,
                     trailing: consultant.phone2HasWhatsapp
-                        ? const Chip(label: Text('WhatsApp'))
+                        ? whatsAppActiveIcon
                         : null,
                   ),
                 _row(context, 'Gender', consultant.gender),

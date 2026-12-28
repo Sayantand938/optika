@@ -98,7 +98,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                   'Phone 1',
                   customer.phone1,
                   trailing: customer.phone1HasWhatsapp
-                      ? const Chip(label: Text('WhatsApp'))
+                      ? whatsAppActiveIcon
                       : null,
                 ),
                 if (customer.phone2 != null)
@@ -107,7 +107,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                     'Phone 2',
                     customer.phone2!,
                     trailing: customer.phone2HasWhatsapp
-                        ? const Chip(label: Text('WhatsApp'))
+                        ? whatsAppActiveIcon
                         : null,
                   ),
                 _row(context, 'Gender', customer.gender),

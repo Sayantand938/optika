@@ -3,6 +3,7 @@ import 'package:app_material/utils/preview_actions.dart';
 import 'package:app_material/widgets/hero_card.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'font_loader.dart';
@@ -139,7 +140,7 @@ void main() {
     );
   });
 
-  testWidgets('inline WhatsApp toggle marks the phone; chip in preview',
+  testWidgets('inline WhatsApp toggle marks the phone; icon in preview',
       (tester) async {
     await pump(tester);
     await openDestination(tester, 'Customers');
@@ -160,7 +161,7 @@ void main() {
 
     await tester.tap(find.text('Mr. Anita Desai'));
     await tester.pumpAndSettle();
-    expect(find.text('WhatsApp'), findsOneWidget); // preview Chip
+    expect(find.byType(FaIcon), findsOneWidget); // preview icon
   });
 
   testWidgets('kebab menu lists all four actions', (tester) async {

@@ -2,6 +2,15 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../theme/app_theme.dart';
+
+/// WhatsApp-active indicator for the preview phone rows — icon only
+/// (user request: no text label), brand green, with a tooltip.
+const whatsAppActiveIcon = Tooltip(
+  message: 'WhatsApp',
+  child: FaIcon(FontAwesomeIcons.whatsapp, size: 20, color: whatsappGreen),
+);
+
 /// Shared kebab-menu actions for the preview screens (customer and
 /// consultant): the stock PopupMenuButton builder, action dispatch,
 /// delete confirmation, and WhatsApp / phone-call launches. Plain
