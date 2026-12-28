@@ -8,12 +8,13 @@ import '../widgets/app_button.dart';
 import '../widgets/wizard_actions.dart';
 import '../widgets/wizard_card.dart';
 import '../widgets/wizard_stepper.dart';
+import 'order_step_consultation.dart';
 import 'order_step_customer.dart';
 
 /// New-order wizard shell — port of web/src/components/OrderWizardPage.tsx.
 /// Back button, 'New Order' title, 'Step X of 5' counter and the
 /// stepper; the content switches on [OrderWizardState.currentStep].
-/// Steps 2-5 are placeholders until their port legs land — they are
+/// Steps 3-5 are placeholders until their port legs land — they are
 /// marked "(soon)" in the stepper via `WizardStep.implemented == false`.
 class OrderWizardPage extends ConsumerWidget {
   final VoidCallback onExit;
@@ -22,7 +23,7 @@ class OrderWizardPage extends ConsumerWidget {
 
   static const _steps = [
     WizardStep(id: 'customer', label: 'Customer & Date'),
-    WizardStep(id: 'consultation', label: 'Consultation', implemented: false),
+    WizardStep(id: 'consultation', label: 'Consultation'),
     WizardStep(id: 'products', label: 'Products', implemented: false),
     WizardStep(id: 'billing', label: 'Billing', implemented: false),
     WizardStep(id: 'summary', label: 'Summary', implemented: false),
@@ -71,8 +72,14 @@ class OrderWizardPage extends ConsumerWidget {
   }
 
   Widget _stepContent(OrderWizardState wizard, OrderWizardNotifier notifier) {
-    if (wizard.currentStep == 1) return const OrderStepCustomer();
-    return _placeholder(wizard, notifier);
+    switch (wizard.currentStep) {
+      case 1:
+        return const OrderStepCustomer();
+      case 2:
+        return const OrderStepConsultation();
+      default:
+        return _placeholder(wizard, notifier);
+    }
   }
 
   /// Steps whose port leg has not landed yet. The draft (when step 1

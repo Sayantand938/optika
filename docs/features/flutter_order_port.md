@@ -126,8 +126,37 @@ the server stays as React's engine bridge.
    pressure: `order_step_customer.dart` 296/300 and
    `order_wizard_provider_test.dart` 299/300 — the next change to
    either must extract a widget/helper first.
-5. **Step 2** — consultation/prescription (walk-in checkbox, consultant,
-   7 prescription fields). Verify: widget tests + Marionette.
+5. **Step 2** — consultation/prescription — DONE (2026-12-28, uncommitted
+   at time of writing). Files: `app/lib/providers/order_consultation_provider.dart`
+   (PrescriptionField enum + label/hint extension, OrderConsultationState
+   with raw-string prescription map, OrderConsultationNotifier — port of
+   useOrderConsultationStore.ts, split into its own provider file exactly
+   like the React store split; submitStepTwo ports all six React
+   validation messages exactly, rejects NaN/Infinity via isFinite, logs
+   ValidationException with stack trace per Rule 6, advances the wizard
+   via goToStep(3)), `app/lib/screens/order_step_consultation.dart`
+   (port of OrderStepConsultation.tsx: draft-order line, walk-in
+   checkbox, inline consultant dropdown, read-only date field as
+   InkWell+InputDecorator — no controller leak, consultant load errors
+   surfaced in the error banner), `app/lib/widgets/prescription_input.dart`
+   (port of PrescriptionInput.tsx: OD/OS eye groups + PD, signed+decimal
+   keyboard type so negative/decimal values are typable on phones),
+   wizard provider gained `draftOrderNumber` + `goToStep`, page wires
+   step 2 (consultation marked implemented), shell resets both providers
+   on New order. Built with two parallel nano-coder subagents
+   (prescription widget; step-2 screen) + main-session provider/wiring/
+   tests. Verification: subagent tests 4/4 + 6/6, provider tests 12/12,
+   analyze clean, full suite 163/163. Integration review first returned
+   "changes requested" (7 findings); fixes applied and sent back for
+   re-verification — see below. Accepted deviations: prescription legend
+   simplified to label-above-box; no Back button on step 2 (matches
+   React; back-navigation follow-up); initialValue+onChanged without
+   controllers in PrescriptionInput; axis parsed with int.tryParse;
+   min/max/step enforced by the engine only (clean messages on submit);
+   `fontFamily: 'monospace'` not backed by a bundled font (follow-up:
+   bundle a monospace asset + pubspec entry — another agent owns
+   pubspec.yaml concurrently). Re-verification verdict: **approve**
+   (all 7 fixes confirmed).
 6. **Step 3** — product picker with the **faceted filter bar**: port
    `web/src/utils/productFilters.ts` to `app/lib/utils/product_filters.dart`
    (pure Dart, unit-tested: cascading options, narrowing, prefill,

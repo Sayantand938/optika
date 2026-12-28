@@ -32,6 +32,10 @@ class OrderWizardState {
   /// Id of the draft created by [OrderWizardNotifier.submitStepOne].
   final String? draftId;
 
+  /// Human-readable number of the draft (e.g. 'ABC-8') — shown on the
+  /// step-2 screen like the React 'Draft order …' line.
+  final String? draftOrderNumber;
+
   const OrderWizardState({
     this.currentStep = 1,
     this.customerId,
@@ -44,6 +48,7 @@ class OrderWizardState {
     this.submitting = false,
     this.error,
     this.draftId,
+    this.draftOrderNumber,
   });
 
   static const _unset = Object();
@@ -60,6 +65,7 @@ class OrderWizardState {
     bool? submitting,
     Object? error = _unset,
     Object? draftId = _unset,
+    Object? draftOrderNumber = _unset,
   }) {
     return OrderWizardState(
       currentStep: currentStep ?? this.currentStep,
@@ -75,6 +81,9 @@ class OrderWizardState {
       submitting: submitting ?? this.submitting,
       error: error == _unset ? this.error : error as String?,
       draftId: draftId == _unset ? this.draftId : draftId as String?,
+      draftOrderNumber: draftOrderNumber == _unset
+          ? this.draftOrderNumber
+          : draftOrderNumber as String?,
     );
   }
 }
@@ -210,9 +219,15 @@ class OrderWizardNotifier extends Notifier<OrderWizardState> {
       state = state.copyWith(
         submitting: false,
         draftId: order.id,
+        draftOrderNumber: order.orderNumber,
         currentStep: 2,
       );
-    } on ValidationException catch (e) {
+    } on ValidationException catch (e, st) {
+      developer.log(
+        'order wizard submitStepOne validation failed',
+        error: e,
+        stackTrace: st,
+      );
       state = state.copyWith(submitting: false, error: e.message);
     } catch (e, st) {
       developer.log(
@@ -230,6 +245,14 @@ class OrderWizardNotifier extends Notifier<OrderWizardState> {
   void previousStep() {
     if (state.currentStep > 1) {
       state = state.copyWith(currentStep: state.currentStep - 1, error: null);
+    }
+  }
+
+  /// Jumps to a step (used by later steps' submit handlers, like the
+  /// React store's goToStep).
+  void goToStep(int step) {
+    if (step >= 1 && step <= 5) {
+      state = state.copyWith(currentStep: step, error: null);
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_nav.dart';
+import '../providers/order_consultation_provider.dart';
 import '../providers/order_wizard_provider.dart';
 import '../screens/consultant_form_page.dart';
 import '../screens/consultant_preview_page.dart';
@@ -174,6 +175,7 @@ class AppShell extends ConsumerWidget {
             final wizard = ref.read(orderWizardProvider.notifier);
             wizard.reset();
             wizard.loadNextSeq();
+            ref.read(orderConsultationProvider.notifier).reset();
             notifier.openWizard();
           },
         );
