@@ -54,10 +54,10 @@ void main() {
         matching: find.byType(DecoratedBox),
       ),
     );
-    expect(
-      (pill.decoration as BoxDecoration).color,
-      const Color(0xFF39FF14),
-    );
+    final decoration = pill.decoration as BoxDecoration;
+    expect(decoration.color, const Color(0xFF39FF14));
+    // Rounded square: 25% of the 40dp pill = 10dp corners.
+    expect(decoration.borderRadius, BorderRadius.circular(10));
 
     // Destinations are tappable through the custom bar.
     await tester.tap(

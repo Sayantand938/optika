@@ -21,9 +21,10 @@ class BottomNavItem {
 ///
 /// Premium treatment: a floating rounded bar inset from the screen
 /// edges, tonal `surfaceContainerHigh` fill, hairline `outlineVariant`
-/// border, soft lifted shadow, and a selection pill that **slides**
-/// between destinations (AnimatedPositioned) while the icon crossfades
-/// and the label color/weight animate. The selected destination uses
+/// border, soft lifted shadow, and a rounded-square selection pill
+/// (40dp tile, 25% corners — same shape language as the RoundedAvatar)
+/// that **slides** between destinations (AnimatedPositioned) while the
+/// icon crossfades and the label color/weight animate. The selected destination uses
 /// the user-requested neon green accent ([neonAccent]) for the pill
 /// and label, with [onNeonAccent] for the icon on the pill. Tap feedback
 /// is the selection animation itself — no ink ripple (user-requested).
@@ -45,9 +46,11 @@ class PremiumBottomNav extends StatelessWidget {
   static const _radius = 24.0;
   static const _duration = Duration(milliseconds: 300);
   static const _curve = Curves.easeOutCubic;
-  static const _pillWidth = 54.0;
-  static const _pillHeight = 32.0;
-  static const _pillTop = 8.0;
+
+  /// Square selection pill — same 40dp tile with 25% corners (10dp)
+  /// as the RoundedAvatar, so nav and avatars share one shape language.
+  static const _pillSize = 40.0;
+  static const _pillTop = 6.0;
 
   @override
   Widget build(BuildContext context) {
@@ -78,14 +81,15 @@ class PremiumBottomNav extends StatelessWidget {
                       duration: _duration,
                       curve: _curve,
                       left: selectedIndex * itemWidth +
-                          (itemWidth - _pillWidth) / 2,
+                          (itemWidth - _pillSize) / 2,
                       top: _pillTop,
-                      width: _pillWidth,
-                      height: _pillHeight,
+                      width: _pillSize,
+                      height: _pillSize,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           color: neonAccent,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius:
+                              BorderRadius.circular(_pillSize * 0.25),
                         ),
                       ),
                     ),
@@ -124,7 +128,7 @@ class PremiumBottomNav extends StatelessWidget {
           child: Column(
             children: [
               SizedBox(
-                height: _pillHeight,
+                height: _pillSize,
                 child: Center(
                   child: AnimatedSwitcher(
                     duration: _duration,
