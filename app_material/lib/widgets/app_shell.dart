@@ -7,6 +7,7 @@ import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
 import '../screens/orders_page.dart';
 import '../screens/products_page.dart';
+import '../screens/settings_page.dart';
 import 'premium_bottom_nav.dart';
 
 /// Adaptive M3 app shell — stock Material widgets only.
@@ -106,6 +107,7 @@ class AppShell extends ConsumerWidget {
       AppDestination.orders => const OrdersPage(),
       AppDestination.consultants => const ConsultantsPage(),
       AppDestination.products => const ProductsPage(),
+      AppDestination.settings => const SettingsPage(),
       _ => Center(
           child: Text(
             '${d.label} — coming soon',
