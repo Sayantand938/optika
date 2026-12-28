@@ -1,12 +1,15 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/customers_provider.dart';
 import '../providers/dropdown_options_provider.dart';
+import '../theme/app_theme.dart';
 
-/// Customer form — stock M3 widgets only (TextFormField,
-/// DropdownButtonFormField, SwitchListTile, FilledButton). Dual mode:
+/// Customer form — stock M3 widgets only (TextFormField with an
+/// inline WhatsApp toggle, DropdownButtonFormField, FilledButton).
+/// Dual mode:
 /// no [existing] customer → add (opened from the list FAB); with one →
 /// edit (opened from the preview screen), prefilled and saving through
 /// `replace`. Validation runs through the engine draft (Rule 6:
@@ -142,28 +145,27 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                 (v) => setState(() => _ageGroup = v)),
             _field(TextFormField(
               controller: _phone1,
-              decoration: const InputDecoration(labelText: 'Phone 1'),
+              decoration: InputDecoration(
+                labelText: 'Phone 1',
+                suffixIcon: _whatsAppToggle(
+                  _phone1WhatsApp,
+                  (v) => setState(() => _phone1WhatsApp = v),
+                ),
+              ),
               validator: _required,
               keyboardType: TextInputType.phone,
             )),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Phone 1 on WhatsApp'),
-              value: _phone1WhatsApp,
-              onChanged: (v) => setState(() => _phone1WhatsApp = v),
-            ),
             _field(TextFormField(
               controller: _phone2,
-              decoration:
-                  const InputDecoration(labelText: 'Phone 2 (optional)'),
+              decoration: InputDecoration(
+                labelText: 'Phone 2 (optional)',
+                suffixIcon: _whatsAppToggle(
+                  _phone2WhatsApp,
+                  (v) => setState(() => _phone2WhatsApp = v),
+                ),
+              ),
               keyboardType: TextInputType.phone,
             )),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Phone 2 on WhatsApp'),
-              value: _phone2WhatsApp,
-              onChanged: (v) => setState(() => _phone2WhatsApp = v),
-            ),
             _field(TextFormField(
               controller: _email,
               decoration:
@@ -189,6 +191,22 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
           ],
         ),
       ),
+    );
+  }
+
+  /// Inline WhatsApp toggle inside the phone field — brand green when
+  /// the number is marked WhatsApp-active, muted otherwise. Replaces
+  /// the old SwitchListTile rows below the fields.
+  Widget _whatsAppToggle(bool value, ValueChanged<bool> onChanged) {
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: 'WhatsApp',
+      icon: FaIcon(
+        FontAwesomeIcons.whatsapp,
+        size: 20,
+        color: value ? whatsappGreen : scheme.onSurfaceVariant,
+      ),
+      onPressed: () => onChanged(!value),
     );
   }
 

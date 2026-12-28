@@ -103,4 +103,28 @@ void main() {
 
     expect(find.text('₹2,000'), findsOneWidget);
   });
+
+  testWidgets('inline WhatsApp toggle marks the phone; chip in preview',
+      (tester) async {
+    await pump(tester);
+    await openDestination(tester, 'Customers');
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Anita');
+    await tester.enterText(fields.at(1), 'Desai');
+    await tester.enterText(fields.at(2), '+91 90000 33333');
+
+    // Tap the inline WhatsApp icon inside the Phone 1 field.
+    await tester.tap(find.byTooltip('WhatsApp').first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save Customer'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Mr. Anita Desai'));
+    await tester.pumpAndSettle();
+    expect(find.text('WhatsApp'), findsOneWidget); // preview Chip
+  });
 }

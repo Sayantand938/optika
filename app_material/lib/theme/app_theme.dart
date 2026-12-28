@@ -13,6 +13,10 @@ const navAccent = Color(0xFFFFFFFF);
 /// where white text would be unreadable).
 const onNavAccent = Color(0xFF0A0A0A);
 
+/// WhatsApp brand green for the inline WhatsApp toggle inside the
+/// phone fields (active state); inactive uses onSurfaceVariant.
+const whatsappGreen = Color(0xFF25D366);
+
 /// Eye-soothing avatar palette — soft, desaturated pastels (low
 /// saturation, no glare on light or dark/OLED backgrounds). Assigned
 /// deterministically by hashing the avatar text, so each person keeps

@@ -26,7 +26,8 @@ conflicts with the root file inside `app_material/`, this file wins.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
   exceptions are the OLED palette constants, the avatar pastel
-  palette and the white nav accent, all in `lib/theme/app_theme.dart`.
+  palette, the white nav accent and the WhatsApp green, all in
+  `lib/theme/app_theme.dart`.
 - **Screen headers (AppBar titles) use the bundled Spectral serif**
   (user-requested): TTFs in `assets/fonts/` (SIL OFL), declared in
   `pubspec.yaml`, applied via `appBarTheme.titleTextStyle` in
