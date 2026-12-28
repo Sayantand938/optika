@@ -5,24 +5,28 @@ import '../theme/app_theme.dart';
 /// Vertical three-dot menu with Edit / Delete — port of
 /// web/src/components/KebabMenu.tsx. Panel: navy-900 background,
 /// navy-700 border, radius 8, elevated shadow; the icon button hovers
-/// navy-800. Delete carries the destructive red. [onEdit] is optional:
+/// navy-800. Delete carries the destructive red and is omitted when
+/// [onDelete] is null — order rows use that to keep Delete draft-only
+/// while offering Export PDF on every row. [onEdit] is optional:
 /// order rows are delete-only until the wizard port lands, so the Edit
 /// item is omitted when no callback is given.
 ///
 /// Callers can inject additional entries via [extraItems] (placed
 /// between Edit and Delete so the destructive action stays last); their
 /// values route to [onExtraSelected]. Used by the person preview screens
-/// for the WhatsApp/Call actions (docs/features/whatsapp_contact.md).
+/// for the WhatsApp/Call actions (docs/features/whatsapp_contact.md),
+/// the appointment preview for Cancel/Complete
+/// (docs/features/appointments.md), and the orders table for Export PDF.
 class KebabMenu extends StatelessWidget {
   final VoidCallback? onEdit;
-  final VoidCallback onDelete;
+  final VoidCallback? onDelete;
   final List<PopupMenuEntry<String>> extraItems;
   final void Function(String value)? onExtraSelected;
 
   const KebabMenu({
     super.key,
     this.onEdit,
-    required this.onDelete,
+    this.onDelete,
     this.extraItems = const [],
     this.onExtraSelected,
   });
@@ -50,7 +54,7 @@ class KebabMenu extends StatelessWidget {
           if (value == 'edit') {
             onEdit?.call();
           } else if (value == 'delete') {
-            onDelete();
+            onDelete?.call();
           } else {
             onExtraSelected?.call(value);
           }
@@ -63,12 +67,13 @@ class KebabMenu extends StatelessWidget {
               'Edit',
             ),
           ...extraItems,
-          menuItem(
-            'delete',
-            Icon(Icons.delete_outline, size: 16, color: AppColors.red400),
-            'Delete',
-            labelColor: AppColors.red400,
-          ),
+          if (onDelete != null)
+            menuItem(
+              'delete',
+              Icon(Icons.delete_outline, size: 16, color: AppColors.red400),
+              'Delete',
+              labelColor: AppColors.red400,
+            ),
         ],
       ),
     );

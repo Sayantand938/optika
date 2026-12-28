@@ -9,6 +9,7 @@ import '../providers/customers_provider.dart';
 import '../providers/orders_provider.dart';
 import '../repositories/order_mappers.dart';
 import '../theme/app_theme.dart';
+import '../utils/order_pdf_export.dart';
 import '../utils/responsive.dart';
 import '../widgets/add_button.dart';
 import '../widgets/app_search_bar.dart';
@@ -153,6 +154,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
               orders: filtered,
               customerName: (id) => _customerName(customers, id),
               onDelete: _handleDelete,
+              onExportPdf: (id) => exportOrderPdf(ref, context, id),
             ),
           ),
         ],

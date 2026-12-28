@@ -105,7 +105,6 @@ void main() {
     );
 
     expect(find.byTooltip('More actions'), findsNothing);
-    expect(find.text('—'), findsOneWidget); // placeholder cell
   });
 
   testWidgets('Compact width renders the card layout', (

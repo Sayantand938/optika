@@ -125,10 +125,11 @@ void main() {
   ) async {
     await pumpOrdersPage(tester);
 
-    // Only the draft row exposes a kebab; the confirmed row shows none.
-    expect(find.byTooltip('More actions'), findsOneWidget);
+    // Both rows expose a kebab now (Export PDF on all orders, Delete
+    // on drafts) — the draft ABC-1 is the first row.
+    expect(find.byTooltip('More actions'), findsNWidgets(2));
 
-    await tester.tap(find.byTooltip('More actions'));
+    await tester.tap(find.byTooltip('More actions').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
@@ -138,13 +139,18 @@ void main() {
     expect(find.text('ABC-2'), findsOneWidget);
   });
 
-  testWidgets('Confirmed row shows no delete kebab', (
+  testWidgets('Confirmed row kebab offers Export PDF but not Delete', (
     WidgetTester tester,
   ) async {
     await pumpOrdersPage(tester);
 
-    // Two rows, but only the draft (ABC-1) has a kebab menu.
-    expect(find.byTooltip('More actions'), findsOneWidget);
+    // Both rows expose a kebab; the confirmed ABC-2 is the last row.
+    expect(find.byTooltip('More actions'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('More actions').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Export PDF'), findsOneWidget);
+    expect(find.text('Delete'), findsNothing);
   });
 
   testWidgets('New order AddButton fires onNewOrder', (

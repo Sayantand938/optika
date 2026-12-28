@@ -45,6 +45,7 @@ dependencies:
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
   font_awesome_flutter: ^11.0.0
+  printing: ^6.0.0
 
 dev_dependencies:
   flutter_test:
@@ -70,9 +71,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Brand assets (logo derived from the Optika mark; see web/public/logo.png)
+  # Brand assets: the logo derived from the Optika mark, and Noto Sans
+  # (SIL OFL 1.1, see assets/fonts/OFL.txt) which embeds in exported
+  # order PDFs so the ₹ glyph renders — Helvetica has no U+20B9.
   assets:
     - assets/images/logo.png
+    - assets/fonts/NotoSans-Regular.ttf
+    - assets/fonts/NotoSans-Bold.ttf
 
   # To add assets to your application, add an assets section, like this:
   # assets:

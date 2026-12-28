@@ -4,27 +4,31 @@ import 'package:material_ui/material_ui.dart';
 import '../repositories/order_mappers.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import '../widgets/hover_row.dart';
 import '../widgets/kebab_menu.dart';
 import '../widgets/order_priority_pill.dart';
 import '../widgets/order_status_pill.dart';
 
 /// Orders table — port of web/src/components/OrderTable.tsx.
 /// Navy gradient card with a translucent header band, odd-index row
-/// stripes, and hover feedback. Only draft rows expose the delete
-/// kebab (confirmed/cancelled orders are permanent records); rows are
-/// NOT clickable. Below the expanded breakpoint (phones / small
-/// tablets) renders as a card list instead — a five-column table is
-/// unreadable on narrow screens.
+/// stripes, and hover feedback. Every row exposes the kebab: Export PDF
+/// on all orders, Delete only on drafts (confirmed/cancelled orders are
+/// permanent records — KebabMenu omits Delete when onDelete is null).
+/// Rows are NOT clickable. Below the expanded breakpoint (phones /
+/// small tablets) renders as a card list instead — a five-column table
+/// is unreadable on narrow screens.
 class OrderTable extends StatelessWidget {
   final List<Order> orders;
   final String Function(String customerId) customerName;
   final void Function(String orderId) onDelete;
+  final void Function(String orderId)? onExportPdf;
 
   const OrderTable({
     super.key,
     required this.orders,
     required this.customerName,
     required this.onDelete,
+    this.onExportPdf,
   });
 
   static const _headers = ['Order ID', 'Customer', 'Order Date', 'Status', ''];
@@ -87,7 +91,7 @@ class OrderTable extends StatelessWidget {
                 final stripe = index.isOdd
                     ? AppDecorations.rowStripe
                     : Colors.transparent;
-                return _HoverRow(
+                return HoverRow(
                   stripe: stripe,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -165,8 +169,7 @@ class OrderTable extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (o.status == OrderStatus.draft)
-                        KebabMenu(onDelete: () => onDelete(o.id)),
+                      _kebab(o),
                     ],
                   ),
                 ],
@@ -223,51 +226,41 @@ class OrderTable extends StatelessWidget {
     );
   }
 
-  /// Draft rows get the delete-only kebab; permanent records get an
-  /// em-dash placeholder (React `text-neutral-600`).
-  Widget _actions(Order o) {
-    if (o.status == OrderStatus.draft) {
-      return Align(
-        alignment: Alignment.centerRight,
-        child: KebabMenu(onDelete: () => onDelete(o.id)),
-      );
+  /// Every row gets the kebab: Export PDF on all orders, Delete only
+  /// on drafts (confirmed/cancelled are permanent records, so their
+  /// onDelete is null and KebabMenu omits the item).
+  Widget _kebab(Order o) {
+    final isDraft = o.status == OrderStatus.draft;
+    if (!isDraft && onExportPdf == null) {
+      // No actions available for this row — render nothing rather
+      // than an empty kebab button.
+      return const SizedBox.shrink();
     }
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Text(
-        '—',
-        style: TextStyle(fontSize: 12, color: AppColors.neutral600),
-      ),
+    return KebabMenu(
+      onDelete: isDraft ? () => onDelete(o.id) : null,
+      extraItems: onExportPdf == null
+          ? const []
+          : [
+              KebabMenu.menuItem(
+                'export_pdf',
+                Icon(
+                  Icons.picture_as_pdf_outlined,
+                  size: 16,
+                  color: AppColors.neutral200,
+                ),
+                'Export PDF',
+              ),
+            ],
+      onExtraSelected: (value) {
+        if (value == 'export_pdf') onExportPdf?.call(o.id);
+      },
     );
   }
-}
 
-/// Hover feedback for a non-clickable row (React `tableRowHover`
-/// transition-colors). Rows have no onTap, so a plain InkWell would
-/// never paint its hover color — this paints it directly.
-class _HoverRow extends StatefulWidget {
-  final Color stripe;
-  final Widget child;
-
-  const _HoverRow({required this.stripe, required this.child});
-
-  @override
-  State<_HoverRow> createState() => _HoverRowState();
-}
-
-class _HoverRowState extends State<_HoverRow> {
-  bool _hovering = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovering = true),
-      onExit: (_) => setState(() => _hovering = false),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        color: _hovering ? AppDecorations.rowHover : widget.stripe,
-        child: widget.child,
-      ),
+  Widget _actions(Order o) {
+    return Align(
+      alignment: Alignment.centerRight,
+      child: _kebab(o),
     );
   }
 }
