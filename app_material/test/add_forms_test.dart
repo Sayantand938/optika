@@ -84,6 +84,26 @@ void main() {
     expect(find.text('Mr. Anita Desai'), findsOneWidget);
   });
 
+  testWidgets('phone fields accept digits only, max 10', (tester) async {
+    await pump(tester);
+    await openCustomers(tester);
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(2), '98765432101234');
+    expect(
+      tester.widget<TextFormField>(fields.at(2)).controller!.text,
+      '9876543210',
+    );
+
+    await tester.enterText(fields.at(3), '+91 abc 12345');
+    expect(
+      tester.widget<TextFormField>(fields.at(3)).controller!.text,
+      '9112345',
+    );
+  });
+
   testWidgets('empty required fields block saving', (tester) async {
     await pump(tester);
     await openCustomers(tester);

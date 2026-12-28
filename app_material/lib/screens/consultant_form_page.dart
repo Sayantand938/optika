@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 
 /// Consultant form — stock M3 widgets only. Dual mode like
 /// [CustomerFormPage]: no [existing] consultant → add (list FAB);
@@ -169,6 +170,7 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
               ),
               validator: _required,
               keyboardType: TextInputType.phone,
+              inputFormatters: phoneInputFormatters,
             )),
             _field(TextFormField(
               controller: _phone2,
@@ -180,6 +182,7 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
                 ),
               ),
               keyboardType: TextInputType.phone,
+              inputFormatters: phoneInputFormatters,
             )),
             _field(TextFormField(
               controller: _email,

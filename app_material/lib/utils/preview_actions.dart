@@ -129,8 +129,11 @@ Future<void> deleteWithConfirmation(
 }
 
 /// Opens a WhatsApp chat with [phone] (digits only) via wa.me.
+/// Entries are 10-digit Indian mobiles, so prepend the 91 country
+/// code when the number is exactly 10 digits — wa.me requires it.
 Future<void> launchWhatsApp(BuildContext context, String phone) async {
-  final digits = phone.replaceAll(RegExp(r'\D'), '');
+  var digits = phone.replaceAll(RegExp(r'\D'), '');
+  if (digits.length == 10) digits = '91$digits';
   await _launchExternal(
     context,
     Uri.parse('https://wa.me/$digits'),

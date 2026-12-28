@@ -1,3 +1,12 @@
+import 'package:flutter/services.dart';
+
+/// Phone number inputs: digits only, capped at 10 digits (Indian
+/// mobile number length). Shared by the customer and consultant forms.
+final phoneInputFormatters = <TextInputFormatter>[
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(10),
+];
+
 /// Formats a number the way the React design does with
 /// `value.toLocaleString('en-IN')`: last group of 3 digits, then groups
 /// of 2 (e.g. 1500 -> "1,500", 100000 -> "1,00,000"). Fractional values

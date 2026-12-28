@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/customers_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart';
 
 /// Customer form — stock M3 widgets only (TextFormField with an
 /// inline WhatsApp toggle, DropdownButtonFormField, FilledButton).
@@ -154,6 +155,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
               ),
               validator: _required,
               keyboardType: TextInputType.phone,
+              inputFormatters: phoneInputFormatters,
             )),
             _field(TextFormField(
               controller: _phone2,
@@ -165,6 +167,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                 ),
               ),
               keyboardType: TextInputType.phone,
+              inputFormatters: phoneInputFormatters,
             )),
             _field(TextFormField(
               controller: _email,
