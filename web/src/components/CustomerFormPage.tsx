@@ -2,11 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { FormField } from './FormField'
 import { FormSelect } from './FormSelect'
 import { useCustomerStore } from '../stores/useCustomerStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import { primaryButtonSurface, secondaryButtonSurface } from '../theme/surfaces'
 import {
-  AGE_GROUP_OPTIONS,
-  GENDER_OPTIONS,
-  SALUTATION_OPTIONS,
   type AgeGroup,
   type Customer,
   type CustomerDraftInput,
@@ -68,6 +66,10 @@ export function CustomerFormPage({
   )
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const salutationOptions = useDropdownLabels('salutation')
+  const genderOptions = useDropdownLabels('gender')
+  const ageGroupOptions = useDropdownLabels('age_group')
 
   useEffect(() => {
     if (customers.length === 0) void loadCustomers()
@@ -137,13 +139,13 @@ export function CustomerFormPage({
               label="Salutation"
               value={form.salutation}
               onChange={set('salutation')}
-              options={SALUTATION_OPTIONS}
+              options={salutationOptions}
             />
             <FormSelect
               label="Gender"
               value={form.gender}
               onChange={set('gender')}
-              options={GENDER_OPTIONS}
+              options={genderOptions}
             />
             <FormField
               label="First Name"
@@ -163,7 +165,7 @@ export function CustomerFormPage({
               label="Age Group"
               value={form.ageGroup}
               onChange={set('ageGroup')}
-              options={AGE_GROUP_OPTIONS}
+              options={ageGroupOptions}
             />
             <FormField
               label="Phone 1"

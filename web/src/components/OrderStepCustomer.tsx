@@ -4,8 +4,9 @@ import { CustomerCombobox } from './CustomerCombobox'
 import { WizardCard } from './WizardCard'
 import { WizardActions } from './WizardActions'
 import { useOrderStore } from '../stores/useOrderStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import { inputFieldSurface, primaryButtonSurface } from '../theme/surfaces'
-import { ORDER_PRIORITY_OPTIONS, type OrderPriority } from '../types'
+import { type OrderPriority } from '../types'
 import { todayStr } from '../stores/orderUtils'
 
 interface OrderStepCustomerProps {
@@ -25,6 +26,7 @@ const PRIORITY_LABELS: Record<OrderPriority, string> = {
 // client-facing order ID (PREFIX-SEQ). Next persists a draft via
 // POST /api/v1/orders.
 export function OrderStepCustomer({ onCreateCustomer }: OrderStepCustomerProps) {
+  const priorityOptions = useDropdownLabels('order_priority')
   const customers = useOrderStore((s) => s.customers)
   const loadingCustomers = useOrderStore((s) => s.loadingCustomers)
   const customerId = useOrderStore((s) => s.customerId)
@@ -94,7 +96,7 @@ export function OrderStepCustomer({ onCreateCustomer }: OrderStepCustomerProps) 
             <div className="flex flex-col gap-1.5">
               <span className="text-sm text-neutral-400">Priority</span>
               <div className="flex gap-2">
-                {ORDER_PRIORITY_OPTIONS.map((p) => (
+                {priorityOptions.map((p) => (
                   <button
                     key={p}
                     type="button"
@@ -106,7 +108,7 @@ export function OrderStepCustomer({ onCreateCustomer }: OrderStepCustomerProps) 
                         : 'border border-navy-800 text-neutral-400 hover:bg-navy-800'
                     }`}
                   >
-                    {PRIORITY_LABELS[p]}
+                    {PRIORITY_LABELS[p] ?? p}
                   </button>
                 ))}
               </div>

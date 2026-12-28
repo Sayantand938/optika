@@ -2,11 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { FormField } from './FormField'
 import { FormSelect } from './FormSelect'
 import { useLensStore } from '../stores/useLensStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import { primaryButtonSurface, secondaryButtonSurface } from '../theme/surfaces'
 import {
-  LENS_COATING_OPTIONS,
-  LENS_MATERIAL_OPTIONS,
-  LENS_TYPE_OPTIONS,
   type Lens,
   type LensCoating,
   type LensDraftInput,
@@ -58,6 +56,10 @@ export function LensFormPage({ onDone, editId }: LensFormPageProps) {
 
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const lensTypeOptions = useDropdownLabels('lens_type')
+  const lensMaterialOptions = useDropdownLabels('lens_material')
+  const lensCoatingOptions = useDropdownLabels('lens_coating')
 
   useEffect(() => {
     if (lenses.length === 0) void loadLenses()
@@ -157,19 +159,19 @@ export function LensFormPage({ onDone, editId }: LensFormPageProps) {
               label="Lens Type"
               value={form.lensType}
               onChange={set('lensType')}
-              options={LENS_TYPE_OPTIONS}
+              options={lensTypeOptions}
             />
             <FormSelect
               label="Lens Material"
               value={form.lensMaterial}
               onChange={set('lensMaterial')}
-              options={LENS_MATERIAL_OPTIONS}
+              options={lensMaterialOptions}
             />
             <FormSelect
               label="Lens Coating"
               value={form.lensCoating}
               onChange={set('lensCoating')}
-              options={LENS_COATING_OPTIONS}
+              options={lensCoatingOptions}
             />
             <FormField
               label="Lens Index"

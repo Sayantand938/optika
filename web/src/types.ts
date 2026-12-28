@@ -26,10 +26,16 @@ export const MENU_ITEMS: MenuItem[] = [
 ]
 
 // --- Customer ---
+//
+// Dropdown-driven fields are plain string labels, not closed unions:
+// the option lists are managed in Settings → Dropdowns (see
+// src/dropdowns.ts for the defaults and docs/features/
+// dropdown_management.md). Membership in the effective list is
+// enforced server-side on every write.
 
-export type Salutation = 'Mr.' | 'Ms.' | 'Mrs.' | 'Dr.'
-export type Gender = 'Male' | 'Female' | 'Other'
-export type AgeGroup = 'Child' | 'Teen' | 'Adult' | 'Senior'
+export type Salutation = string
+export type Gender = string
+export type AgeGroup = string
 
 export interface Customer {
   id: string
@@ -49,7 +55,7 @@ export type CustomerDraftInput = Omit<Customer, 'id'>
 
 // --- Consultant ---
 
-export type ConsultantRole = 'Optometrist' | 'Ophthalmologist'
+export type ConsultantRole = string
 
 export interface Consultant {
   id: string
@@ -68,20 +74,13 @@ export interface Consultant {
 /** Payload for POST/PUT /api/v1/consultants (everything but the id). */
 export type ConsultantDraftInput = Omit<Consultant, 'id'>
 
-// --- Form option lists (labels match the union values) ---
-
-export const SALUTATION_OPTIONS: Salutation[] = ['Mr.', 'Ms.', 'Mrs.', 'Dr.']
-export const GENDER_OPTIONS: Gender[] = ['Male', 'Female', 'Other']
-export const AGE_GROUP_OPTIONS: AgeGroup[] = ['Child', 'Teen', 'Adult', 'Senior']
-export const ROLE_OPTIONS: ConsultantRole[] = ['Optometrist', 'Ophthalmologist']
-
 // --- Product: Frame ---
 
-export type FrameCategory = 'Frame' | 'Sunglass'
-export type FrameMaterial = 'Plastic' | 'TR90' | 'SHELL'
-export type FrameShape = 'Square' | 'Round' | 'Hexa' | 'Cat Eye'
-export type FrameColor = 'Red' | 'Green' | 'Blue'
-export type WarrantyPeriod = '3M' | '6M' | '1Y' | '1.5Y'
+export type FrameCategory = string
+export type FrameMaterial = string
+export type FrameShape = string
+export type FrameColor = string
+export type WarrantyPeriod = string
 
 export interface Frame {
   id: string
@@ -107,9 +106,9 @@ export type FrameDraftInput = Omit<Frame, 'id' | 'description'>
 
 // --- Product: Lens ---
 
-export type LensType = 'Single Vision' | 'Bifocal' | 'Progressive'
-export type LensMaterial = 'Blue Cut' | 'Blue Cut PG' | 'Hard Coat' | 'Photochromatic'
-export type LensCoating = 'Blue' | 'Green'
+export type LensType = string
+export type LensMaterial = string
+export type LensCoating = string
 
 export interface Lens {
   id: string
@@ -130,25 +129,12 @@ export interface Lens {
  */
 export type LensDraftInput = Omit<Lens, 'id' | 'description'>
 
-export const LENS_TYPE_OPTIONS: LensType[] = ['Single Vision', 'Bifocal', 'Progressive']
-export const LENS_MATERIAL_OPTIONS: LensMaterial[] = ['Blue Cut', 'Blue Cut PG', 'Hard Coat', 'Photochromatic']
-export const LENS_COATING_OPTIONS: LensCoating[] = ['Blue', 'Green']
-
-export const FRAME_CATEGORY_OPTIONS: FrameCategory[] = ['Frame', 'Sunglass']
-export const FRAME_MATERIAL_OPTIONS: FrameMaterial[] = ['Plastic', 'TR90', 'SHELL']
-export const FRAME_SHAPE_OPTIONS: FrameShape[] = ['Square', 'Round', 'Hexa', 'Cat Eye']
-export const FRAME_COLOR_OPTIONS: FrameColor[] = ['Red', 'Green', 'Blue']
-export const WARRANTY_OPTIONS: WarrantyPeriod[] = ['3M', '6M', '1Y', '1.5Y']
-
 // --- Order ---
 
 export type OrderStatus = 'draft' | 'confirmed' | 'cancelled'
-export type OrderPriority = 'normal' | 'urgent'
-export type PaymentMethod = 'cash' | 'upi' | 'card'
+export type OrderPriority = string
+export type PaymentMethod = string
 export type OrderItemType = 'frame' | 'lens'
-
-export const ORDER_PRIORITY_OPTIONS: OrderPriority[] = ['normal', 'urgent']
-export const PAYMENT_METHOD_OPTIONS: PaymentMethod[] = ['cash', 'upi', 'card']
 
 // Owned by a single order — never reused from previous orders (no history).
 export interface Prescription {

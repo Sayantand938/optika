@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { THEME_OPTIONS, useThemeStore, type ThemeOption } from '../stores/useThemeStore'
 import { cardShadow } from '../theme/surfaces'
+import { DropdownManager } from './DropdownManager'
 
 /** Miniature preview of a theme, rendered with the real utility
  *  classes. The swatch carries its own data-theme attribute, so the
@@ -91,6 +92,16 @@ export function SettingsPage() {
         <p className="text-neutral-600 text-caption mt-4">
           The theme applies instantly and is remembered on this device.
         </p>
+
+        <h3 className="text-neutral-400 text-caption font-medium tracking-widest uppercase mt-10 mb-1">
+          Dropdowns
+        </h3>
+        <p className="text-neutral-500 text-sm mb-3">
+          Manage the option lists used across the app's forms. Renaming
+          an option updates every record that uses it; deleting is
+          blocked while records still reference it.
+        </p>
+        <DropdownManager />
       </div>
     </div>
   )

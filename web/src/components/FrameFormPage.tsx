@@ -2,14 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { FormField } from './FormField'
 import { FormSelect } from './FormSelect'
 import { useFrameStore } from '../stores/useFrameStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import { primaryButtonSurface, secondaryButtonSurface } from '../theme/surfaces'
 import {
-  FRAME_CATEGORY_OPTIONS,
-  FRAME_COLOR_OPTIONS,
-  FRAME_MATERIAL_OPTIONS,
-  FRAME_SHAPE_OPTIONS,
-  GENDER_OPTIONS,
-  WARRANTY_OPTIONS,
   type Frame,
   type FrameCategory,
   type FrameColor,
@@ -70,6 +65,13 @@ export function FrameFormPage({ onDone, editId }: FrameFormPageProps) {
 
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const frameCategoryOptions = useDropdownLabels('frame_category')
+  const genderOptions = useDropdownLabels('gender')
+  const frameMaterialOptions = useDropdownLabels('frame_material')
+  const frameShapeOptions = useDropdownLabels('frame_shape')
+  const frameColorOptions = useDropdownLabels('frame_color')
+  const warrantyOptions = useDropdownLabels('warranty')
 
   useEffect(() => {
     if (frames.length === 0) void loadFrames()
@@ -176,37 +178,37 @@ export function FrameFormPage({ onDone, editId }: FrameFormPageProps) {
               label="Frame Category"
               value={form.frameCategory}
               onChange={set('frameCategory')}
-              options={FRAME_CATEGORY_OPTIONS}
+              options={frameCategoryOptions}
             />
             <FormSelect
               label="Gender"
               value={form.gender}
               onChange={set('gender')}
-              options={GENDER_OPTIONS}
+              options={genderOptions}
             />
             <FormSelect
               label="Frame Material"
               value={form.frameMaterial}
               onChange={set('frameMaterial')}
-              options={FRAME_MATERIAL_OPTIONS}
+              options={frameMaterialOptions}
             />
             <FormSelect
               label="Frame Shape"
               value={form.frameShape}
               onChange={set('frameShape')}
-              options={FRAME_SHAPE_OPTIONS}
+              options={frameShapeOptions}
             />
             <FormSelect
               label="Frame Color"
               value={form.frameColor}
               onChange={set('frameColor')}
-              options={FRAME_COLOR_OPTIONS}
+              options={frameColorOptions}
             />
             <FormSelect
               label="Warranty"
               value={form.warranty}
               onChange={set('warranty')}
-              options={WARRANTY_OPTIONS}
+              options={warrantyOptions}
             />
             <FormField
               label="MRP"

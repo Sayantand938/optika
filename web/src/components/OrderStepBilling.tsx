@@ -3,15 +3,13 @@ import { WizardCard } from './WizardCard'
 import { WizardActions } from './WizardActions'
 import { useOrderStore } from '../stores/useOrderStore'
 import { useOrderBillingStore } from '../stores/useOrderBillingStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import {
   inputFieldSurface,
   primaryButtonSurface,
 } from '../theme/surfaces'
 import { formatINR } from '../stores/orderUtils'
-import {
-  PAYMENT_METHOD_OPTIONS,
-  type PaymentMethod,
-} from '../types'
+import { type PaymentMethod } from '../types'
 
 const METHOD_LABELS: Record<PaymentMethod, string> = {
   cash: 'Cash',
@@ -26,6 +24,7 @@ const inputClass = `w-full ${inputFieldSurface} px-3 py-2.5 text-white placehold
 // the balance due is derived — live preview below, validated server-side
 // on submit.
 export function OrderStepBilling() {
+  const paymentMethodOptions = useDropdownLabels('payment_method')
   const order = useOrderStore((s) => s.order)
   const discount = useOrderBillingStore((s) => s.discount)
   const advance = useOrderBillingStore((s) => s.advance)
@@ -132,9 +131,9 @@ export function OrderStepBilling() {
                 <option value="" disabled>
                   Choose a method
                 </option>
-                {PAYMENT_METHOD_OPTIONS.map((m) => (
+                {paymentMethodOptions.map((m) => (
                   <option key={m} value={m}>
-                    {METHOD_LABELS[m]}
+                    {METHOD_LABELS[m] ?? m}
                   </option>
                 ))}
               </select>

@@ -2,11 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { FormField } from './FormField'
 import { FormSelect } from './FormSelect'
 import { useConsultantStore } from '../stores/useConsultantStore'
+import { useDropdownLabels } from '../stores/useDropdownLabels'
 import { primaryButtonSurface, secondaryButtonSurface } from '../theme/surfaces'
 import {
-  GENDER_OPTIONS,
-  ROLE_OPTIONS,
-  SALUTATION_OPTIONS,
   type Consultant,
   type ConsultantDraftInput,
   type ConsultantRole,
@@ -62,6 +60,10 @@ export function ConsultantFormPage({ onDone, editId }: ConsultantFormPageProps) 
 
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  const salutationOptions = useDropdownLabels('salutation')
+  const genderOptions = useDropdownLabels('gender')
+  const roleOptions = useDropdownLabels('role')
 
   useEffect(() => {
     if (consultants.length === 0) void loadConsultants()
@@ -129,13 +131,13 @@ export function ConsultantFormPage({ onDone, editId }: ConsultantFormPageProps) 
               label="Salutation"
               value={form.salutation}
               onChange={set('salutation')}
-              options={SALUTATION_OPTIONS}
+              options={salutationOptions}
             />
             <FormSelect
               label="Gender"
               value={form.gender}
               onChange={set('gender')}
-              options={GENDER_OPTIONS}
+              options={genderOptions}
             />
             <FormField
               label="First Name"
@@ -155,7 +157,7 @@ export function ConsultantFormPage({ onDone, editId }: ConsultantFormPageProps) 
               label="Role"
               value={form.role}
               onChange={set('role')}
-              options={ROLE_OPTIONS}
+              options={roleOptions}
             />
             <FormField
               label="Fees (₹)"
