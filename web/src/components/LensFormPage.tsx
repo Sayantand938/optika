@@ -215,11 +215,11 @@ export function LensFormPage({ onDone, editId }: LensFormPageProps) {
             <p className="mt-4 text-sm text-red-400">{formError}</p>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex gap-3">
             <button
               type="submit"
               disabled={saving}
-              className={`px-5 py-2.5 rounded-lg ${primaryButtonSurface} disabled:opacity-50 disabled:cursor-not-allowed`}
+              className={`flex-1 md:flex-none px-5 py-2.5 rounded-lg ${primaryButtonSurface} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               {saving
                 ? 'Saving…'
@@ -230,7 +230,7 @@ export function LensFormPage({ onDone, editId }: LensFormPageProps) {
             <button
               type="button"
               onClick={() => onDone()}
-              className={`px-5 py-2.5 rounded-lg ${secondaryButtonSurface}`}
+              className={`flex-1 md:flex-none px-5 py-2.5 rounded-lg ${secondaryButtonSurface}`}
             >
               Cancel
             </button>
