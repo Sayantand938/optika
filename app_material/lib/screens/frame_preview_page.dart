@@ -1,25 +1,58 @@
-import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/frames_provider.dart';
 import '../utils/format.dart';
+import '../utils/preview_actions.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
+import 'frame_form_page.dart';
 
-/// Frame preview — stock M3 widgets plus the approved HeroCard /
-/// RoundedAvatar, mirroring the customer/consultant previews.
-/// Read-only for now; edit/delete arrive with the products form leg.
-class FramePreviewPage extends StatelessWidget {
-  const FramePreviewPage({super.key, required this.frame});
+/// Frame preview — watches the shared frames provider by id, so edits
+/// saved from the form reflect here immediately. Kebab menu: edit and
+/// delete (products have no contact actions).
+class FramePreviewPage extends ConsumerWidget {
+  const FramePreviewPage({super.key, required this.frameId});
 
-  final Frame frame;
+  final String frameId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final frame = ref.watch(frameByIdProvider(frameId));
+    if (frame == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Frame')),
+        body: const Center(child: Text('Frame not found')),
+      );
+    }
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final name = '${frame.brandName} ${frame.modelCode}';
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: AppBar(
+        title: Text(name),
+        actions: [
+          buildPreviewKebabMenu(
+            showContactActions: false,
+            onSelected: (action) => handlePreviewMenuAction(
+              context,
+              action,
+              onEdit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => FrameFormPage(existing: frame),
+                ),
+              ),
+              onDelete: () => deleteWithConfirmation(
+                context,
+                displayName: name,
+                entityLabel: 'frame',
+                remove: () =>
+                    ref.read(framesProvider.notifier).remove(frame.id),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

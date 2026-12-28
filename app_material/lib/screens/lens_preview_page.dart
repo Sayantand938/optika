@@ -1,25 +1,58 @@
-import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/lenses_provider.dart';
 import '../utils/format.dart';
+import '../utils/preview_actions.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
+import 'lens_form_page.dart';
 
-/// Lens preview — stock M3 widgets plus the approved HeroCard /
-/// RoundedAvatar, mirroring the customer/consultant previews.
-/// Read-only for now; edit/delete arrive with the products form leg.
-class LensPreviewPage extends StatelessWidget {
-  const LensPreviewPage({super.key, required this.lens});
+/// Lens preview — watches the shared lenses provider by id, so edits
+/// saved from the form reflect here immediately. Kebab menu: edit and
+/// delete (products have no contact actions).
+class LensPreviewPage extends ConsumerWidget {
+  const LensPreviewPage({super.key, required this.lensId});
 
-  final Lens lens;
+  final String lensId;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lens = ref.watch(lensByIdProvider(lensId));
+    if (lens == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Lens')),
+        body: const Center(child: Text('Lens not found')),
+      );
+    }
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final name = '${lens.brandName} ${lens.modelCode}';
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: AppBar(
+        title: Text(name),
+        actions: [
+          buildPreviewKebabMenu(
+            showContactActions: false,
+            onSelected: (action) => handlePreviewMenuAction(
+              context,
+              action,
+              onEdit: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => LensFormPage(existing: lens),
+                ),
+              ),
+              onDelete: () => deleteWithConfirmation(
+                context,
+                displayName: name,
+                entityLabel: 'lens',
+                remove: () =>
+                    ref.read(lensesProvider.notifier).remove(lens.id),
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

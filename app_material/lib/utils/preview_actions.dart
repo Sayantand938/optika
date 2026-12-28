@@ -18,12 +18,14 @@ const whatsAppActiveIcon = Tooltip(
 /// small and behaviorally identical.
 
 /// Builds the preview AppBar kebab menu (stock PopupMenuButton).
-/// [whatsAppEnabled] greys out the WhatsApp item when neither phone
-/// is marked WhatsApp-active. Delete sits last so the destructive
-/// action is visually separated.
+/// [showContactActions] false hides the WhatsApp/Call items (products
+/// have no phone numbers); [whatsAppEnabled] greys out the WhatsApp
+/// item when neither phone is marked WhatsApp-active. Delete sits
+/// last so the destructive action is visually separated.
 PopupMenuButton<String> buildPreviewKebabMenu({
   required void Function(String action) onSelected,
-  required bool whatsAppEnabled,
+  bool showContactActions = true,
+  bool whatsAppEnabled = false,
 }) {
   return PopupMenuButton<String>(
     tooltip: 'More actions',
@@ -37,24 +39,26 @@ PopupMenuButton<String> buildPreviewKebabMenu({
           label: 'Edit',
         ),
       ),
-      PopupMenuItem(
-        value: 'whatsapp',
-        enabled: whatsAppEnabled,
-        child: Opacity(
-          opacity: whatsAppEnabled ? 1.0 : 0.38,
-          child: const _MenuLabel(
-            icon: FaIcon(FontAwesomeIcons.whatsapp, size: 20),
-            label: 'WhatsApp',
+      if (showContactActions) ...[
+        PopupMenuItem(
+          value: 'whatsapp',
+          enabled: whatsAppEnabled,
+          child: Opacity(
+            opacity: whatsAppEnabled ? 1.0 : 0.38,
+            child: const _MenuLabel(
+              icon: FaIcon(FontAwesomeIcons.whatsapp, size: 20),
+              label: 'WhatsApp',
+            ),
           ),
         ),
-      ),
-      const PopupMenuItem(
-        value: 'call',
-        child: _MenuLabel(
-          icon: Icon(Icons.call_outlined, size: 20),
-          label: 'Call',
+        const PopupMenuItem(
+          value: 'call',
+          child: _MenuLabel(
+            icon: Icon(Icons.call_outlined, size: 20),
+            label: 'Call',
+          ),
         ),
-      ),
+      ],
       const PopupMenuItem(
         value: 'delete',
         child: _MenuLabel(
@@ -74,8 +78,8 @@ Future<void> handlePreviewMenuAction(
   String action, {
   required Future<void> Function() onEdit,
   required Future<void> Function() onDelete,
-  required String? whatsappPhone,
-  required String callPhone,
+  String? whatsappPhone,
+  String? callPhone,
 }) async {
   switch (action) {
     case 'edit':
@@ -86,7 +90,10 @@ Future<void> handlePreviewMenuAction(
         await launchWhatsApp(context, phone);
       }
     case 'call':
-      await launchCall(context, callPhone);
+      final phone = callPhone;
+      if (phone != null) {
+        await launchCall(context, phone);
+      }
     case 'delete':
       await onDelete();
   }

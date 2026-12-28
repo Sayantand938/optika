@@ -7,7 +7,9 @@ import '../providers/lenses_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/rounded_avatar.dart';
+import 'frame_form_page.dart';
 import 'frame_preview_page.dart';
+import 'lens_form_page.dart';
 import 'lens_preview_page.dart';
 
 /// Which catalogue the products page is showing.
@@ -16,8 +18,8 @@ enum ProductCategory { frames, lenses }
 /// Products list — stock M3 widgets only (SegmentedButton, SearchBar,
 /// Card, ListTile). Frames/Lenses toggle mirrors the old app's
 /// category switch; search filters client-side, case-insensitive.
-/// Cards open the read-only preview pages; the add/edit forms arrive
-/// in their own leg.
+/// Cards open the preview pages (kebab: edit/delete); the FAB opens
+/// the add form for the active category.
 class ProductsPage extends ConsumerStatefulWidget {
   const ProductsPage({super.key});
 
@@ -80,6 +82,22 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
               error: (e, st) => _error('Failed to load lenses'),
               loading: _loading,
             ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: _category == ProductCategory.frames
+            ? 'Add frame'
+            : 'Add lens',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _category == ProductCategory.frames
+                ? const FrameFormPage()
+                : const LensFormPage(),
+          ),
+        ),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(fabCornerRadius),
+        ),
+        child: const Icon(Icons.add),
+      ),
     );
   }
 
@@ -221,7 +239,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
         trailing: _price(f.mrp, f.offerPrice),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => FramePreviewPage(frame: f),
+            builder: (_) => FramePreviewPage(frameId: f.id),
           ),
         ),
       ),
@@ -240,7 +258,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
         trailing: _price(l.mrp, l.offerPrice),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
-            builder: (_) => LensPreviewPage(lens: l),
+            builder: (_) => LensPreviewPage(lensId: l.id),
           ),
         ),
       ),

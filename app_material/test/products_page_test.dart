@@ -20,6 +20,17 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Tall viewport so the whole add/edit form is built (ListView
+  /// builds lazily — a short viewport leaves the Save button
+  /// unbuilt and unfindable).
+  Future<void> pumpTall(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(400, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+  }
+
   Future<void> openProducts(WidgetTester tester) async {
     // Products is a secondary destination — via the More sheet at
     // compact width.
@@ -126,5 +137,95 @@ void main() {
     expect(find.text('Coating'), findsOneWidget);
     expect(find.text('Index'), findsOneWidget);
     expect(find.text('Price'), findsOneWidget);
+  });
+
+  testWidgets('FAB adds a frame through the add form', (tester) async {
+    await pumpTall(tester);
+    await openProducts(tester);
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Frame'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Oakley');
+    await tester.enterText(fields.at(1), 'OO-9001');
+    await tester.enterText(fields.at(2), 'Medium');
+    await tester.enterText(fields.at(3), '2000'); // MRP
+    await tester.enterText(fields.at(4), '1500'); // offer price
+    await tester.tap(find.text('Save Frame'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('6 of 6 frames'), findsOneWidget);
+    expect(find.text('Oakley OO-9001'), findsOneWidget);
+  });
+
+  testWidgets('FAB adds a lens through the add form', (tester) async {
+    await pumpTall(tester);
+    await openProducts(tester);
+    await tester.tap(find.text('Lenses'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Lens'), findsOneWidget);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Hoya');
+    await tester.enterText(fields.at(1), 'HX-500');
+    await tester.enterText(fields.at(2), '1.6'); // index
+    await tester.enterText(fields.at(3), '3000'); // MRP
+    await tester.enterText(fields.at(4), '2400'); // offer price
+    await tester.tap(find.text('Save Lens'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('6 of 6 lenses'), findsOneWidget);
+    expect(find.text('Hoya HX-500'), findsOneWidget);
+  });
+
+  testWidgets('frame preview kebab edits the frame', (tester) async {
+    await pumpTall(tester);
+    await openProducts(tester);
+
+    await tester.tap(find.text('Titan TT-1024'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Frame'), findsOneWidget);
+    final fields = find.byType(TextFormField);
+    expect(
+      tester.widget<TextFormField>(fields.at(0)).controller!.text,
+      'Titan',
+    ); // prefilled brand
+    await tester.enterText(fields.at(2), 'Large'); // size
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Large'), findsOneWidget); // preview Size row
+  });
+
+  testWidgets('lens preview kebab deletes the lens', (tester) async {
+    await pumpTall(tester);
+    await openProducts(tester);
+    await tester.tap(find.text('Lenses'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Essilor ES-2000'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More actions'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete?'), findsOneWidget);
+    await tester.tap(find.text('Delete')); // dialog confirm
+    await tester.pumpAndSettle();
+
+    expect(find.text('4 of 4 lenses'), findsOneWidget);
+    expect(find.text('Essilor ES-2000'), findsNothing);
+    expect(find.text('Lens deleted'), findsOneWidget);
   });
 }
