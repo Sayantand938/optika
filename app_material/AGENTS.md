@@ -11,15 +11,19 @@ conflicts with the root file inside `app_material/`, this file wins.
 - **No custom component widgets.** Screens are built from stock
   Material 3 widgets (Scaffold, AppBar, Card, ListTile, NavigationBar,
   NavigationRail, FilledButton/OutlinedButton/TextButton, TextField,
-  Chip, Dialog, SnackBar…) with **stock themes** — no custom component
-  themes, no hand-rolled buttons/cards/badges.
+  Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
+  buttons/cards/badges. Component theme *data* tuned purely from
+  `colorScheme` roles (e.g. `NavigationBarThemeData` in
+  `lib/theme/app_theme.dart`) is allowed when the user asks for
+  visual polish.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
-  and `textTheme`. Never hardcode `Color(0x...)` literals — the single
-  exception is the brand seed in `lib/theme/app_theme.dart` (input to
-  `ColorScheme.fromSeed`).
+  and `textTheme`. Never hardcode `Color(0x...)` literals — the only
+  exceptions are the brand seed and the monochrome palette constants,
+  both in `lib/theme/app_theme.dart` (inputs to
+  `ColorScheme.fromSeed`/`copyWith`).
 - Dynamic color (wallpaper-derived, Android 12+) via `package:
   dynamic_color`; brand-seed fallback on other platforms. Light + dark
   both follow the system.
