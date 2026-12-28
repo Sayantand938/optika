@@ -6,6 +6,7 @@ import '../forms/person_form_controller.dart';
 import '../forms/person_form_fields.dart';
 import '../providers/async_value_x.dart';
 import '../providers/consultants_provider.dart';
+import '../providers/dropdown_options_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import '../widgets/app_form_field.dart';
@@ -188,7 +189,7 @@ class _ConsultantFormPageState extends ConsumerState<ConsultantFormPage> {
                           selectField(
                             'Role',
                             _role,
-                            DropdownCatalog.defaultsFor('role'),
+                            ref.watch(dropdownLabelsProvider('role')),
                             (v) => setState(
                               () => _role = v,
                             ),

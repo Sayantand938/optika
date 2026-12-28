@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:supabase/supabase.dart';
 
+import 'dropdown_membership.dart';
 import 'postgrest_errors.dart';
 import 'supabase_mappers.dart';
 
@@ -14,8 +15,9 @@ class SupabaseFrameRepository implements FrameRepository {
   static const _table = 'frames';
 
   final SupabaseClient _client;
+  final DropdownOptionRepository _dropdowns;
 
-  SupabaseFrameRepository(this._client);
+  SupabaseFrameRepository(this._client, this._dropdowns);
 
   @override
   Future<List<Frame>> list({String? search}) async {
@@ -60,6 +62,14 @@ class SupabaseFrameRepository implements FrameRepository {
   @override
   Future<Frame> create(FrameDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'frame_category': draft.frameCategory,
+      'gender': draft.gender,
+      'frame_material': draft.frameMaterial,
+      'frame_shape': draft.frameShape,
+      'frame_color': draft.frameColor,
+      'warranty': draft.warranty,
+    });
     try {
       final row = await _client
           .from(_table)
@@ -75,6 +85,14 @@ class SupabaseFrameRepository implements FrameRepository {
   @override
   Future<Frame> update(String id, FrameDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'frame_category': draft.frameCategory,
+      'gender': draft.gender,
+      'frame_material': draft.frameMaterial,
+      'frame_shape': draft.frameShape,
+      'frame_color': draft.frameColor,
+      'warranty': draft.warranty,
+    });
     try {
       final row = await _client
           .from(_table)

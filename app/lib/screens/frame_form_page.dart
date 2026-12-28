@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../forms/person_form_fields.dart';
 import '../forms/product_form_controller.dart';
 import '../providers/async_value_x.dart';
+import '../providers/dropdown_options_provider.dart';
 import '../providers/frames_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
@@ -211,7 +212,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Frame Category',
                             _frameCategory,
-                            DropdownCatalog.defaultsFor('frame_category'),
+                            ref.watch(dropdownLabelsProvider('frame_category')),
                             (v) => setState(
                               () => _frameCategory = v,
                             ),
@@ -219,7 +220,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Gender',
                             _gender,
-                            DropdownCatalog.defaultsFor('gender'),
+                            ref.watch(dropdownLabelsProvider('gender')),
                             (v) => setState(
                               () => _gender = v,
                             ),
@@ -227,7 +228,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Frame Material',
                             _frameMaterial,
-                            DropdownCatalog.defaultsFor('frame_material'),
+                            ref.watch(dropdownLabelsProvider('frame_material')),
                             (v) => setState(
                               () => _frameMaterial = v,
                             ),
@@ -235,7 +236,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Frame Shape',
                             _frameShape,
-                            DropdownCatalog.defaultsFor('frame_shape'),
+                            ref.watch(dropdownLabelsProvider('frame_shape')),
                             (v) => setState(
                               () => _frameShape = v,
                             ),
@@ -243,7 +244,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Frame Color',
                             _frameColor,
-                            DropdownCatalog.defaultsFor('frame_color'),
+                            ref.watch(dropdownLabelsProvider('frame_color')),
                             (v) => setState(
                               () => _frameColor = v,
                             ),
@@ -251,7 +252,7 @@ class _FrameFormPageState extends ConsumerState<FrameFormPage> {
                           selectField(
                             'Warranty',
                             _warranty,
-                            DropdownCatalog.defaultsFor('warranty'),
+                            ref.watch(dropdownLabelsProvider('warranty')),
                             (v) => setState(
                               () => _warranty = v,
                             ),

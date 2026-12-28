@@ -5,6 +5,7 @@ import '../data/mock_lenses.dart';
 import '../repositories/in_memory_lens_repository.dart';
 import '../repositories/supabase_lens_repository.dart';
 import 'async_value_x.dart';
+import 'dropdown_options_provider.dart';
 import 'supabase_client_provider.dart';
 
 /// The app-side persistence implementation behind the engine's
@@ -15,7 +16,12 @@ import 'supabase_client_provider.dart';
 /// implementation seeded with mock data (tests, design-time runs).
 final lensRepositoryProvider = Provider<LensRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
-  if (client != null) return SupabaseLensRepository(client);
+  if (client != null) {
+    return SupabaseLensRepository(
+      client,
+      ref.watch(dropdownOptionRepositoryProvider),
+    );
+  }
   return InMemoryLensRepository(seed: mockLenses);
 });
 

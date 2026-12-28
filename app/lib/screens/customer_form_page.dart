@@ -6,6 +6,7 @@ import '../forms/person_form_controller.dart';
 import '../forms/person_form_fields.dart';
 import '../providers/async_value_x.dart';
 import '../providers/customers_provider.dart';
+import '../providers/dropdown_options_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
 import '../widgets/form_actions.dart';
@@ -170,7 +171,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
                           selectField(
                             'Age Group',
                             _ageGroup,
-                            DropdownCatalog.defaultsFor('age_group'),
+                            ref.watch(dropdownLabelsProvider('age_group')),
                             (v) => setState(
                               () => _ageGroup = v,
                             ),

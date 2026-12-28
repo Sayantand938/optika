@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:supabase/supabase.dart';
 
+import 'dropdown_membership.dart';
 import 'postgrest_errors.dart';
 import 'supabase_mappers.dart';
 
@@ -14,8 +15,9 @@ class SupabaseCustomerRepository implements CustomerRepository {
   static const _table = 'customers';
 
   final SupabaseClient _client;
+  final DropdownOptionRepository _dropdowns;
 
-  SupabaseCustomerRepository(this._client);
+  SupabaseCustomerRepository(this._client, this._dropdowns);
 
   @override
   Future<List<Customer>> list({String? search}) async {
@@ -56,6 +58,11 @@ class SupabaseCustomerRepository implements CustomerRepository {
   @override
   Future<Customer> create(CustomerDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'salutation': draft.salutation,
+      'gender': draft.gender,
+      'age_group': draft.ageGroup,
+    });
     try {
       final row = await _client
           .from(_table)
@@ -71,6 +78,11 @@ class SupabaseCustomerRepository implements CustomerRepository {
   @override
   Future<Customer> update(String id, CustomerDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'salutation': draft.salutation,
+      'gender': draft.gender,
+      'age_group': draft.ageGroup,
+    });
     try {
       final row = await _client
           .from(_table)

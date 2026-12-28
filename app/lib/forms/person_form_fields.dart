@@ -1,6 +1,7 @@
-import 'package:engine/engine.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/dropdown_options_provider.dart';
 import '../widgets/app_form_field.dart';
 import '../widgets/form_grid.dart';
 import '../widgets/form_select.dart';
@@ -52,7 +53,7 @@ import 'person_form_controller.dart';
 /// [middleFields], which keeps the React field order and grid pairing:
 /// the shared prefix pairs up, then the middle fields flow into the
 /// pairing, then the shared suffix.
-class PersonFormFields extends StatelessWidget {
+class PersonFormFields extends ConsumerWidget {
   final PersonFormController controller;
   final List<({Widget child, bool fullWidth})> middleFields;
   final String firstNameHint;
@@ -73,16 +74,24 @@ class PersonFormFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = controller;
+    final salutationOptions = ref.watch(dropdownLabelsProvider('salutation'));
+    final genderOptions = ref.watch(dropdownLabelsProvider('gender'));
     return FormGrid(
       fields: [
-        selectField('Salutation', c.salutation, [
-          for (final s in DropdownCatalog.defaultsFor('salutation')) s,
-        ], (v) => c.selectSalutation(v)),
-        selectField('Gender', c.gender, [
-          for (final g in DropdownCatalog.defaultsFor('gender')) g,
-        ], (v) => c.selectGender(v)),
+        selectField(
+          'Salutation',
+          c.salutation,
+          salutationOptions,
+          (v) => c.selectSalutation(v),
+        ),
+        selectField(
+          'Gender',
+          c.gender,
+          genderOptions,
+          (v) => c.selectGender(v),
+        ),
         inputField(
           'First Name',
           c.firstName,

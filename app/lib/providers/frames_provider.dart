@@ -5,6 +5,7 @@ import '../data/mock_frames.dart';
 import '../repositories/in_memory_frame_repository.dart';
 import '../repositories/supabase_frame_repository.dart';
 import 'async_value_x.dart';
+import 'dropdown_options_provider.dart';
 import 'supabase_client_provider.dart';
 
 /// The app-side persistence implementation behind the engine's
@@ -15,7 +16,12 @@ import 'supabase_client_provider.dart';
 /// implementation seeded with mock data (tests, design-time runs).
 final frameRepositoryProvider = Provider<FrameRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
-  if (client != null) return SupabaseFrameRepository(client);
+  if (client != null) {
+    return SupabaseFrameRepository(
+      client,
+      ref.watch(dropdownOptionRepositoryProvider),
+    );
+  }
   return InMemoryFrameRepository(seed: mockFrames);
 });
 

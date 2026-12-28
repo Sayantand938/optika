@@ -5,6 +5,7 @@ import '../data/mock_consultants.dart';
 import '../repositories/in_memory_consultant_repository.dart';
 import '../repositories/supabase_consultant_repository.dart';
 import 'async_value_x.dart';
+import 'dropdown_options_provider.dart';
 import 'supabase_client_provider.dart';
 
 /// The app-side persistence implementation behind the engine's
@@ -15,7 +16,12 @@ import 'supabase_client_provider.dart';
 /// implementation seeded with mock data (tests, design-time runs).
 final consultantRepositoryProvider = Provider<ConsultantRepository>((ref) {
   final client = ref.watch(supabaseClientProvider);
-  if (client != null) return SupabaseConsultantRepository(client);
+  if (client != null) {
+    return SupabaseConsultantRepository(
+      client,
+      ref.watch(dropdownOptionRepositoryProvider),
+    );
+  }
   return InMemoryConsultantRepository(seed: mockConsultants);
 });
 

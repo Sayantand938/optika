@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/theme_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
+import '../widgets/dropdown_manager.dart';
 import '../widgets/theme_card.dart';
 
 /// Settings page — port of web/src/components/SettingsPage.tsx.
@@ -97,6 +98,28 @@ class SettingsPage extends ConsumerWidget {
                     color: AppColors.neutral600,
                   ),
                 ),
+                const SizedBox(height: 40),
+                Text(
+                  'DROPDOWNS',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.caption,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.neutral400,
+                    letterSpacing: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Manage the option lists used across the app\'s forms. '
+                  'Renaming an option updates every record that uses it; '
+                  'deleting is blocked while records still reference it.',
+                  style: TextStyle(
+                    fontSize: AppFontSizes.body,
+                    color: AppColors.neutral500,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const DropdownManager(),
               ],
             ),
           ),

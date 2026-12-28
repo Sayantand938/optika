@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../forms/person_form_fields.dart';
 import '../forms/product_form_controller.dart';
 import '../providers/async_value_x.dart';
+import '../providers/dropdown_options_provider.dart';
 import '../providers/lenses_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
@@ -204,7 +205,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
                           selectField(
                             'Lens Type',
                             _lensType,
-                            DropdownCatalog.defaultsFor('lens_type'),
+                            ref.watch(dropdownLabelsProvider('lens_type')),
                             (v) => setState(
                               () => _lensType = v,
                             ),
@@ -212,7 +213,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
                           selectField(
                             'Lens Material',
                             _lensMaterial,
-                            DropdownCatalog.defaultsFor('lens_material'),
+                            ref.watch(dropdownLabelsProvider('lens_material')),
                             (v) => setState(
                               () => _lensMaterial = v,
                             ),
@@ -220,7 +221,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
                           selectField(
                             'Lens Coating',
                             _lensCoating,
-                            DropdownCatalog.defaultsFor('lens_coating'),
+                            ref.watch(dropdownLabelsProvider('lens_coating')),
                             (v) => setState(
                               () => _lensCoating = v,
                             ),

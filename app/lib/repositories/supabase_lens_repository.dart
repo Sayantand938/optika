@@ -1,6 +1,7 @@
 import 'package:engine/engine.dart';
 import 'package:supabase/supabase.dart';
 
+import 'dropdown_membership.dart';
 import 'postgrest_errors.dart';
 import 'supabase_mappers.dart';
 
@@ -14,8 +15,9 @@ class SupabaseLensRepository implements LensRepository {
   static const _table = 'lenses';
 
   final SupabaseClient _client;
+  final DropdownOptionRepository _dropdowns;
 
-  SupabaseLensRepository(this._client);
+  SupabaseLensRepository(this._client, this._dropdowns);
 
   @override
   Future<List<Lens>> list({String? search}) async {
@@ -56,6 +58,11 @@ class SupabaseLensRepository implements LensRepository {
   @override
   Future<Lens> create(LensDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'lens_type': draft.lensType,
+      'lens_material': draft.lensMaterial,
+      'lens_coating': draft.lensCoating,
+    });
     try {
       final row = await _client
           .from(_table)
@@ -71,6 +78,11 @@ class SupabaseLensRepository implements LensRepository {
   @override
   Future<Lens> update(String id, LensDraft draft) async {
     draft.validate();
+    await requireMembers(_dropdowns, {
+      'lens_type': draft.lensType,
+      'lens_material': draft.lensMaterial,
+      'lens_coating': draft.lensCoating,
+    });
     try {
       final row = await _client
           .from(_table)
