@@ -17,19 +17,10 @@ class SupabaseDropdownOptionRepository implements DropdownOptionRepository {
 
   final SupabaseClient _client;
 
-  /// Cache of the effective lists; invalidated on every mutation.
-  Map<String, List<String>>? _cache;
-
   SupabaseDropdownOptionRepository(this._client);
 
   @override
-  Future<Map<String, List<String>>> listLabels() async {
-    final cached = _cache;
-    if (cached != null) return cached;
-    final labels = await _fetchLabels();
-    _cache = labels;
-    return labels;
-  }
+  Future<Map<String, List<String>>> listLabels() => _fetchLabels();
 
   Future<Map<String, List<String>>> _fetchLabels() async {
     final List<Map<String, dynamic>> rows;
@@ -37,7 +28,7 @@ class SupabaseDropdownOptionRepository implements DropdownOptionRepository {
       rows = await _client
           .from(_table)
           .select('dropdown_key, label, sort_order')
-          .order('sort_order');
+          .order('sort_order', ascending: true);
     } on PostgrestException catch (e) {
       if (_isMissingRelation(e)) return _defaults();
       rethrow;
@@ -88,7 +79,6 @@ class SupabaseDropdownOptionRepository implements DropdownOptionRepository {
       if (_isMissingRelation(e)) throw _notEnabled();
       rethrow;
     }
-    _cache = null;
   }
 
   @override
@@ -101,7 +91,6 @@ class SupabaseDropdownOptionRepository implements DropdownOptionRepository {
         'p_old': oldLabel,
         'p_new': newLabel,
       });
-      _cache = null;
       return (result as num).toInt();
     } on PostgrestException catch (e) {
       if (_isMissingRelation(e)) throw _notEnabled();
@@ -170,7 +159,6 @@ class SupabaseDropdownOptionRepository implements DropdownOptionRepository {
       if (_isMissingRelation(e)) throw _notEnabled();
       rethrow;
     }
-    _cache = null;
   }
 
   void _requireKey(String key) {
