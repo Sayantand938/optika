@@ -3,8 +3,8 @@ import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Theme tests — monochrome palette toggle (AppBar action) and the
-/// custom premium bottom navigation at compact width.
+/// Theme tests — the OLED black & white palette (the only palette,
+/// per user decision) and the custom premium bottom navigation.
 void main() {
   Future<void> pump(WidgetTester tester) async {
     tester.view.physicalSize = const Size(400, 800);
@@ -14,43 +14,19 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('palette button cycles system -> monochrome -> oled',
-      (tester) async {
+  testWidgets('app uses the OLED black & white palette', (tester) async {
     await pump(tester);
 
-    MaterialApp app() =>
-        tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app().theme!.colorScheme.primary, isNot(const Color(0xFF000000)));
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    // Dark: true black surface. Light: pure white inverse.
+    expect(app.darkTheme!.colorScheme.surface, const Color(0xFF000000));
+    expect(app.theme!.colorScheme.surface, const Color(0xFFFFFFFF));
 
-    // system -> monochrome: black primary (light), white (dark).
-    await tester.tap(find.byTooltip('Change color palette'));
-    await tester.pumpAndSettle();
-    expect(app().theme!.colorScheme.primary, const Color(0xFF000000));
-    expect(
-      app().darkTheme!.colorScheme.primary,
-      const Color(0xFFFFFFFF),
-    );
-
-    // monochrome -> oled: pure black dark surface, pure white light.
-    await tester.tap(find.byTooltip('Change color palette'));
-    await tester.pumpAndSettle();
-    expect(
-      app().darkTheme!.colorScheme.surface,
-      const Color(0xFF000000),
-    );
-    expect(
-      app().theme!.colorScheme.surface,
-      const Color(0xFFFFFFFF),
-    );
-
-    // oled -> system: back to the seeded scheme.
-    await tester.tap(find.byTooltip('Change color palette'));
-    await tester.pumpAndSettle();
-    expect(app().theme!.colorScheme.primary, isNot(const Color(0xFF000000)));
-    expect(
-      app().darkTheme!.colorScheme.surface,
-      isNot(const Color(0xFF000000)),
-    );
+    // Cards stay visible on true black: lighter fill + hairline border.
+    final dark = app.darkTheme!;
+    expect(dark.cardTheme.color, dark.colorScheme.surfaceContainerHigh);
+    final shape = dark.cardTheme.shape! as RoundedRectangleBorder;
+    expect(shape.side.color, dark.colorScheme.outlineVariant);
   });
 
   testWidgets('compact width uses the premium floating bottom nav',

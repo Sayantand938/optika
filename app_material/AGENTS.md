@@ -25,12 +25,14 @@ conflicts with the root file inside `app_material/`, this file wins.
   providers.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
-  exceptions are the brand seed, the monochrome + OLED palette
-  constants, the avatar pastel palette and the white nav accent, all
-  in `lib/theme/app_theme.dart`.
-- Dynamic color (wallpaper-derived, Android 12+) via `package:
-  dynamic_color`; brand-seed fallback on other platforms. Light + dark
-  both follow the system.
+  exceptions are the OLED palette constants, the avatar pastel
+  palette and the white nav accent, all in `lib/theme/app_theme.dart`.
+- **OLED black & white palette only** (user decision — the
+  system/dynamic and monochrome palettes were removed): true
+  `#000000` dark surfaces with pure white content, pure-white light
+  inverse; follows system brightness. Cards use a slightly lighter
+  fill + hairline border (cardTheme in `buildAppTheme`) so they stay
+  visible on true black.
 - The old generated-token system (root Rule 15,
   `app/tool/design_tokens.css`) applies to `app/` only — not here.
 

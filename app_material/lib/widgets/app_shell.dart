@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_destination.dart';
 import '../navigation/current_destination_provider.dart';
-import '../providers/palette_provider.dart';
 import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
 import '../screens/products_page.dart';
@@ -25,7 +24,6 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final destination = ref.watch(currentDestinationProvider);
-    final palette = ref.watch(paletteProvider);
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactMax;
     final expanded = width >= _expandedMin;
@@ -35,23 +33,7 @@ class AppShell extends ConsumerWidget {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(destination.label),
-        actions: [
-          IconButton(
-            tooltip: 'Change color palette',
-            icon: Icon(
-              switch (palette) {
-                AppPalette.system => Icons.contrast,
-                AppPalette.monochrome => Icons.invert_colors,
-                AppPalette.oled => Icons.dark_mode,
-              },
-            ),
-            onPressed: () =>
-                ref.read(paletteProvider.notifier).cycle(),
-          ),
-        ],
-      ),
+      appBar: AppBar(title: Text(destination.label)),
       body: Row(
         children: [
           if (!compact)
