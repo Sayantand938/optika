@@ -1,34 +1,20 @@
-import { X } from 'lucide-react'
 import { navyAccentGradient } from '../theme/surfaces'
 import { MENU_ITEMS, type PageId } from '../types'
 
 interface SidebarProps {
   activePage: PageId
   onNavigate: (page: PageId) => void
-  /** Mobile drawer state — the aside slides in over the page below md. */
-  mobileOpen: boolean
-  onClose: () => void
 }
 
-export function Sidebar({ activePage, onNavigate, mobileOpen, onClose }: SidebarProps) {
+/** Side rail — big screens only (md and up). Small screens use the
+ *  BottomNav instead. */
+export function Sidebar({ activePage, onNavigate }: SidebarProps) {
   return (
-    <aside
-      className={`fixed inset-y-0 left-0 z-50 w-64 shrink-0 h-full bg-navy-950 flex flex-col shadow-[8px_0_24px_rgba(0,0,0,0.45)] transition-transform duration-200 md:static md:z-10 md:translate-x-0 ${
-        mobileOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}
-    >
+    <aside className="hidden md:flex w-64 shrink-0 h-full bg-navy-950 flex-col shadow-[8px_0_24px_rgba(0,0,0,0.45)]">
       {/* Logo / Brand */}
       <div className="p-6 flex items-center gap-3">
         <img src="/logo.png" alt="" className="w-9 h-9 shrink-0" />
         <h1 className="text-2xl font-bold text-white tracking-tight">Optika</h1>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close menu"
-          className="md:hidden ml-auto p-2 rounded-lg text-neutral-400 hover:bg-navy-800 transition-colors"
-        >
-          <X className="w-5 h-5" />
-        </button>
       </div>
 
       {/* Navigation */}

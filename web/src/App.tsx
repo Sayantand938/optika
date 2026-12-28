@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { Menu } from 'lucide-react'
+import { useState } from 'react'
 import { Sidebar } from './components/Sidebar'
+import { BottomNav } from './components/BottomNav'
 import { ComingSoon } from './components/ComingSoon'
 import { CustomersPage } from './components/CustomersPage'
 import { ConsultantsPage } from './components/ConsultantsPage'
@@ -31,7 +31,6 @@ type PreviewTarget = { kind: EntityKind; id: string } | null
 
 function App() {
   const [activePage, setActivePage] = useState<PageId>('dashboard')
-  const [navOpen, setNavOpen] = useState(false)
   const [formScreen, setFormScreen] = useState<FormScreen>(null)
   const [preview, setPreview] = useState<PreviewTarget>(null)
   const [productCategory, setProductCategory] = useState<ProductCategory>('frame')
@@ -40,24 +39,12 @@ function App() {
 
   function handleNavigate(page: PageId) {
     setActivePage(page)
-    setNavOpen(false)
     setFormScreen(null)
     setPreview(null)
     setOrdersView('list')
   }
 
   const activeItem = MENU_ITEMS.find((item) => item.id === activePage)
-
-  // Escape closes the mobile drawer; the backdrop blocks touch-scroll
-  // of the page behind it (touch-none on the backdrop element).
-  useEffect(() => {
-    if (!navOpen) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setNavOpen(false)
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [navOpen])
 
   function openEdit(kind: EntityKind, id: string) {
     setFormScreen({ kind, editId: id })
@@ -189,39 +176,20 @@ function App() {
 
   return (
     <div className="flex h-dvh overflow-hidden bg-navy-950">
-      {/* Mobile top bar — hamburger + brand + current page (below md) */}
-      <div className="md:hidden fixed top-0 inset-x-0 z-30 h-14 flex items-center gap-3 px-4 bg-navy-950 border-b border-navy-800">
-        <button
-          type="button"
-          onClick={() => setNavOpen(true)}
-          aria-label="Open menu"
-          className="p-2 -ml-2 rounded-lg text-neutral-200 hover:bg-navy-800 transition-colors"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
-        <img src="/logo.png" alt="" className="w-7 h-7 shrink-0" />
-        <span className="font-bold text-white truncate">
-          {activeItem?.label ?? 'Optika'}
-        </span>
-      </div>
-
-      {/* Drawer backdrop (mobile only) — touch-none blocks scroll of the
-          page behind while the drawer is open. */}
-      {navOpen && (
-        <div
-          className="md:hidden fixed inset-0 z-40 bg-black/60 touch-none"
-          onClick={() => setNavOpen(false)}
-        />
-      )}
-
-      <Sidebar
-        activePage={activePage}
-        onNavigate={handleNavigate}
-        mobileOpen={navOpen}
-        onClose={() => setNavOpen(false)}
-      />
-      <div className="flex-1 min-w-0 h-full flex flex-col pt-14 md:pt-0">
+      {/* Side rail on big screens (md and up); small screens get the
+          bottom navigation instead. */}
+      <Sidebar activePage={activePage} onNavigate={handleNavigate} />
+      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
+        {/* Mobile top bar — brand + current page (below md) */}
+        <div className="md:hidden shrink-0 h-14 flex items-center gap-3 px-4 bg-navy-950 border-b border-navy-800">
+          <img src="/logo.png" alt="" className="w-7 h-7 shrink-0" />
+          <span className="font-bold text-white truncate">
+            {activeItem?.label ?? 'Optika'}
+          </span>
+        </div>
         {renderPage()}
+        {/* Bottom navigation on small screens (below md) */}
+        <BottomNav activePage={activePage} onNavigate={handleNavigate} />
       </div>
     </div>
   )
