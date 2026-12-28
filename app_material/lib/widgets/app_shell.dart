@@ -1,0 +1,128 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../navigation/app_destination.dart';
+import '../navigation/current_destination_provider.dart';
+
+/// Adaptive M3 app shell — stock Material widgets only.
+///
+/// Window size classes (M3 canonical):
+/// - compact (<600dp): bottom [NavigationBar] with the primary
+///   destinations plus a More sheet for the rest;
+/// - medium (600–839dp): [NavigationRail] with all destinations;
+/// - expanded (>=840dp): extended [NavigationRail].
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key});
+
+  static const _compactMax = 600;
+  static const _expandedMin = 840;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final destination = ref.watch(currentDestinationProvider);
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < _compactMax;
+    final expanded = width >= _expandedMin;
+    final notifier = ref.read(currentDestinationProvider.notifier);
+    final primary = [
+      for (final d in AppDestination.values) if (d.isPrimary) d,
+    ];
+
+    return Scaffold(
+      appBar: AppBar(title: Text(destination.label)),
+      body: Row(
+        children: [
+          if (!compact)
+            NavigationRail(
+              extended: expanded,
+              labelType: expanded
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.all,
+              selectedIndex: destination.index,
+              onDestinationSelected: (i) =>
+                  notifier.select(AppDestination.values[i]),
+              destinations: [
+                for (final d in AppDestination.values)
+                  NavigationRailDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: Text(d.label),
+                  ),
+              ],
+            ),
+          // Placeholder content until each screen is built — stock
+          // widgets only, replaced screen-by-screen.
+          Expanded(
+            child: Center(
+              child: Text(
+                '${destination.label} — coming soon',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ),
+        ],
+      ),
+      bottomNavigationBar: compact
+          ? NavigationBar(
+              selectedIndex: _bottomBarIndex(destination, primary),
+              onDestinationSelected: (i) =>
+                  _onBottomBarTap(context, ref, i, primary),
+              destinations: [
+                for (final d in primary)
+                  NavigationDestination(
+                    icon: Icon(d.icon),
+                    selectedIcon: Icon(d.selectedIcon),
+                    label: d.label,
+                  ),
+                const NavigationDestination(
+                  icon: Icon(Icons.more_horiz),
+                  label: 'More',
+                ),
+              ],
+            )
+          : null,
+    );
+  }
+
+  /// Index within the bottom bar: the destination itself when primary,
+  /// otherwise the More entry (last).
+  static int _bottomBarIndex(
+    AppDestination destination,
+    List<AppDestination> primary,
+  ) {
+    final index = primary.indexOf(destination);
+    return index == -1 ? primary.length : index;
+  }
+
+  static void _onBottomBarTap(
+    BuildContext context,
+    WidgetRef ref,
+    int index,
+    List<AppDestination> primary,
+  ) {
+    if (index < primary.length) {
+      ref.read(currentDestinationProvider.notifier).select(primary[index]);
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final d in AppDestination.values)
+              if (!d.isPrimary)
+                ListTile(
+                  leading: Icon(d.icon),
+                  title: Text(d.label),
+                  onTap: () {
+                    ref.read(currentDestinationProvider.notifier).select(d);
+                    Navigator.of(sheetContext).pop();
+                  },
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}

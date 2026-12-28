@@ -1,0 +1,42 @@
+# AGENTS.md — app_material (Material 3 rebuild)
+
+Sibling of `app/` — the stock-Material-3 rebuild of the Optika
+frontend. Root `AGENTS.md` rules apply here too (300-line max, one
+public widget per file, providers in their own files, engine-first,
+error chain engine → app, Riverpod, import ordering). Where this file
+conflicts with the root file inside `app_material/`, this file wins.
+
+## Stock widgets and stock themes only
+
+- **No custom component widgets.** Screens are built from stock
+  Material 3 widgets (Scaffold, AppBar, Card, ListTile, NavigationBar,
+  NavigationRail, FilledButton/OutlinedButton/TextButton, TextField,
+  Chip, Dialog, SnackBar…) with **stock themes** — no custom component
+  themes, no hand-rolled buttons/cards/badges.
+- The only custom classes allowed are composition roots (`MyApp`,
+  `AppShell`) that assemble stock widgets, plus plain data (enums) and
+  providers.
+- **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
+  and `textTheme`. Never hardcode `Color(0x...)` literals — the single
+  exception is the brand seed in `lib/theme/app_theme.dart` (input to
+  `ColorScheme.fromSeed`).
+- Dynamic color (wallpaper-derived, Android 12+) via `package:
+  dynamic_color`; brand-seed fallback on other platforms. Light + dark
+  both follow the system.
+- The old generated-token system (root Rule 15,
+  `app/tool/design_tokens.css`) applies to `app/` only — not here.
+
+## Build order (screen by screen)
+
+1. App shell — **done**. 2. Customers + Consultants lists → 3. their
+   preview screens → 4. add/edit forms → 5. Products (frames, lenses)
+   → 6. Orders (list, wizard, PDF export). Appointments, Settings and
+   the dropdown manager come after.
+
+## Backend
+
+- Engine as a path dependency (`../engine`); repository contracts
+  implemented app-side against Supabase directly (publishable key via
+  `--dart-define`), in-memory fallback without config — the same
+  pattern as `app/`. When this project is feature-complete it replaces
+  `app/`, which is then deleted.
