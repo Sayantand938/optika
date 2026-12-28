@@ -243,3 +243,29 @@ do not break it.
 - **Out of scope (v5)**: Flutter port, orders-list priority chip,
   back-navigation editing, payment records beyond the single
   advance/method pair.
+
+---
+
+## 11. v6 addendum (faceted product filters, step 3)
+
+Decision confirmed with the owner (2026-12-28): filtering lives in the
+step-3 product pickers only — the step-2 prescription form (numeric
+SPH/CYL/AXIS/PD) is unchanged. React-only change: the catalogue lists are
+already fully loaded client-side, so no engine/server/DB changes.
+
+- **Filter dropdowns**: every dropdown field of the product forms becomes
+  a filter in the picker — frames: Category, Gender, Material, Shape,
+  Color, Warranty; lenses: Type, Material, Coating, Index. The existing
+  brand/model text search stays and combines with the filters (AND).
+- **Cascading suggestions**: each dropdown only offers the distinct values
+  still possible among products matching all *other* active filters, so
+  the list narrows as filters are chosen and no dead-end combinations can
+  be picked. Each dropdown has an "All" option to clear that filter; a
+  Clear-all button resets every filter.
+- **Product → filter prefill**: clicking a product in the narrowed list
+  selects it AND prefills the filter dropdowns with its attribute values.
+  Because the product comes from the narrowed list, its values agree with
+  the active filters — so this only fills the previously-unset fields and
+  the list narrows to that product's exact spec as confirmation. Add then
+  puts it on the order and resets selection/filters for the next product.
+- Switching the Frame/Lens toggle resets filters and selection.
