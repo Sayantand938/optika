@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_destination.dart';
 import '../navigation/current_destination_provider.dart';
+import '../screens/consultants_page.dart';
+import '../screens/customers_page.dart';
 
 /// Adaptive M3 app shell — stock Material widgets only.
 ///
@@ -52,14 +54,7 @@ class AppShell extends ConsumerWidget {
             ),
           // Placeholder content until each screen is built — stock
           // widgets only, replaced screen-by-screen.
-          Expanded(
-            child: Center(
-              child: Text(
-                '${destination.label} — coming soon',
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ),
-          ),
+          Expanded(child: _pageFor(context, destination)),
         ],
       ),
       bottomNavigationBar: compact
@@ -82,6 +77,21 @@ class AppShell extends ConsumerWidget {
             )
           : null,
     );
+  }
+
+  /// Page content per destination — real screens replace the
+  /// placeholder one leg at a time.
+  static Widget _pageFor(BuildContext context, AppDestination d) {
+    return switch (d) {
+      AppDestination.customers => const CustomersPage(),
+      AppDestination.consultants => const ConsultantsPage(),
+      _ => Center(
+          child: Text(
+            '${d.label} — coming soon',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+        ),
+    };
   }
 
   /// Index within the bottom bar: the destination itself when primary,
