@@ -30,7 +30,7 @@ class FormSelect extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(label, style: AppText.label),
-            const Text(' *', style: AppText.label),
+            Text(' *', style: AppText.label),
           ],
         ),
         const SizedBox(height: 6),
@@ -43,7 +43,7 @@ class FormSelect extends StatelessWidget {
                 value: option,
                 child: Text(
                   option,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     color: AppColors.neutral100,
                   ),
@@ -54,8 +54,8 @@ class FormSelect extends StatelessWidget {
             if (v != null) onChanged(v);
           },
           dropdownColor: AppColors.navy900,
-          icon: const Icon(Icons.arrow_drop_down, color: AppColors.neutral400),
-          style: const TextStyle(fontSize: 16, color: AppColors.neutral100),
+          icon: Icon(Icons.arrow_drop_down, color: AppColors.neutral400),
+          style: TextStyle(fontSize: 16, color: AppColors.neutral100),
           decoration: darkInputDecoration(),
         ),
       ],

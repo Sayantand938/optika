@@ -63,7 +63,7 @@ class FrameCardList extends StatelessWidget {
                           '${f.brandName} ${f.modelCode}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                             color: AppColors.white,
@@ -84,7 +84,7 @@ class FrameCardList extends StatelessWidget {
                             Text(
                               '${f.gender.label}, ${f.frameMaterial.label}, '
                               '${f.frameShape.label}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.neutral400,
                               ),
@@ -100,7 +100,7 @@ class FrameCardList extends StatelessWidget {
                     children: [
                       Text(
                         formatInr(f.offerPrice),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
@@ -110,7 +110,7 @@ class FrameCardList extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         formatInr(f.mrp),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.neutral500,
                           decoration: TextDecoration.lineThrough,

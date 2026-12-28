@@ -44,7 +44,7 @@ class ComingSoon extends StatelessWidget {
                       color: AppColors.navy800,
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.construction,
                       size: 40,
                       color: AppColors.neutral400,
@@ -54,14 +54,14 @@ class ComingSoon extends StatelessWidget {
                   Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 30,
                       fontWeight: FontWeight.w700,
                       color: AppColors.white,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Coming Soon',
                     style: TextStyle(
                       fontSize: 18,

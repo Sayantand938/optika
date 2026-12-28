@@ -31,7 +31,7 @@ class NotFoundView extends StatelessWidget {
         children: [
           Text(
             message,
-            style: const TextStyle(fontSize: 16, color: AppColors.neutral400),
+            style: TextStyle(fontSize: 16, color: AppColors.neutral400),
           ),
           const SizedBox(height: 16),
           AppButton(

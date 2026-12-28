@@ -29,7 +29,7 @@ class BottomNav extends StatelessWidget {
     final moreActive = more.any((m) => m.id == activePage);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.navy950,
         border: Border(top: BorderSide(color: AppColors.navy800)),
       ),
@@ -155,7 +155,7 @@ class _NavItem extends StatelessWidget {
                     child: Container(
                       width: 40,
                       height: 2,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.vertical(
                           bottom: Radius.circular(2),
@@ -208,7 +208,7 @@ class _SheetRow extends StatelessWidget {
                     width: 4,
                     height: 24,
                     margin: const EdgeInsets.only(right: 12),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.horizontal(
                         right: Radius.circular(12),

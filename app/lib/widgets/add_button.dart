@@ -31,7 +31,7 @@ class AddButton extends StatelessWidget {
           hoverColor: AppDecorations.rowHover,
           child: Tooltip(
             message: tooltip,
-            child: const Center(
+            child: Center(
               child: Icon(Icons.add, size: 20, color: AppColors.white),
             ),
           ),

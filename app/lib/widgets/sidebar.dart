@@ -22,7 +22,7 @@ class Sidebar extends StatelessWidget {
     return Container(
       width: 256,
       height: double.infinity,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.navy950,
         boxShadow: AppDecorations.sidebarShadow,
       ),
@@ -46,7 +46,7 @@ class Sidebar extends StatelessWidget {
                   child: Text(
                     'Optika',
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w700,
                       color: AppColors.white,
@@ -73,7 +73,7 @@ class Sidebar extends StatelessWidget {
               ],
             ),
           ),
-          const Padding(
+          Padding(
             padding: EdgeInsets.all(16),
             child: Text('v1.0.0', style: AppText.caption),
           ),
@@ -165,7 +165,7 @@ class _SidebarItemState extends State<_SidebarItem> {
                     child: Container(
                       width: 4,
                       height: 24,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.white,
                         // Rounded right end only; the left end stays flush
                         // with the left edge of the pill.

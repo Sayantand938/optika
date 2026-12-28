@@ -37,7 +37,7 @@ class ConsultantTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (consultants.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
           child: Text('No consultants found', style: AppText.bodySmall),
@@ -71,7 +71,7 @@ class ConsultantTable extends StatelessWidget {
                       textAlign: i == _headers.length - 1
                           ? TextAlign.right
                           : TextAlign.left,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: AppColors.neutral400,
@@ -121,7 +121,7 @@ class ConsultantTable extends StatelessWidget {
                                       '${c.salutation.label} ${c.firstName} ${c.lastName}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.white,
@@ -212,7 +212,7 @@ class ConsultantTable extends StatelessWidget {
                               '${c.salutation.label} ${c.firstName} ${c.lastName}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.white,
@@ -226,7 +226,7 @@ class ConsultantTable extends StatelessWidget {
                       const SizedBox(width: 12),
                       Text(
                         formatInr(c.fees),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
@@ -247,7 +247,7 @@ class ConsultantTable extends StatelessWidget {
   static Widget _cell(
     String text, {
     required int flex,
-    Color color = AppColors.neutral300,
+    Color? color,
     FontWeight weight = FontWeight.w400,
     TextAlign align = TextAlign.left,
     bool tabular = false,
@@ -261,7 +261,7 @@ class ConsultantTable extends StatelessWidget {
         textAlign: align,
         style: TextStyle(
           fontSize: 16,
-          color: color,
+          color: color ?? AppColors.neutral300,
           fontWeight: weight,
           fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
         ),

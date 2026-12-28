@@ -47,7 +47,7 @@ class FramePreviewPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Frame not found.',
               style: TextStyle(fontSize: 16, color: AppColors.neutral400),
             ),

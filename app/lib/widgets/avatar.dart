@@ -29,7 +29,7 @@ class Avatar extends StatelessWidget {
   });
 
   /// Muted lens-coating tints, in the React AVATAR_COLOR_CLASSES order.
-  static const _colors = [
+  static final _colors = [
     AppColors.avatarTeal,
     AppColors.avatarViolet,
     AppColors.avatarAmber,

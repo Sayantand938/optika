@@ -29,7 +29,7 @@ class AsyncGate<T> extends StatelessWidget {
       return Center(
         child: Text(
           errorLabel,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: AppFontSizes.label,
             color: AppColors.red400,
           ),

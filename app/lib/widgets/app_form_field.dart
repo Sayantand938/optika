@@ -14,7 +14,7 @@ InputDecoration darkInputDecoration({String? hintText, bool readOnly = false}) {
       );
   return InputDecoration(
     hintText: hintText,
-    hintStyle: const TextStyle(fontSize: 16, color: AppColors.neutral600),
+    hintStyle: TextStyle(fontSize: 16, color: AppColors.neutral600),
     filled: true,
     fillColor: readOnly
         ? AppDecorations.inputFillReadOnly
@@ -63,11 +63,11 @@ class AppFormField extends StatelessWidget {
           children: [
             Text(label, style: AppText.label),
             if (readOnly)
-              const Text(' (auto-generated)', style: AppText.caption)
+              Text(' (auto-generated)', style: AppText.caption)
             else if (required)
-              const Text(' *', style: AppText.label)
+              Text(' *', style: AppText.label)
             else
-              const Text(' (optional)', style: AppText.caption),
+              Text(' (optional)', style: AppText.caption),
           ],
         ),
         const SizedBox(height: 6),

@@ -29,7 +29,7 @@ class KebabMenu extends StatelessWidget {
         shadowColor: AppColors.black,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: const BorderSide(color: AppColors.navy700),
+          side: BorderSide(color: AppColors.navy700),
         ),
         onSelected: (value) {
           if (value == 'edit') onEdit();

@@ -42,7 +42,7 @@ class LensTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (lenses.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
           child: Text('No lenses found', style: AppText.bodySmall),
@@ -85,7 +85,7 @@ class LensTable extends StatelessWidget {
                             i,
                             Text(
                               _headers[i],
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.neutral400,
@@ -199,7 +199,7 @@ class LensTable extends StatelessWidget {
 
   static Widget _text(
     String text, {
-    Color color = AppColors.neutral300,
+    Color? color,
     FontWeight weight = FontWeight.w400,
     bool strike = false,
     bool tabular = false,
@@ -210,7 +210,7 @@ class LensTable extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
         fontSize: 16,
-        color: color,
+        color: color ?? AppColors.neutral300,
         fontWeight: weight,
         decoration: strike ? TextDecoration.lineThrough : null,
         fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,

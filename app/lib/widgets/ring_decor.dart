@@ -37,7 +37,7 @@ class _RingPainter extends CustomPainter {
   const _RingPainter();
 
   /// White at 5% opacity, per the React SVG's strokeOpacity/fillOpacity.
-  static const _ringColor = AppDecorations.ringColor;
+  static final _ringColor = AppDecorations.ringColor;
 
   static const _radii = [
     25.0,

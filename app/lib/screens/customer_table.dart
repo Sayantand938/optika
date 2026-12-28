@@ -27,7 +27,7 @@ class CustomerTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (customers.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 48),
           child: Text('No customers found', style: AppText.bodySmall),
@@ -58,7 +58,7 @@ class CustomerTable extends StatelessWidget {
                     flex: _flexes[i],
                     child: Text(
                       _headers[i],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w500,
                         color: AppColors.neutral400,
@@ -179,7 +179,7 @@ class CustomerTable extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               '${c.gender.label}, ${c.ageGroup.label}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.neutral400,
                               ),
@@ -190,7 +190,7 @@ class CustomerTable extends StatelessWidget {
                       const SizedBox(width: 12),
                       Text(
                         c.phone1,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.neutral300,
                           fontFeatures: [FontFeature.tabularFigures()],
@@ -214,7 +214,7 @@ class CustomerTable extends StatelessWidget {
       '${c.salutation.label} ${c.firstName} ${c.lastName}',
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 16,
         fontWeight: FontWeight.w500,
         color: AppColors.white,
@@ -225,7 +225,7 @@ class CustomerTable extends StatelessWidget {
   static Widget _cell(
     String text, {
     required int flex,
-    Color color = AppColors.neutral300,
+    Color? color,
     FontWeight weight = FontWeight.w400,
     bool tabular = false,
   }) {
@@ -237,7 +237,7 @@ class CustomerTable extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 16,
-          color: color,
+          color: color ?? AppColors.neutral300,
           fontWeight: weight,
           fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
         ),

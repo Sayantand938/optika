@@ -23,12 +23,12 @@ class AppSearchBar extends StatelessWidget {
     return TextField(
       controller: controller,
       onChanged: onChanged,
-      style: const TextStyle(fontSize: 16, color: AppColors.neutral100),
+      style: TextStyle(fontSize: 16, color: AppColors.neutral100),
       cursorColor: AppColors.neutral100,
       decoration: InputDecoration(
         hintText: hintText,
-        hintStyle: const TextStyle(fontSize: 16, color: AppColors.neutral500),
-        prefixIcon: const Icon(
+        hintStyle: TextStyle(fontSize: 16, color: AppColors.neutral500),
+        prefixIcon: Icon(
           Icons.search,
           size: 20,
           color: AppColors.neutral500,

@@ -30,7 +30,7 @@ class DerivedDescriptionField extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Description', style: AppText.label),
-            const Text(' (auto-generated)', style: AppText.caption),
+            Text(' (auto-generated)', style: AppText.caption),
           ],
         ),
         const SizedBox(height: 6),

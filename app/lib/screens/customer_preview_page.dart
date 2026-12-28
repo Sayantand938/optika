@@ -49,7 +49,7 @@ class CustomerPreviewPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Customer not found.',
               style: TextStyle(fontSize: 16, color: AppColors.neutral400),
             ),

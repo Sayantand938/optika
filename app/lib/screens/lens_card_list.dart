@@ -63,7 +63,7 @@ class LensCardList extends StatelessWidget {
                           '${l.brandName} ${l.modelCode}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
                             color: AppColors.white,
@@ -84,7 +84,7 @@ class LensCardList extends StatelessWidget {
                             Text(
                               '${l.lensMaterial.label}, ${l.lensCoating.label}, '
                               '${l.lensIndex.toStringAsFixed(2)}',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.neutral400,
                               ),
@@ -100,7 +100,7 @@ class LensCardList extends StatelessWidget {
                     children: [
                       Text(
                         formatInr(l.offerPrice),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w500,
                           color: AppColors.white,
@@ -110,7 +110,7 @@ class LensCardList extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         formatInr(l.mrp),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.neutral500,
                           decoration: TextDecoration.lineThrough,
