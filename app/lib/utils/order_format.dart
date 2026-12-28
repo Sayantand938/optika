@@ -1,3 +1,5 @@
+import 'package:engine/engine.dart';
+
 /// Rupee formatting — port of `formatINR` in
 /// web/src/stores/orderUtils.ts (₹ + en-IN digit grouping: the last
 /// 3 digits, then groups of 2). No intl dependency: the grouping is
@@ -38,3 +40,14 @@ String _formatFraction(double frac) {
   }
   return '.$s';
 }
+
+/// One-line prescription text — port of `formatPrescription` in
+/// web/src/stores/orderUtils.ts. Numbers render the way React's
+/// template literals do (2.0 → '2', 2.5 → '2.5', -0 → '0').
+String formatPrescription(Prescription p) =>
+    'OD ${_num(p.odSph)} / ${_num(p.odCyl)} × ${p.odAxis}   '
+    'OS ${_num(p.osSph)} / ${_num(p.osCyl)} × ${p.osAxis}   '
+    'PD ${_num(p.pd)}';
+
+String _num(double value) =>
+    value == value.truncateToDouble() ? value.toInt().toString() : '$value';

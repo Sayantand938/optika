@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_nav.dart';
+import '../providers/draft_order_provider.dart';
+import '../providers/order_billing_provider.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/order_items_provider.dart';
 import '../providers/order_wizard_provider.dart';
@@ -175,8 +177,7 @@ class AppShell extends ConsumerWidget {
       case PageId.appointments:
         return AppointmentsPage(
           onAdd: () => notifier.openForm(EntityKind.appointment),
-          onPreview: (id) =>
-              notifier.openPreview(EntityKind.appointment, id),
+          onPreview: (id) => notifier.openPreview(EntityKind.appointment, id),
         );
       case PageId.products:
         final kind = nav.productCategory == ProductCategory.frame
@@ -199,6 +200,8 @@ class AppShell extends ConsumerWidget {
             wizard.loadNextSeq();
             ref.read(orderConsultationProvider.notifier).reset();
             ref.read(orderItemsProvider.notifier).reset();
+            ref.read(orderBillingProvider.notifier).reset();
+            ref.read(draftOrderProvider.notifier).reset();
             notifier.openWizard();
           },
         );

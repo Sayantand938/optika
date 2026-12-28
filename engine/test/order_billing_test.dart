@@ -102,6 +102,37 @@ void main() {
         throwsA(isA<ValidationException>()),
       );
     });
+
+    test('rejects non-finite amounts (NaN comparisons are all false)', () {
+      const drafts = [
+        OrderBillingDraft(
+          discount: double.nan,
+          advance: 0,
+          paymentMethod: 'cash',
+        ),
+        OrderBillingDraft(
+          discount: 0,
+          advance: double.nan,
+          paymentMethod: 'cash',
+        ),
+        OrderBillingDraft(
+          discount: double.infinity,
+          advance: 0,
+          paymentMethod: 'cash',
+        ),
+        OrderBillingDraft(
+          discount: 0,
+          advance: double.infinity,
+          paymentMethod: 'cash',
+        ),
+      ];
+      for (final d in drafts) {
+        expect(
+          () => d.validate(5999),
+          throwsA(isA<ValidationException>()),
+        );
+      }
+    });
   });
 
   test('orderItemsTotal sums the line totals', () {

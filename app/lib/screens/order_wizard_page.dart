@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../providers/draft_order_provider.dart';
+import '../providers/order_billing_provider.dart';
+import '../providers/order_consultation_provider.dart';
+import '../providers/order_items_provider.dart';
 import '../providers/order_wizard_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/responsive.dart';
@@ -8,15 +12,15 @@ import '../widgets/app_button.dart';
 import '../widgets/wizard_actions.dart';
 import '../widgets/wizard_card.dart';
 import '../widgets/wizard_stepper.dart';
+import 'order_step_billing.dart';
 import 'order_step_consultation.dart';
 import 'order_step_customer.dart';
 import 'order_step_products.dart';
+import 'order_step_summary.dart';
 
 /// New-order wizard shell — port of web/src/components/OrderWizardPage.tsx.
 /// Back button, 'New Order' title, 'Step X of 5' counter and the
 /// stepper; the content switches on [OrderWizardState.currentStep].
-/// Steps 4-5 are placeholders until their port legs land — they are
-/// marked "(soon)" in the stepper via `WizardStep.implemented == false`.
 class OrderWizardPage extends ConsumerWidget {
   final VoidCallback onExit;
 
@@ -26,14 +30,27 @@ class OrderWizardPage extends ConsumerWidget {
     WizardStep(id: 'customer', label: 'Customer & Date'),
     WizardStep(id: 'consultation', label: 'Consultation'),
     WizardStep(id: 'products', label: 'Products'),
-    WizardStep(id: 'billing', label: 'Billing', implemented: false),
-    WizardStep(id: 'summary', label: 'Summary', implemented: false),
+    WizardStep(id: 'billing', label: 'Billing'),
+    WizardStep(id: 'summary', label: 'Summary'),
   ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final wizard = ref.watch(orderWizardProvider);
     final notifier = ref.read(orderWizardProvider.notifier);
+
+    /// 'Start another order' (step 5 success view) — resets every
+    /// wizard provider and returns to step 1, like the React
+    /// onStartAnother. The shell's onNewOrder does the same resets
+    /// when opening the wizard fresh.
+    void startAnother() {
+      ref.read(orderWizardProvider.notifier).reset();
+      ref.read(orderConsultationProvider.notifier).reset();
+      ref.read(orderItemsProvider.notifier).reset();
+      ref.read(orderBillingProvider.notifier).reset();
+      ref.read(draftOrderProvider.notifier).reset();
+    }
+
     return Container(
       color: AppColors.navy950,
       padding: context.pagePadding,
@@ -63,7 +80,7 @@ class OrderWizardPage extends ConsumerWidget {
                 const SizedBox(height: 20),
                 WizardStepper(steps: _steps, currentStep: wizard.currentStep),
                 const SizedBox(height: 24),
-                _stepContent(wizard, notifier),
+                _stepContent(wizard, notifier, startAnother),
               ],
             ),
           ),
@@ -72,7 +89,11 @@ class OrderWizardPage extends ConsumerWidget {
     );
   }
 
-  Widget _stepContent(OrderWizardState wizard, OrderWizardNotifier notifier) {
+  Widget _stepContent(
+    OrderWizardState wizard,
+    OrderWizardNotifier notifier,
+    VoidCallback onStartAnother,
+  ) {
     switch (wizard.currentStep) {
       case 1:
         return const OrderStepCustomer();
@@ -80,21 +101,22 @@ class OrderWizardPage extends ConsumerWidget {
         return const OrderStepConsultation();
       case 3:
         return const OrderStepProducts();
+      case 4:
+        return const OrderStepBilling();
+      case 5:
+        return OrderStepSummary(onStartAnother: onStartAnother);
       default:
         return _placeholder(wizard, notifier);
     }
   }
 
-  /// Steps whose port leg has not landed yet. The draft (when step 1
-  /// already saved one) stays resumable from the Orders list.
+  /// Defensive fallback for an out-of-range step (currentStep is
+  /// guarded to 1..5, so this is unreachable in practice).
   Widget _placeholder(OrderWizardState wizard, OrderWizardNotifier notifier) {
     final step = _steps[wizard.currentStep - 1];
     return WizardCard(
       title: step.label,
-      description: wizard.draftId != null
-          ? 'Draft saved — this step arrives in the next port leg. '
-                'You can also continue the order from the Orders list.'
-          : 'This step arrives in the next port leg.',
+      description: 'Something went wrong — please go back to the orders list.',
       child: WizardActions(
         children: [
           AppButton(

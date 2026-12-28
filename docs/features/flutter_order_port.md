@@ -187,7 +187,38 @@ the server stays as React's engine bridge.
    (appointments_page.dart) — both caused by another agent's
    in-flight WIP (dropdown key + appointments feature), not leg 6.
 7. **Steps 4–5** — billing (discount/advance/payment method, balance due)
-   + summary/confirm (draft→confirmed). Verify: widget tests + Marionette.
+   + summary/confirm (draft→confirmed) — DONE (2026-12-28, committed
+   as `feat(app): order wizard steps 4-5 — billing + summary/confirm`).
+   Main-session domain core: `app/lib/providers/order_billing_provider.dart`
+   (port of useOrderBillingStore.ts — exact React validation messages,
+   blank=0, NaN rejected like React Number.isNaN, prefillFromOrder
+   with React String() number formatting, paymentMethodDisplayLabels
+   port of METHOD_LABELS, applyOrder keeps the cached draft fresh like
+   React setOrder(updated)), `app/lib/providers/draft_order_provider.dart`
+   (authoritative draft record via repo.getById + the confirmOrder port
+   — kept out of order_wizard_provider.dart for Rule 3),
+   `formatPrescription` added to `app/lib/utils/order_format.dart`.
+   Screens: `app/lib/screens/order_step_billing.dart` (main session),
+   `app/lib/widgets/order_total_panel.dart` + `order_confirmed_view.dart`
+   (extracted for Rule 3), `app/lib/screens/order_step_summary.dart`
+   (leg7-summary subagent, 268 lines after extraction). Wiring: wizard
+   page steps 4–5 implemented, 'Start another order' resets all five
+   wizard providers, shell onNewOrder resets billing + draftOrder too.
+   **Bug found in review and fixed**: notifier methods invoked during
+   the widget build phase get their post-await state update dropped
+   under riverpod 3.5.0 — both step screens now call their loads
+   inside `WidgetsBinding.instance.addPostFrameCallback` (same
+   pattern as step 3); verified with scratch tests and a fresh-pump
+   widget test per screen. **Validation hole found in review and
+   fixed**: 'NaN' input parsed to double.nan and passed both client
+   and engine validation (all NaN comparisons false) → persisted →
+   crashed formatINR; now rejected client-side (React-exact message)
+   AND by a new engine finite-guard in OrderBillingDraft.validate
+   (engine + app tests). Reviewer: changes requested → all 7 findings
+   fixed or accepted (hex-input parse gap and the prefill-pristine
+   guard accepted as documented deviations; negative balance red400
+   for lack of a red300 token, like the pill tints). Final gates:
+   engine 154/154, server 113/113, app 269/269, all analyze clean.
 8. **Customer order-history timeline** (owner request 2026-12-28, added
    mid-port): the customer preview screen (`customer_preview_page.dart`)
    shows that customer's orders as a vertical timeline, newest first —
@@ -212,6 +243,50 @@ the server stays as React's engine bridge.
    end-to-end Marionette walkthrough on device creating a real order
    **including the PDF export flow** (marionette config already in
    `app/lib/debug/marionette_config.dart`).
+
+## Retirement readiness audit (2026-12-28, owner asked "is web/server ready to retire?")
+
+Verdict: **NOT yet — do not delete `web/` or `server/` now.** Evidence:
+
+Feature parity (web/ vs app/):
+
+| Feature | web/ | app/ | Status |
+|---|---|---|---|
+| Dashboard | ComingSoon placeholder | ComingSoon placeholder | parity |
+| Orders list | yes | yes (leg 3) | parity |
+| Order wizard | 5 steps | 3/5 — leg 7 (steps 4–5) in flight, uncommitted | **BLOCKER** |
+| Customers / consultants / products (list+form+preview) | yes | yes | parity |
+| Settings + dropdown manager | yes | yes (`dropdown_manager.dart`) | parity |
+| Appointments | never existed | yes (Flutter-first) | n/a |
+| Mid-wizard create-customer | yes | no — deferred follow-up | known gap, decide before drop |
+
+Hard blockers:
+1. **Leg 7 uncommitted** — `OrderStepBilling.tsx` / `OrderStepSummary.tsx`
+   are the active design reference being ported right now.
+2. **Token canonical source still `web/src/index.css`** —
+   `app/tool/generate_app_tokens.dart` reads it and exits(1) without it;
+   Rule 15 + the CI token-sync check depend on it. Must be re-homed
+   BEFORE `web/` is deleted (new prerequisite leg — see below).
+3. **`server/` fate undecided** — every `apiGet`/`apiPatch`/`apiPost`
+   caller lives in `web/src`; the server also serves `web/dist` and holds
+   the service_role key. Zero consumers once web goes.
+
+Retirement sequence (owner-approved direction, executing in order):
+1. Finish leg 7 (wizard steps 4–5) — DONE.
+2. Legs 8–9 (timeline, PDF) — owner-requested Flutter-only features.
+3. Leg 10 E2E on device.
+4. **Leg 7b (prerequisite, deliberately LAST before deletion): re-home
+   the design-token source** — move the `@theme` CSS out of
+   `web/src/index.css` to a neutral home, update
+   `app/tool/generate_app_tokens.dart`, regenerate `app_tokens.dart`,
+   re-run the CI sync check, update AGENTS.md Rule 15. Deferred until
+   just before deletion because `web/src/index.css` is the theme
+   agents' active workspace (commit `72f1ed3` added the 4-theme
+   picker there) — moving it mid-theme-work would disrupt them.
+5. Close or consciously accept the known gaps (mid-wizard
+   create-customer, combobox keyboard nav, back-navigation).
+6. Then: delete `web/`, decide `server/` fate, rewrite AGENTS.md rules
+   2/5/7/15, drop the web lanes from CI/hooks.
 
 ## Then-drop checklist (after parity)
 

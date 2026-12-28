@@ -25,6 +25,15 @@ class OrderBillingDraft {
   /// from the order's current lines.
   void validate(double total) {
     requireNonEmpty('paymentMethod', paymentMethod);
+    // NaN and infinite amounts slip through every comparison below
+    // (all NaN comparisons are false) and would be persisted, then
+    // crash formatters downstream — reject them up front.
+    if (!discount.isFinite) {
+      throw ValidationException('discount must be a finite number');
+    }
+    if (!advance.isFinite) {
+      throw ValidationException('advance must be a finite number');
+    }
     if (discount < 0) {
       throw ValidationException('discount must not be negative');
     }
