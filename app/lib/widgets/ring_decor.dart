@@ -22,11 +22,14 @@ class RingDecor extends StatelessWidget {
         // Left→right transparent→white: fully transparent until ~45% of
         // the width, then ramping to fully visible at the right edge
         // (where the rings originate).
+        // Non-const: the painter carries the ACTIVE ring color so a
+        // theme switch repaints the rings (a const painter with
+        // shouldRepaint == false would keep the first theme's color).
         shaderCallback: (bounds) =>
           AppDecorations.ringFadeGradient.createShader(bounds),
-        child: const CustomPaint(
-          painter: _RingPainter(),
-          child: SizedBox.expand(),
+        child: CustomPaint(
+          painter: _RingPainter(AppDecorations.ringColor),
+          child: const SizedBox.expand(),
         ),
       ),
     );
@@ -34,10 +37,10 @@ class RingDecor extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter();
+  _RingPainter(this.color);
 
-  /// White at 5% opacity, per the React SVG's strokeOpacity/fillOpacity.
-  static final _ringColor = AppDecorations.ringColor;
+  /// Ring stroke/fill color, read from the active palette at build time.
+  final Color color;
 
   static const _radii = [
     25.0,
@@ -69,7 +72,7 @@ class _RingPainter extends CustomPainter {
     // preserveAspectRatio="xMaxYMax slice".
     final center = Offset(size.width, size.height);
     final stroke = Paint()
-      ..color = _ringColor
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1;
     for (final r in _radii) {
@@ -79,7 +82,7 @@ class _RingPainter extends CustomPainter {
         canvas.drawCircle(center, r, stroke);
       }
     }
-    canvas.drawCircle(center, _dotRadius, Paint()..color = _ringColor);
+    canvas.drawCircle(center, _dotRadius, Paint()..color = color);
   }
 
   /// Canvas has no dashed-circle primitive, so the r=200 ring is drawn as
@@ -106,5 +109,6 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _RingPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

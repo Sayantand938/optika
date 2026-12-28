@@ -29,7 +29,10 @@ class Avatar extends StatelessWidget {
   });
 
   /// Muted lens-coating tints, in the React AVATAR_COLOR_CLASSES order.
-  static final _colors = [
+  /// A getter, not a static final: the colors must be re-read from the
+  /// ACTIVE palette on every build so a theme switch re-colors avatars
+  /// (a static final would snapshot the first theme's colors forever).
+  static List<Color> get _colors => [
     AppColors.avatarTeal,
     AppColors.avatarViolet,
     AppColors.avatarAmber,
