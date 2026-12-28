@@ -1,6 +1,7 @@
 # Feature: Manageable Dropdowns (Settings → Dropdowns)
 
-Status: **Defined** — decisions confirmed with the owner (2026-12-29).
+Status: **Shipped** — all legs complete, migration applied to the
+hosted DB (2026-12-29), e2e verified on both lanes.
 
 ## 1. What it does
 
@@ -76,7 +77,17 @@ managed dropdown — its CHECK constraint stays.
 
 ## 5. Rollout
 
-1. Migration file written, reviewed by owner, applied on go-ahead.
-2. Engine → server → web → Flutter (Rule 5 order), each leg verified.
-3. Until the migration is applied, both apps fall back to the default
-   lists — behavior is identical to today.
+1. ~~Migration file written, reviewed by owner, applied on go-ahead.~~
+   DONE — applied to zdsmlejcycllgvhsxnot on 2026-12-29 after owner review.
+2. ~~Engine → server → web → Flutter (Rule 5 order), each leg verified.~~
+   DONE — commits 9d1f59b, fb23b1c, 483f614, f428b14, 109b9ac, 82c08fc,
+   bd94347, 78f82cf.
+3. ~~Until the migration is applied, both apps fall back to the default
+   lists — behavior is identical to today.~~ The fallback remains as a
+   safety net if the table is ever missing.
+4. E2E verified live: add/rename/delete from both lanes, rename cascade
+   round-trip on a real label (data restored), delete blocked with usage
+   counts (409), cross-lane freshness after removing the label cache.
+   Two bugs found and fixed during e2e (78f82cf): postgrest-dart
+   order() defaults to DESC, and the indefinite label cache served
+   stale cross-lane reads.
