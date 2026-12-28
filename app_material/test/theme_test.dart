@@ -29,6 +29,18 @@ void main() {
     expect(shape.side.color, dark.colorScheme.outlineVariant);
   });
 
+  testWidgets('screen headers use the Spectral font', (tester) async {
+    await pump(tester);
+
+    final title = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.text('Dashboard'),
+    );
+    final style = DefaultTextStyle.of(tester.element(title)).style;
+    expect(style.fontFamily, 'Spectral');
+    expect(style.fontWeight, FontWeight.w600);
+  });
+
   testWidgets('cards render with the visible fill on OLED dark',
       (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue =

@@ -88,9 +88,19 @@ ColorScheme oledLightScheme() => ColorScheme.fromSeed(
 /// plus a card theme that keeps cards clearly visible on true-black
 /// OLED surfaces: a slightly lighter fill (surfaceContainerHigh) with
 /// a hairline outlineVariant border instead of shadow elevation.
+/// Screen headers (AppBar titles) use the bundled Spectral serif
+/// (user-requested) — semibold, in the scheme's onSurface color.
 ThemeData buildAppTheme(ColorScheme scheme) => ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      appBarTheme: AppBarTheme(
+        titleTextStyle: TextStyle(
+          fontFamily: 'Spectral',
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+      ),
       cardTheme: CardThemeData(
         color: scheme.surfaceContainerHigh,
         elevation: 0,

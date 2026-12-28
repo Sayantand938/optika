@@ -65,6 +65,19 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # Spectral (SIL OFL, see assets/fonts/OFL.txt) — bundled locally so
+  # screen headers render offline and in tests. Applied to AppBar
+  # titles via appBarTheme.titleTextStyle in lib/theme/app_theme.dart.
+  fonts:
+    - family: Spectral
+      fonts:
+        - asset: assets/fonts/Spectral-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Spectral-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Spectral-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

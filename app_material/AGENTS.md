@@ -27,6 +27,10 @@ conflicts with the root file inside `app_material/`, this file wins.
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
   exceptions are the OLED palette constants, the avatar pastel
   palette and the white nav accent, all in `lib/theme/app_theme.dart`.
+- **Screen headers (AppBar titles) use the bundled Spectral serif**
+  (user-requested): TTFs in `assets/fonts/` (SIL OFL), declared in
+  `pubspec.yaml`, applied via `appBarTheme.titleTextStyle` in
+  `buildAppTheme`. Body text stays on the default M3 typeface.
 - **OLED black & white palette only** (user decision — the
   system/dynamic and monochrome palettes were removed): true
   `#000000` dark surfaces with pure white content, pure-white light
