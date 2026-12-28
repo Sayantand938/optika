@@ -27,19 +27,22 @@ class PreviewTarget {
 }
 
 /// Navigation state — a faithful port of the useState triple in web App.tsx:
-/// activePage + formScreen + preview, plus the productCategory useState.
+/// activePage + formScreen + preview, plus the productCategory useState
+/// and the wizardOpen flag for the new-order wizard overlay.
 /// Not a router, by design.
 class AppNavState {
   final PageId activePage;
   final FormScreen? formScreen;
   final PreviewTarget? preview;
   final ProductCategory productCategory;
+  final bool wizardOpen;
 
   const AppNavState({
     this.activePage = PageId.dashboard,
     this.formScreen,
     this.preview,
     this.productCategory = ProductCategory.frame,
+    this.wizardOpen = false,
   });
 }
 
@@ -82,6 +85,25 @@ class AppNavNotifier extends Notifier<AppNavState> {
     state = AppNavState(
       activePage: state.activePage,
       formScreen: state.formScreen,
+      productCategory: state.productCategory,
+    );
+  }
+
+  /// Opens the new-order wizard overlay (replaces any form/preview
+  /// overlay). Any other transition reconstructs the state without
+  /// wizardOpen, which closes the wizard.
+  void openWizard() {
+    state = AppNavState(
+      activePage: state.activePage,
+      wizardOpen: true,
+      productCategory: state.productCategory,
+    );
+  }
+
+  /// Closes the wizard overlay, returning to the active page.
+  void closeWizard() {
+    state = AppNavState(
+      activePage: state.activePage,
       productCategory: state.productCategory,
     );
   }

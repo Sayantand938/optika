@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_nav.dart';
+import '../providers/order_wizard_provider.dart';
 import '../screens/consultant_form_page.dart';
 import '../screens/consultant_preview_page.dart';
 import '../screens/consultants_page.dart';
@@ -12,6 +13,7 @@ import '../screens/frame_form_page.dart';
 import '../screens/frame_preview_page.dart';
 import '../screens/lens_form_page.dart';
 import '../screens/lens_preview_page.dart';
+import '../screens/order_wizard_page.dart';
 import '../screens/orders_page.dart';
 import '../screens/products_page.dart';
 import '../screens/settings_page.dart';
@@ -25,10 +27,9 @@ import 'sidebar.dart';
 /// App shell — port of web/src/App.tsx. On expanded (desktop) widths the
 /// sidebar is always visible; below that, navigation lives in the bottom
 /// nav (BottomNav). The content area switches between the active page, a
-/// form screen, or a preview screen, exactly like the React renderPage()
-/// function. Screens not yet ported (dashboard) show ComingSoon; the
-/// Orders page's New order button shows a placeholder snackbar until the
-/// wizard port leg lands.
+/// form screen, a preview screen, or the new-order wizard overlay,
+/// exactly like the React renderPage() function. Screens not yet ported
+/// (dashboard) show ComingSoon.
 /// On small screens, screens with a back action (forms, previews) also
 /// go back on a leftward swipe (BackSwipe).
 class AppShell extends ConsumerWidget {
@@ -47,6 +48,8 @@ class AppShell extends ConsumerWidget {
         content = BackSwipe(onBack: notifier.closeForm, child: content);
       } else if (nav.preview != null) {
         content = BackSwipe(onBack: notifier.closePreview, child: content);
+      } else if (nav.wizardOpen) {
+        content = BackSwipe(onBack: notifier.closeWizard, child: content);
       }
     }
 
@@ -72,11 +75,7 @@ class AppShell extends ConsumerWidget {
       // No top app bar on small screens — the page heading and the
       // bottom nav's active tab already name the page (the title was
       // repeated). SafeArea keeps content clear of the status bar.
-      body: SafeArea(
-        top: true,
-        bottom: false,
-        child: content,
-      ),
+      body: SafeArea(top: true, bottom: false, child: content),
       bottomNavigationBar: BottomNav(
         activePage: nav.activePage,
         onNavigate: notifier.navigate,
@@ -84,7 +83,12 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  Widget _content(BuildContext context, WidgetRef ref, AppNavNotifier notifier, AppNavState nav) {
+  Widget _content(
+    BuildContext context,
+    WidgetRef ref,
+    AppNavNotifier notifier,
+    AppNavState nav,
+  ) {
     final form = nav.formScreen;
     if (form != null) {
       switch (form.kind) {
@@ -99,15 +103,9 @@ class AppShell extends ConsumerWidget {
             onDone: notifier.closeForm,
           );
         case EntityKind.frame:
-          return FrameFormPage(
-            editId: form.editId,
-            onDone: notifier.closeForm,
-          );
+          return FrameFormPage(editId: form.editId, onDone: notifier.closeForm);
         case EntityKind.lens:
-          return LensFormPage(
-            editId: form.editId,
-            onDone: notifier.closeForm,
-          );
+          return LensFormPage(editId: form.editId, onDone: notifier.closeForm);
       }
     }
     final preview = nav.preview;
@@ -143,6 +141,9 @@ class AppShell extends ConsumerWidget {
           );
       }
     }
+    if (nav.wizardOpen) {
+      return OrderWizardPage(onExit: notifier.closeWizard);
+    }
     switch (nav.activePage) {
       case PageId.customers:
         return CustomersPage(
@@ -166,11 +167,15 @@ class AppShell extends ConsumerWidget {
         );
       case PageId.orders:
         return OrdersPage(
-          onNewOrder: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Order wizard — arriving in the next port leg'),
-            ),
-          ),
+          onNewOrder: () {
+            // Fresh wizard state on every New order (the web app's
+            // stale-state bug is fixed here in the port), then fetch the
+            // next seq for the default prefix like React's mount effect.
+            final wizard = ref.read(orderWizardProvider.notifier);
+            wizard.reset();
+            wizard.loadNextSeq();
+            notifier.openWizard();
+          },
         );
       case PageId.settings:
         return const SettingsPage();

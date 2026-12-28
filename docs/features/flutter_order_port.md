@@ -79,9 +79,53 @@ the server stays as React's engine bridge.
    green400/red400 at 15% alpha because the token set has no 900 shades
    (exact React `green-900/40` parity needs new tokens via the canonical
    web @theme pipeline — follow-up, do not hardcode).
-4. **Wizard shell + stepper + step 1** (customer combobox, Normal/Urgent
-   priority, order ID prefix/seq, date, notes). Verify: widget tests +
-   Marionette.
+4. **Wizard shell + stepper + step 1** — DONE (2026-12-28, uncommitted at
+   time of writing). Files: `app/lib/providers/order_wizard_provider.dart`
+   (OrderWizardState/OrderWizardNotifier — port of the useOrderStore
+   wizard slice; race-free seq: `setOrderPrefix` clears `orderSeq`,
+   `loadNextSeq` applies its result only when prefix+seq are unchanged
+   mid-flight, blank seq → repository auto-assigns inside create;
+   `submitStepOne` creates the draft, invalidates `ordersProvider`,
+   advances to step 2; clean ValidationException messages + `dart:developer`
+   logging per Rule 6), `app/lib/screens/order_wizard_page.dart` (port of
+   OrderWizardPage.tsx: back button, 'New Order', 'Step X of 5', stepper,
+   steps 2–5 as "(soon)" placeholders with Back/Back-to-orders actions),
+   `app/lib/screens/order_step_customer.dart` (port of
+   OrderStepCustomer.tsx: combobox, date via showDatePicker capped at
+   today, priority segmented buttons from `dropdownLabelsProvider(
+   'order_priority')`, prefix/seq row with monospace live preview +
+   helper text, notes, submit via Opacity-wrapped AppButton since
+   AppButton has no disabled param), `app/lib/widgets/customer_combobox.dart`
+   (port of CustomerCombobox.tsx minus the create-new row — deferred;
+   TapRegion outside-tap close), `wizard_stepper.dart` / `wizard_card.dart`
+   / `wizard_actions.dart` (ports of the Wizard*.tsx chrome),
+   `app_nav.dart` (`wizardOpen` flag + openWizard/closeWizard; any other
+   nav transition closes the wizard), `app_shell.dart` (wizard overlay
+   with BackSwipe on small screens; New order resets the wizard state
+   then opens it — the web stale-state bug fixed in the port).
+   Built with two parallel nano-coder subagents (chrome widgets; combobox
+   + step screen) + main-session provider/page/nav. Verification:
+   subagent tests 8/8 + 11/11, main-session provider tests 17/17,
+   `flutter analyze` clean, full suite 133/133. Integration review
+   (nano-reviewer) first returned "changes requested" (11 findings);
+   all 7 actionable findings fixed and re-verified — final verdict
+   "approve with minor issues". Notable fixes: the provider now ports
+   the React `lastAutoSeq` guard exactly (auto-fill never clobbers a
+   manually typed seq, before or during the fetch; stale-prefix
+   responses discarded; `setOrderPrefix` clears only auto-filled seqs),
+   submitStepOne ports React's client-side validations with exact
+   messages (customer / prefix required / positive-whole-number seq),
+   the shell fetches next-seq on wizard open (React mount effect), and
+   priority display labels use the PRIORITY_LABELS port with raw
+   fallback. Accepted deviations (recorded, non-blocking): combobox
+   dropdown renders inline (layout shift; overlay port deferred),
+   combobox keyboard arrow navigation skipped, error banner uses the
+   app's red400 convention (exact React red-500/300 parity needs new
+   tokens via the canonical web @theme pipeline), seq input/preview
+   cosmetic mismatch while the seq field is focused. Line-limit
+   pressure: `order_step_customer.dart` 296/300 and
+   `order_wizard_provider_test.dart` 299/300 — the next change to
+   either must extract a widget/helper first.
 5. **Step 2** — consultation/prescription (walk-in checkbox, consultant,
    7 prescription fields). Verify: widget tests + Marionette.
 6. **Step 3** — product picker with the **faceted filter bar**: port
