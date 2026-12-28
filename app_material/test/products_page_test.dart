@@ -83,4 +83,48 @@ void main() {
     expect(find.text('No frames found'), findsOneWidget);
     expect(find.text('0 of 5 frames'), findsOneWidget);
   });
+
+  testWidgets('switcher matches the app corner and accent design',
+      (tester) async {
+    await pump(tester);
+    await openProducts(tester);
+
+    final button = tester.widget<SegmentedButton<ProductCategory>>(
+      find.byType(SegmentedButton<ProductCategory>),
+    );
+    final shape = button.style!.shape!.resolve(<WidgetState>{})!
+        as RoundedRectangleBorder;
+    // 25% of the 40dp button height, like every other button.
+    expect(
+      shape.borderRadius,
+      const BorderRadius.all(Radius.circular(10)),
+    );
+    expect(button.expandedInsets, EdgeInsets.zero); // full width
+  });
+
+  testWidgets('frame card opens the frame preview', (tester) async {
+    await pump(tester);
+    await openProducts(tester);
+
+    await tester.tap(find.text('Titan TT-1024'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Warranty'), findsOneWidget);
+    expect(find.text('Price'), findsOneWidget);
+    expect(find.text('Material'), findsOneWidget);
+  });
+
+  testWidgets('lens card opens the lens preview', (tester) async {
+    await pump(tester);
+    await openProducts(tester);
+    await tester.tap(find.text('Lenses'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Essilor ES-2000'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Coating'), findsOneWidget);
+    expect(find.text('Index'), findsOneWidget);
+    expect(find.text('Price'), findsOneWidget);
+  });
 }

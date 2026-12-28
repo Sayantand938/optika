@@ -7,6 +7,8 @@ import '../providers/lenses_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/rounded_avatar.dart';
+import 'frame_preview_page.dart';
+import 'lens_preview_page.dart';
 
 /// Which catalogue the products page is showing.
 enum ProductCategory { frames, lenses }
@@ -14,8 +16,8 @@ enum ProductCategory { frames, lenses }
 /// Products list — stock M3 widgets only (SegmentedButton, SearchBar,
 /// Card, ListTile). Frames/Lenses toggle mirrors the old app's
 /// category switch; search filters client-side, case-insensitive.
-/// Add and preview navigation are deliberately not wired yet — those
-/// pages arrive in their own legs.
+/// Cards open the read-only preview pages; the add/edit forms arrive
+/// in their own leg.
 class ProductsPage extends ConsumerStatefulWidget {
   const ProductsPage({super.key});
 
@@ -90,6 +92,37 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
 
   Widget _loading() => const Center(child: CircularProgressIndicator());
 
+  /// Switcher styling that matches the app's design language: full
+  /// width (expandedInsets), 25% corner radius (buttonCornerRadius,
+  /// like every button), hairline outline, and the white selected
+  /// segment (navAccent/onNavAccent) like the bottom-nav pill.
+  ButtonStyle _switcherStyle(ColorScheme scheme) {
+    return ButtonStyle(
+      shape: const WidgetStatePropertyAll<OutlinedBorder?>(
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(buttonCornerRadius),
+        ),
+      ),
+      side: WidgetStatePropertyAll<BorderSide>(
+        BorderSide(color: scheme.outlineVariant),
+      ),
+      elevation: const WidgetStatePropertyAll<double>(0),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? navAccent
+            : Colors.transparent,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? onNavAccent
+            : scheme.onSurfaceVariant,
+      ),
+      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      ),
+    );
+  }
+
   Widget _buildContent(List<Frame> frames, List<Lens> lenses) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -107,26 +140,25 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: SegmentedButton<ProductCategory>(
-                  segments: const [
-                    ButtonSegment(
-                      value: ProductCategory.frames,
-                      label: Text('Frames'),
-                      icon: Icon(Icons.visibility_outlined),
-                    ),
-                    ButtonSegment(
-                      value: ProductCategory.lenses,
-                      label: Text('Lenses'),
-                      icon: Icon(Icons.circle_outlined),
-                    ),
-                  ],
-                  selected: {_category},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (s) =>
-                      setState(() => _category = s.first),
-                ),
+              child: SegmentedButton<ProductCategory>(
+                segments: const [
+                  ButtonSegment(
+                    value: ProductCategory.frames,
+                    label: Text('Frames'),
+                    icon: Icon(Icons.visibility_outlined),
+                  ),
+                  ButtonSegment(
+                    value: ProductCategory.lenses,
+                    label: Text('Lenses'),
+                    icon: Icon(Icons.circle_outlined),
+                  ),
+                ],
+                selected: {_category},
+                showSelectedIcon: false,
+                expandedInsets: EdgeInsets.zero,
+                onSelectionChanged: (s) =>
+                    setState(() => _category = s.first),
+                style: _switcherStyle(scheme),
               ),
             ),
             Padding(
@@ -187,6 +219,11 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
           '${f.frameCategory} · ${f.frameShape} · ${f.frameColor} · ${f.size}',
         ),
         trailing: _price(f.mrp, f.offerPrice),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => FramePreviewPage(frame: f),
+          ),
+        ),
       ),
     );
   }
@@ -201,6 +238,11 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
           '· Index ${l.lensIndex.toStringAsFixed(2)}',
         ),
         trailing: _price(l.mrp, l.offerPrice),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LensPreviewPage(lens: l),
+          ),
+        ),
       ),
     );
   }
