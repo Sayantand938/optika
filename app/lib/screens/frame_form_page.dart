@@ -17,10 +17,9 @@ import '../widgets/not_found_view.dart';
 import '../widgets/required_hint.dart';
 
 /// Frame add/edit form — port of web/src/components/FrameFormPage.tsx.
-/// The Description field is derived live from the chosen properties
-/// (never stored); save goes through the engine's FrameRepository
-/// contract, which validates the draft (Rule 6) and surfaces
-/// ValidationException as a SnackBar.
+/// Description is derived live (never stored); save goes through the
+/// engine's FrameRepository contract, surfacing validation errors as a
+/// SnackBar (Rule 6).
 class FrameFormPage extends ConsumerStatefulWidget {
   final String? editId;
   final VoidCallback onDone;

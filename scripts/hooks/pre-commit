@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Pre-commit gates — fast checks only (full tests/builds live in
+# scripts/ci.sh and CI). Installed per clone with:
+#
+#   git config core.hooksPath scripts/hooks
+#
+# See scripts/README.md.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+echo "== Line limits (Rule 3) =="
+scripts/check_line_limits.sh
+
+echo "== dart analyze: engine, server (zero issues required) =="
+(cd engine && dart analyze --fatal-infos --fatal-warnings)
+(cd server && dart analyze --fatal-infos --fatal-warnings)
+
+echo "== flutter analyze: app =="
+(cd app && flutter analyze)
+
+echo "== web lint =="
+(cd web && npm run lint --silent)
+
+echo "Pre-commit gates passed."

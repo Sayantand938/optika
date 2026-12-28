@@ -92,7 +92,18 @@ export const useOrderStore = create<OrderWizardState>((set, get) => ({
   setOrderDate: (date) => set({ orderDate: date, error: null }),
   setPriority: (priority) => set({ priority, error: null }),
   setNotes: (notes) => set({ notes }),
-  setOrderPrefix: (prefix) => set({ orderPrefix: prefix, error: null }),
+  setOrderPrefix: (prefix) =>
+    set((s) => {
+      // If the seq field still shows an auto-filled value, it belongs to
+      // the OLD prefix — clear it so the blur fetch refills for the new
+      // one. A manually typed seq (differs from lastAutoSeq) is kept.
+      const wasAuto = s.orderSeq !== '' && s.orderSeq === s.lastAutoSeq
+      return {
+        orderPrefix: prefix,
+        error: null,
+        ...(wasAuto ? { orderSeq: '', lastAutoSeq: '' } : {}),
+      }
+    }),
   setOrderSeq: (seq) => set({ orderSeq: seq, error: null }),
 
   loadNextSeq: async () => {
@@ -101,11 +112,16 @@ export const useOrderStore = create<OrderWizardState>((set, get) => ({
       const res = await apiGet<{ prefix: string; nextSeq: number }>(
         `/orders/next-seq?prefix=${encodeURIComponent(prefix)}`,
       )
+      // Discard stale responses: a fetch started for an earlier prefix
+      // (mount, previous blur) can resolve after the user has moved on.
+      // Without this check the old prefix's seq clobbers the new one —
+      // the lastAutoSeq guard alone cannot see request ordering.
+      const currentPrefix = get().orderPrefix.trim() || 'ABC'
+      if (currentPrefix !== prefix) return
       const next = String(res.nextSeq)
       const current = get().orderSeq.trim()
       // Never clobber a manually edited number: only auto-fill when the
-      // field is empty or still shows the previous auto value. (A fetch
-      // started on prefix blur can resolve after the user typed a seq.)
+      // field is empty or still shows the previous auto value.
       if (current === '' || current === get().lastAutoSeq) {
         set({ orderSeq: next, lastAutoSeq: next })
       }

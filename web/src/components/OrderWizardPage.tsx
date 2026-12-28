@@ -6,9 +6,7 @@ import { OrderStepProducts } from './OrderStepProducts'
 import { OrderStepBilling } from './OrderStepBilling'
 import { OrderStepSummary } from './OrderStepSummary'
 import { useOrderStore } from '../stores/useOrderStore'
-import { useOrderConsultationStore } from '../stores/useOrderConsultationStore'
-import { useOrderItemsStore } from '../stores/useOrderItemsStore'
-import { useOrderBillingStore } from '../stores/useOrderBillingStore'
+import { resetOrderWizard } from '../stores/resetOrderWizard'
 import { secondaryButtonSurface } from '../theme/surfaces'
 
 const WIZARD_STEPS = [
@@ -32,10 +30,7 @@ export function OrderWizardPage({ onCreateCustomer, onExit }: OrderWizardPagePro
   const currentStep = useOrderStore((s) => s.currentStep)
 
   function handleStartAnother() {
-    useOrderStore.getState().reset()
-    useOrderConsultationStore.getState().reset()
-    useOrderItemsStore.getState().reset()
-    useOrderBillingStore.getState().reset()
+    resetOrderWizard()
   }
 
   return (

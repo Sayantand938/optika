@@ -17,6 +17,7 @@ import { LensPreviewPage } from './components/LensPreviewPage'
 import { OrderWizardPage } from './components/OrderWizardPage'
 import { OrdersPage } from './components/OrdersPage'
 import { SettingsPage } from './components/SettingsPage'
+import { resetOrderWizard } from './stores/resetOrderWizard'
 import { useOrderStore } from './stores/useOrderStore'
 import { MENU_ITEMS, type PageId } from './types'
 
@@ -146,7 +147,14 @@ function App() {
             onExit={() => setOrdersView('list')}
           />
         ) : (
-          <OrdersPage onNewOrder={() => setOrdersView('wizard')} />
+          <OrdersPage
+            onNewOrder={() => {
+              // Fresh wizard every time: without this, reopening after
+              // exiting mid-flow restored the previous step and draft.
+              resetOrderWizard()
+              setOrdersView('wizard')
+            }}
+          />
         )
       case 'customers':
         return (

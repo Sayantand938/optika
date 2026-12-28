@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Runs the same gate script as local development (scripts/ci.sh) so CI
+# and local runs can never drift apart. Activates on the first push to
+# a GitHub remote (the repo currently has none configured).
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Provides both flutter and dart on PATH.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Run all project gates
+        run: scripts/ci.sh
