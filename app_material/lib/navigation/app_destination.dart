@@ -12,6 +12,7 @@ enum AppDestination {
   lens('Lens', Icons.inventory_2_outlined, Icons.inventory_2),
   consultants('Consultants', Icons.people_outline, Icons.people),
   appointments('Appointments', Icons.event_outlined, Icons.event),
+  shop('Shop', Icons.store_outlined, Icons.store),
   settings('Settings', Icons.settings_outlined, Icons.settings);
 
   const AppDestination(this.label, this.icon, this.selectedIcon);

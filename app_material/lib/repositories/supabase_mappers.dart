@@ -126,3 +126,26 @@ String _dateOnly(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+// ---------- Shop details ----------
+
+ShopDetails shopDetailsFromRow(Map<String, dynamic> row) => ShopDetails(
+  id: row['id'].toString(),
+  name: row['name'] as String,
+  ownerName: row['owner_name'] as String,
+  phone1: row['phone1'] as String,
+  phone2: row['phone2'] as String?,
+  email: row['email'] as String?,
+  address: row['address'] as String?,
+  gstNumber: row['gst_number'] as String,
+);
+
+Map<String, dynamic> shopDetailsDraftToRow(ShopDetailsDraft d) => {
+  'name': d.name,
+  'owner_name': d.ownerName,
+  'phone1': d.phone1,
+  'phone2': d.phone2,
+  'email': d.email,
+  'address': d.address,
+  'gst_number': d.normalizedGst,
+};

@@ -9,6 +9,7 @@ import '../screens/customers_page.dart';
 import '../screens/orders_page.dart';
 import '../screens/lens_page.dart';
 import '../screens/settings_page.dart';
+import '../screens/shop_details_page.dart';
 import 'premium_bottom_nav.dart';
 
 /// Adaptive M3 app shell — stock Material widgets only.
@@ -109,6 +110,7 @@ class AppShell extends ConsumerWidget {
       AppDestination.consultants => const ConsultantsPage(),
       AppDestination.appointments => const AppointmentsPage(),
       AppDestination.lens => const LensPage(),
+      AppDestination.shop => const ShopDetailsPage(),
       AppDestination.settings => const SettingsPage(),
       _ => Center(
           child: Text(
