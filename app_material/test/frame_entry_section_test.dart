@@ -54,11 +54,18 @@ void main() {
       (tester) async {
     await pump(tester);
 
-    // Category dropdown is the first field of the form.
-    final firstDropdown = tester.widget<DropdownButtonFormField<String>>(
-      find.byType(DropdownButtonFormField<String>).first,
+    // Dropdown serial order (owner request): category, gender,
+    // material, size, shape, color, warranty.
+    final dropdownLabels = [
+      for (final d in tester.widgetList<DropdownButtonFormField<String>>(
+        find.byType(DropdownButtonFormField<String>),
+      ))
+        d.decoration.labelText,
+    ];
+    expect(
+      dropdownLabels,
+      ['Category', 'Gender', 'Material', 'Size', 'Shape', 'Color', 'Warranty'],
     );
-    expect(firstDropdown.decoration.labelText, 'Category');
 
     // Typing brand + model auto-fills the description (field index 4:
     // brand, model, MRP, offer, description).

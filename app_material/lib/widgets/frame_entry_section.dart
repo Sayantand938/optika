@@ -9,9 +9,9 @@ import '../providers/wizard_items_provider.dart';
 ///
 /// Frames are no longer picked from a catalogue — the user types the
 /// details here and each add stores a [FrameSnapshot] on the order
-/// line (AGENTS.md Rule 14). Dropdown fields (category, size, gender,
-/// material, shape, color, warranty) come from the managed Settings
-/// lists; **Category sits at the top** (owner request).
+/// line (AGENTS.md Rule 14). Dropdown fields come from the managed
+/// Settings lists in the owner's serial order: category, gender,
+/// material, size, shape, color, warranty.
 ///
 /// The **Description** field auto-fills with the typed/selected values
 /// (brand · model · size · … · warranty) as the user fills the form.
@@ -74,15 +74,16 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
   }
 
   /// The values typed/selected so far, joined in the form's serial
-  /// order like [FrameSnapshot.summary] (category first; empty text
+  /// order like [FrameSnapshot.summary] (category, brand, model,
+  /// gender, material, size, shape, color, warranty; empty text
   /// fields skipped).
   String _liveSummary() => [
         _category,
         _brandName.text.trim(),
         _modelCode.text.trim(),
-        _size,
         _gender,
         _material,
+        _size,
         _shape,
         _color,
         _warranty,
@@ -186,11 +187,11 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
           decoration: const InputDecoration(labelText: 'Model Code'),
           onChanged: (_) => _syncDescription(),
         )),
-        _dropdown('Size', sizes, _size, (v) => setState(() => _size = v)),
         _dropdown('Gender', genders, _gender,
             (v) => setState(() => _gender = v)),
         _dropdown('Material', materials, _material,
             (v) => setState(() => _material = v)),
+        _dropdown('Size', sizes, _size, (v) => setState(() => _size = v)),
         _dropdown('Shape', shapes, _shape, (v) => setState(() => _shape = v)),
         _dropdown('Color', colors, _color, (v) => setState(() => _color = v)),
         _dropdown('Warranty', warranties, _warranty,
