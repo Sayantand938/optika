@@ -48,13 +48,13 @@ abstract interface class OrderRepository {
 
   /// Validates and adds an item line to a draft order (wizard step 3).
   ///
-  /// [unitPrice] is the price resolved by the caller (the catalogue
-  /// lens's current offer price, or the frame snapshot's offer
-  /// price); it is snapshotted onto the line. When the order already
-  /// has a line for the same catalogue lens (type + id), the
-  /// quantities merge into that line and its original unit price is
-  /// kept. Frame lines embed a [FrameSnapshot] and never merge —
-  /// each add creates its own line.
+  /// [unitPrice] is the price resolved by the caller (the lens
+  /// snapshot's offer price); it is snapshotted onto the line. When
+  /// the order already has a line for the same catalogue lens AND the
+  /// same [LensSnapshot] (all fields equal), the quantities merge
+  /// into that line and its original unit price is kept; a re-pick
+  /// with different customized values creates a new line. Frame lines
+  /// embed a [FrameSnapshot] and never merge.
   ///
   /// Throws [NotFoundException] if the order does not exist,
   /// [ValidationException] if the order is not a draft or the draft is

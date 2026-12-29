@@ -145,14 +145,15 @@ class FakeOrderRepository implements OrderRepository {
     draft.validate();
     requireValidUnitPrice(unitPrice);
     final lines = _items[orderId] ??= [];
-    // Only catalogue lines (lens, productId set) merge on re-add;
-    // frame lines embed a snapshot and always create a new line.
+    // Lens lines merge on re-add only when the product id AND the
+    // full lens snapshot match; frame lines never merge.
     final index = draft.productId == null
         ? -1
         : lines.indexWhere(
             (l) =>
                 l.productType == draft.productType &&
-                l.productId == draft.productId,
+                l.productId == draft.productId &&
+                l.lens == draft.lens,
           );
     if (index != -1) {
       // Merge: quantities add up, the original unit price is kept.
@@ -162,6 +163,7 @@ class FakeOrderRepository implements OrderRepository {
         productType: lines[index].productType,
         productId: lines[index].productId,
         frame: lines[index].frame,
+        lens: lines[index].lens,
         quantity: lines[index].quantity + draft.quantity,
         unitPrice: lines[index].unitPrice,
       );
@@ -174,6 +176,7 @@ class FakeOrderRepository implements OrderRepository {
       productType: draft.productType,
       productId: draft.productId,
       frame: draft.frame,
+      lens: draft.lens,
       quantity: draft.quantity,
       unitPrice: unitPrice,
     );
@@ -201,6 +204,7 @@ class FakeOrderRepository implements OrderRepository {
       productType: lines[index].productType,
       productId: lines[index].productId,
       frame: lines[index].frame,
+      lens: lines[index].lens,
       quantity: quantity,
       unitPrice: lines[index].unitPrice,
     );

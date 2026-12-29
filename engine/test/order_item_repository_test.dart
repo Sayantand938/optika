@@ -39,6 +39,16 @@ void main() {
     expect(await repo.listItems(order.id), hasLength(1));
   });
 
+  test('same lens with a different snapshot does NOT merge', () async {
+    final order = await createDraft();
+    final first = await repo.addItem(order.id, lensDraft, 1500);
+    final second = await repo.addItem(order.id, lensDraftCustomized, 1200);
+    expect(second.id, isNot(first.id));
+    final items = await repo.listItems(order.id);
+    expect(items, hasLength(2));
+    expect(items[1].lens?.offerPrice, 1200);
+  });
+
   test('frame lines never merge — each add creates its own line', () async {
     final order = await createDraft();
     final first = await repo.addItem(order.id, frameDraft, 1999);
@@ -56,6 +66,7 @@ void main() {
       const OrderItemDraft(
         productType: OrderItemType.lens,
         productId: 'l2',
+        lens: lensSnapshot,
         quantity: 1,
       ),
       100,

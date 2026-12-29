@@ -23,6 +23,7 @@ void main() {
       const OrderItemDraft(
         productType: OrderItemType.lens,
         productId: 'l1',
+        lens: lensSnapshot,
         quantity: 2,
       ),
       1500,
@@ -143,6 +144,7 @@ void main() {
         orderId: 'o1',
         productType: OrderItemType.lens,
         productId: 'l1',
+        lens: lensSnapshot,
         quantity: 2,
         unitPrice: 1500,
       ),

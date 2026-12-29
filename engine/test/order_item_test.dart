@@ -31,6 +31,7 @@ void main() {
       const draft = OrderItemDraft(
         productType: OrderItemType.lens,
         productId: '  ',
+        lens: lensSnapshot,
         quantity: 1,
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
@@ -59,6 +60,46 @@ void main() {
         productType: OrderItemType.lens,
         productId: 'l1',
         frame: frameSnapshot,
+        lens: lensSnapshot,
+        quantity: 1,
+      );
+      expect(draft.validate, throwsA(isA<ValidationException>()));
+    });
+
+    test('rejects a lens line without a lens snapshot', () {
+      const draft = OrderItemDraft(
+        productType: OrderItemType.lens,
+        productId: 'l1',
+        quantity: 1,
+      );
+      expect(draft.validate, throwsA(isA<ValidationException>()));
+    });
+
+    test('rejects a frame line carrying a lens snapshot', () {
+      const draft = OrderItemDraft(
+        productType: OrderItemType.frame,
+        frame: frameSnapshot,
+        lens: lensSnapshot,
+        quantity: 1,
+      );
+      expect(draft.validate, throwsA(isA<ValidationException>()));
+    });
+
+    test('rejects an invalid lens snapshot', () {
+      const draft = OrderItemDraft(
+        productType: OrderItemType.lens,
+        productId: 'l1',
+        lens: LensSnapshot(
+          brandName: 'Essilor',
+          modelCode: 'ES-2000',
+          lensType: 'Single Vision',
+          lensMaterial: 'Polycarbonate',
+          lensCoating: 'Anti-Reflective',
+          lensIndex: '1.67',
+          mrp: 1000,
+          offerPrice: 1500,
+          description: '',
+        ),
         quantity: 1,
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
@@ -90,6 +131,7 @@ void main() {
       const draft = OrderItemDraft(
         productType: OrderItemType.lens,
         productId: 'l1',
+        lens: lensSnapshot,
         quantity: 0,
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
@@ -102,6 +144,7 @@ void main() {
       orderId: 'o1',
       productType: OrderItemType.lens,
       productId: 'l1',
+      lens: lensSnapshot,
       quantity: 3,
       unitPrice: 499.5,
     );

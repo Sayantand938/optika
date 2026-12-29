@@ -13,6 +13,7 @@ export 'src/models/customer.dart';
 export 'src/models/consultant.dart';
 export 'src/models/frame_snapshot.dart';
 export 'src/models/lens.dart';
+export 'src/models/lens_snapshot.dart';
 export 'src/models/order.dart';
 export 'src/models/order_billing.dart';
 export 'src/models/order_item.dart';
