@@ -73,13 +73,13 @@ void main() {
   testWidgets('combined button adds the frame + lens lines together',
       (tester) async {
     await pump(tester);
-    // Frame fields first (text fields 0..4 = brand, model, MRP,
-    // offer, description — the lens customize form is not built yet).
-    // Brand is required by the engine's FrameSnapshot validation.
+    // Frame fields first (text fields 0..4 = brand, model,
+    // description, MRP, offer — the lens customize form is not built
+    // yet). Brand is required by the engine's FrameSnapshot validation.
     await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
     await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
-    await tester.enterText(find.byType(TextFormField).at(2), '3000');
-    await tester.enterText(find.byType(TextFormField).at(3), '2500');
+    await tester.enterText(find.byType(TextFormField).at(3), '3000');
+    await tester.enterText(find.byType(TextFormField).at(4), '2500');
     await pickFirstLens(tester);
 
     await tester.tap(find.text('Add Complete Eyewear'));

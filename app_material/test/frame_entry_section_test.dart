@@ -69,15 +69,15 @@ void main() {
       ['Category', 'Gender', 'Material', 'Size', 'Shape', 'Color', 'Warranty'],
     );
 
-    // Typing brand + model auto-fills the description (field index 4:
-    // brand, model, MRP, offer, description).
+    // Typing brand + model auto-fills the description (field index 2:
+    // brand, model, description, MRP, offer).
     await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
     await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
     await tester.pumpAndSettle();
 
-    final description = fieldAt(tester, 4).controller!.text;
+    final description = fieldAt(tester, 2).controller!.text;
     // Serial order: category first, then brand, model, size, ...
-    expect(description, startsWith('Frame · Titan · TT-9999'));
+    expect(description, startsWith('Frame Titan TT-9999'));
     expect(description, contains('Small')); // default size dropdown
   });
 
@@ -86,8 +86,8 @@ void main() {
     await pump(tester);
     await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
     await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
-    await tester.enterText(find.byType(TextFormField).at(2), '3000');
-    await tester.enterText(find.byType(TextFormField).at(3), '2500');
+    await tester.enterText(find.byType(TextFormField).at(3), '3000');
+    await tester.enterText(find.byType(TextFormField).at(4), '2500');
 
     await tester.tap(find.text('Add to order'));
     await tester.pumpAndSettle();
@@ -99,13 +99,13 @@ void main() {
     final added = frameLines.last;
     expect(added.frame?.brandName, 'Titan');
     expect(added.unitPrice, 2500);
-    expect(added.frame?.notes, startsWith('Frame · Titan · TT-9999'));
+    expect(added.frame?.notes, startsWith('Frame Titan TT-9999'));
     expect(added.frame?.notes, contains('Small'));
 
     // Form reset: text fields cleared, description re-synced to the
     // reset dropdowns (no 'Titan' left).
     expect(fieldAt(tester, 0).controller!.text, isEmpty);
-    final afterReset = fieldAt(tester, 4).controller!.text;
+    final afterReset = fieldAt(tester, 2).controller!.text;
     expect(afterReset, isNot(contains('Titan')));
     expect(afterReset, contains('Small'));
   });
@@ -115,12 +115,12 @@ void main() {
     await pump(tester);
     await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
     await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
-    await tester.enterText(find.byType(TextFormField).at(2), '3000');
-    await tester.enterText(find.byType(TextFormField).at(3), '2500');
+    await tester.enterText(find.byType(TextFormField).at(3), '3000');
+    await tester.enterText(find.byType(TextFormField).at(4), '2500');
 
     // Edit the description manually — auto-fill must stop.
     await tester.enterText(
-      find.byType(TextFormField).at(4),
+      find.byType(TextFormField).at(2),
       'Custom frame for gift',
     );
     // Change a dropdown afterwards: the manual text must survive.
@@ -130,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      fieldAt(tester, 4).controller!.text,
+      fieldAt(tester, 2).controller!.text,
       'Custom frame for gift',
     );
 

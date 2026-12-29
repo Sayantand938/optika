@@ -14,7 +14,9 @@ import '../providers/wizard_items_provider.dart';
 /// material, size, shape, color, warranty.
 ///
 /// The **Description** field auto-fills with the typed/selected values
-/// (brand · model · size · … · warranty) as the user fills the form.
+/// (brand model size … warranty, space-separated — owner request) as
+/// the user fills the form. The box sits right after Warranty,
+/// before the MRP / offer price fields (owner request).
 /// It is free-form: once the user edits it manually, auto-fill stops
 /// and their text wins — it can be edited or cleared freely (owner
 /// decision). It is stored in the snapshot's `notes` column (no
@@ -93,7 +95,7 @@ class FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
         _shape,
         _color,
         _warranty,
-      ].where((p) => p.isNotEmpty).join(' · ');
+      ].where((p) => p.isNotEmpty).join(' ');
 
   /// Refreshes the description from the current fields — unless the
   /// user has edited it manually (their text wins).
@@ -197,16 +199,6 @@ class FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
         _dropdown('Warranty', warranties, _warranty,
             (v) => setState(() => _warranty = v)),
         _field(TextFormField(
-          controller: _mrp,
-          decoration: const InputDecoration(labelText: 'MRP (₹)'),
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-        )),
-        _field(TextFormField(
-          controller: _offerPrice,
-          decoration: const InputDecoration(labelText: 'Offer Price (₹)'),
-          keyboardType: TextInputType.numberWithOptions(decimal: true),
-        )),
-        _field(TextFormField(
           controller: _description,
           decoration: const InputDecoration(
             labelText: 'Description',
@@ -215,6 +207,16 @@ class FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
           minLines: 2,
           maxLines: 4,
           onChanged: (_) => _descriptionTouched = true,
+        )),
+        _field(TextFormField(
+          controller: _mrp,
+          decoration: const InputDecoration(labelText: 'MRP (₹)'),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
+        )),
+        _field(TextFormField(
+          controller: _offerPrice,
+          decoration: const InputDecoration(labelText: 'Offer Price (₹)'),
+          keyboardType: TextInputType.numberWithOptions(decimal: true),
         )),
         if (widget.showAddButton) ...[
           const SizedBox(height: 8),

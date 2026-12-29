@@ -181,8 +181,8 @@ void main() {
       expect(data.lines, hasLength(2));
       expect(
         data.lines[0].description,
-        'frame — Frame · Titan · TT-1024 · Male · Plastic · Medium · '
-            'Square · Red · 3M · Gift wrap requested',
+        'frame — Frame Titan TT-1024 Male Plastic Medium Square Red 3M '
+            'Gift wrap requested',
       );
       expect(data.lines[1].description, 'lens — Essilor ES-2000');
       expect(data.discount, 200);
