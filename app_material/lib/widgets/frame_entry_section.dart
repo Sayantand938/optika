@@ -73,13 +73,14 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     _warranty = _firstOf('warranty');
   }
 
-  /// The values typed/selected so far, joined like
-  /// [FrameSnapshot.summary] (empty text fields skipped).
+  /// The values typed/selected so far, joined in the form's serial
+  /// order like [FrameSnapshot.summary] (category first; empty text
+  /// fields skipped).
   String _liveSummary() => [
+        _category,
         _brandName.text.trim(),
         _modelCode.text.trim(),
         _size,
-        _category,
         _gender,
         _material,
         _shape,

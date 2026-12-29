@@ -67,9 +67,9 @@ void main() {
     await tester.pumpAndSettle();
 
     final description = fieldAt(tester, 4).controller!.text;
-    expect(description, contains('Titan · TT-9999'));
+    // Serial order: category first, then brand, model, size, ...
+    expect(description, startsWith('Frame · Titan · TT-9999'));
     expect(description, contains('Small')); // default size dropdown
-    expect(description, contains('Frame')); // default category
   });
 
   testWidgets('untouched description is stored as the auto-filled text',
@@ -90,7 +90,7 @@ void main() {
     final added = frameLines.last;
     expect(added.frame?.brandName, 'Titan');
     expect(added.unitPrice, 2500);
-    expect(added.frame?.notes, contains('Titan · TT-9999'));
+    expect(added.frame?.notes, startsWith('Frame · Titan · TT-9999'));
     expect(added.frame?.notes, contains('Small'));
 
     // Form reset: text fields cleared, description re-synced to the
