@@ -49,6 +49,10 @@ Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
           ? 'frame — ${f.summary}'
           : 'frame — ${f.summary} · $notes';
     }
+    final snapshot = item.lens;
+    if (snapshot != null) {
+      return 'lens — ${snapshot.brandName} ${snapshot.modelCode}';
+    }
     final l = ref.read(lensByIdProvider(item.productId ?? ''));
     final name =
         l == null ? (item.productId ?? 'lens') : '${l.brandName} ${l.modelCode}';

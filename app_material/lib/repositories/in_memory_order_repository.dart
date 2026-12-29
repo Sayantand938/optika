@@ -148,12 +148,13 @@ class InMemoryOrderRepository implements OrderRepository {
     requireValidUnitPrice(unitPrice);
     for (var i = 0; i < _items.length; i++) {
       final line = _items[i];
-      // Only catalogue lines (lens) merge on re-add; frame lines embed
-      // a snapshot and always create a new line.
+      // Lens lines merge on re-add only when the product id AND the
+      // full lens snapshot match; frame lines never merge.
       if (draft.productId != null &&
           line.orderId == orderId &&
           line.productType == draft.productType &&
-          line.productId == draft.productId) {
+          line.productId == draft.productId &&
+          line.lens == draft.lens) {
         // Merge: quantities add, the original unit price snapshot is kept.
         final merged = OrderItem(
           id: line.id,
@@ -161,6 +162,7 @@ class InMemoryOrderRepository implements OrderRepository {
           productType: line.productType,
           productId: line.productId,
           frame: line.frame,
+          lens: line.lens,
           quantity: line.quantity + draft.quantity,
           unitPrice: line.unitPrice,
         );
@@ -174,6 +176,7 @@ class InMemoryOrderRepository implements OrderRepository {
       productType: draft.productType,
       productId: draft.productId,
       frame: draft.frame,
+      lens: draft.lens,
       quantity: draft.quantity,
       unitPrice: unitPrice,
     );
@@ -201,6 +204,7 @@ class InMemoryOrderRepository implements OrderRepository {
       productType: line.productType,
       productId: line.productId,
       frame: line.frame,
+      lens: line.lens,
       quantity: quantity,
       unitPrice: line.unitPrice,
     );

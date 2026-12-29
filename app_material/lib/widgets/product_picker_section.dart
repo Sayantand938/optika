@@ -7,7 +7,6 @@ import '../providers/lenses_provider.dart';
 import '../providers/wizard_items_provider.dart';
 import '../utils/format.dart';
 import '../utils/product_filters.dart';
-import '../utils/product_resolver.dart';
 import 'lens_customize_form.dart';
 import 'product_filter_bar.dart';
 
@@ -42,11 +41,25 @@ class _ProductPickerSectionState
 
   Future<void> _add() async {
     final d = _lensDraft;
-    if (d == null) return;
+    final productId = _selectedId;
+    if (d == null || productId.isEmpty) return;
     final qty = int.tryParse(_qty.text.trim()) ?? 1;
     final notifier = ref.read(wizardItemsProvider.notifier);
-    final id = await resolveLensId(ref, d);
-    await notifier.addItem(id, qty < 1 ? 1 : qty, d.offerPrice);
+    await notifier.addLensItem(
+      productId,
+      LensSnapshot(
+        brandName: d.brandName,
+        modelCode: d.modelCode,
+        lensType: d.lensType,
+        lensMaterial: d.lensMaterial,
+        lensCoating: d.lensCoating,
+        lensIndex: d.lensIndex,
+        mrp: d.mrp,
+        offerPrice: d.offerPrice,
+        description: d.description,
+      ),
+      qty < 1 ? 1 : qty,
+    );
     if (mounted) {
       setState(() {
         _selectedId = '';

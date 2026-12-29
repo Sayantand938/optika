@@ -6,8 +6,9 @@ import '../utils/format.dart';
 
 /// Current order lines for wizard step 3 — each line shows the product
 /// name, quantity stepper, line total, and a remove button. Frame
-/// lines render from their embedded snapshot; lens lines resolve the
-/// catalogue name. Stock M3 widgets only. Embedded (no Scaffold).
+/// and lens lines render from their embedded snapshots; the catalogue
+/// lookup is only a fallback for legacy lines. Stock M3 widgets only.
+/// Embedded (no Scaffold).
 class OrderLinesList extends ConsumerWidget {
   final List<OrderItem> items;
   final List<Lens> lenses;
@@ -28,6 +29,10 @@ class OrderLinesList extends ConsumerWidget {
     if (item.productType == OrderItemType.frame) {
       final f = item.frame;
       return f == null ? 'Frame' : '${f.brandName} ${f.modelCode}';
+    }
+    final snapshot = item.lens;
+    if (snapshot != null) {
+      return '${snapshot.brandName} ${snapshot.modelCode}';
     }
     for (final l in lenses) {
       if (l.id == item.productId) return '${l.brandName} ${l.modelCode}';

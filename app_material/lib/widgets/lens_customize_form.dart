@@ -72,6 +72,10 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
       _mrp.text = _numText(l.mrp);
       _offerPrice.text = _numText(l.offerPrice);
     }
+    // Emit once so the parent holds a draft even when the user adds
+    // the line without editing any field first (previously a silent
+    // no-op). The parent callback is a plain field assignment.
+    _emit();
   }
 
   @override

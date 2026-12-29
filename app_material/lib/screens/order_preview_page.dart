@@ -68,6 +68,10 @@ class OrderPreviewPage extends ConsumerWidget {
         final f = item.frame;
         return f == null ? 'Frame' : '${f.brandName} ${f.modelCode}';
       }
+      final snapshot = item.lens;
+      if (snapshot != null) {
+        return '${snapshot.brandName} ${snapshot.modelCode}';
+      }
       for (final l in lenses) {
         if (l.id == item.productId) {
           return '${l.brandName} ${l.modelCode}';

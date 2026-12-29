@@ -66,22 +66,23 @@ class WizardItemsNotifier extends Notifier<WizardItemsState> {
     }
   }
 
-  /// Adds a catalogue lens line (lens-only — frame lines go through
-  /// [addFrameItem]). The unit price comes from the (possibly
-  /// customized) catalogue product — the app resolves it before
-  /// calling.
-  Future<void> addItem(
+  /// Adds a lens line (frame lines go through [addFrameItem]).
+  /// [productId] is the catalogue blueprint link; [snapshot] carries
+  /// the customized values chosen in the wizard and its offer price
+  /// becomes the line's unit price.
+  Future<void> addLensItem(
     String productId,
+    LensSnapshot snapshot,
     int quantity,
-    double unitPrice,
   ) =>
       _addLine(
         OrderItemDraft(
           productType: OrderItemType.lens,
           productId: productId,
+          lens: snapshot,
           quantity: quantity,
         ),
-        unitPrice,
+        snapshot.offerPrice,
       );
 
   /// Adds a frame line — the details are typed directly into the
