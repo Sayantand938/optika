@@ -37,6 +37,8 @@ dependencies:
   url_launcher: ^6.3.3
   font_awesome_flutter: ^11.0.0
   printing: ^6.0.0
+  marionette_flutter: ^1.1.0
+  marionette_material: ^1.1.0
   engine:
     path: ../engine
 
