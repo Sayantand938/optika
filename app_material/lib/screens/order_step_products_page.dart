@@ -11,7 +11,6 @@ import '../widgets/product_picker_section.dart';
 
 /// Product type selection for wizard step 3.
 enum ProductMode {
-  complete('Complete'),
   frame('Frame'),
   lens('Lens');
 
@@ -19,12 +18,17 @@ enum ProductMode {
   const ProductMode(this.label);
 }
 
-/// Wizard step 3 'Products' — thin shell. A three-way ProductMode
-/// selector (Complete / Frame / Lens) chooses the sections shown:
-/// frames are typed directly into [FrameEntrySection] (no catalogue),
-/// lenses are picked from the catalogue via [ProductPickerSection].
-/// Complete stacks both under ONE combined 'Add Complete Eyewear'
-/// button (owner request) — no per-section Add buttons there.
+/// Wizard step 3 'Products' — thin shell. A two-way ProductMode
+/// selector (Frame / Lens) chooses the section shown: frames are
+/// typed directly into [FrameEntrySection] (no catalogue), lenses are
+/// picked from the catalogue via [ProductPickerSection]. Each section
+/// keeps its own Add button; both line kinds can land on the same
+/// order by switching modes.
+///
+/// The former Complete mode (one combined 'Add Complete Eyewear'
+/// button adding frame + lens together) is dropped for now (owner
+/// request) — the sections retain their showAddButton/addToOrder
+/// hooks in case it returns.
 /// Order lines and Back/Next are shared below.
 class OrderStepProductsPage extends ConsumerStatefulWidget {
   const OrderStepProductsPage({super.key});
@@ -36,28 +40,7 @@ class OrderStepProductsPage extends ConsumerStatefulWidget {
 
 class _OrderStepProductsPageState
     extends ConsumerState<OrderStepProductsPage> {
-  ProductMode _mode = ProductMode.complete;
-  final _frameKey = GlobalKey<FrameEntrySectionState>();
-  final _lensKey = GlobalKey<ProductPickerSectionState>();
-
-  /// Complete mode's single Add button (owner request): adds the
-  /// frame line and the lens line together. Nothing is added when no
-  /// lens is chosen yet, and an invalid frame form blocks the lens
-  /// line too (Complete = both, never one half alone).
-  Future<void> _addCompleteEyewear() async {
-    final lens = _lensKey.currentState;
-    if (lens == null || !lens.hasSelection) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose a lens product first')),
-      );
-      return;
-    }
-    final frame = _frameKey.currentState;
-    if (frame == null) return;
-    final frameAdded = await frame.addToOrder();
-    if (!frameAdded || !mounted) return;
-    await lens.addToOrder();
-  }
+  ProductMode _mode = ProductMode.frame;
 
   @override
   void initState() {
@@ -86,22 +69,10 @@ class _OrderStepProductsPageState
           onSelectionChanged: (s) => setState(() => _mode = s.first),
         ),
         const SizedBox(height: 16),
-        if (_mode == ProductMode.complete) ...[
-          FrameEntrySection(key: _frameKey, showAddButton: false),
-          const SizedBox(height: 24),
-          const Divider(),
-          const SizedBox(height: 24),
-          ProductPickerSection(key: _lensKey, showAddButton: false),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed:
-                itemsState.submitting ? null : _addCompleteEyewear,
-            child: const Text('Add Complete Eyewear'),
-          ),
-        ] else if (_mode == ProductMode.frame)
-          FrameEntrySection(key: _frameKey)
+        if (_mode == ProductMode.frame)
+          const FrameEntrySection()
         else
-          ProductPickerSection(key: _lensKey),
+          const ProductPickerSection(),
         const SizedBox(height: 24),
         Text('Order lines (${itemsState.items.length})',
             style: text.labelLarge),

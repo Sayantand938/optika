@@ -26,8 +26,9 @@ class ProductPickerSection extends ConsumerStatefulWidget {
   const ProductPickerSection({super.key, this.showAddButton = true});
 
   /// When false the section renders no Add button of its own — the
-  /// parent (Complete mode) drives [ProductPickerSectionState.addToOrder]
-  /// from one combined button instead (owner request).
+  /// parent drove [ProductPickerSectionState.addToOrder] from one
+  /// combined button in the dropped Complete mode (owner request).
+  /// Retained in case Complete mode returns; always true today.
   final bool showAddButton;
 
   @override
@@ -48,7 +49,8 @@ class ProductPickerSectionState extends ConsumerState<ProductPickerSection> {
   }
 
   /// Whether a catalogue lens is chosen and its customize draft is
-  /// ready — the combined Complete-mode button checks this first.
+  /// ready — the dropped Complete mode's combined button checked
+  /// this first. Retained in case Complete mode returns.
   bool get hasSelection => _selectedId.isNotEmpty && _lensDraft != null;
 
   Future<bool> addToOrder() async {

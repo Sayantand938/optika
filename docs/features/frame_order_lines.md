@@ -53,12 +53,11 @@ id). See root `AGENTS.md` Rule 14.
   filters untouched (owner-reported bug fix: rewriting them to the
   picked product's values collapsed the Product list to that one
   lens, and 'Clear all filters' then wiped the selection).
-- **Complete** mode stacks both sections under a single **Add
-  Complete Eyewear** button (owner request) instead of per-section
-  Add buttons: it adds the frame line and the lens line together —
-  nothing is added when no lens is chosen yet, and an invalid frame
-  form blocks the lens line too (Complete = both halves, never one
-  alone). Frame/Lens modes keep their own Add buttons.
+- **Complete mode is dropped** (owner request): step 3 offers a
+  Frame/Lens selector only, each section with its own Add button.
+  Both line kinds can still land on the same order by switching
+  modes. The sections retain their `showAddButton`/`addToOrder`
+  hooks in case the combined mode returns.
 - Order list, preview, and PDF export render frame lines from the
   snapshot; no frames provider or repository remains.
 

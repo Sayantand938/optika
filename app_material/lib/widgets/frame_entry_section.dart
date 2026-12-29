@@ -26,8 +26,9 @@ class FrameEntrySection extends ConsumerStatefulWidget {
   const FrameEntrySection({super.key, this.showAddButton = true});
 
   /// When false the section renders no Add button of its own — the
-  /// parent (Complete mode) drives [FrameEntrySectionState.addToOrder]
-  /// from one combined button instead (owner request).
+  /// parent drove [FrameEntrySectionState.addToOrder] from one
+  /// combined button in the dropped Complete mode (owner request).
+  /// Retained in case Complete mode returns; always true today.
   final bool showAddButton;
 
   @override
