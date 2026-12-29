@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_destination.dart';
 import '../navigation/current_destination_provider.dart';
+import '../screens/appointments_page.dart';
 import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
 import '../screens/orders_page.dart';
@@ -106,6 +107,7 @@ class AppShell extends ConsumerWidget {
       AppDestination.customers => const CustomersPage(),
       AppDestination.orders => const OrdersPage(),
       AppDestination.consultants => const ConsultantsPage(),
+      AppDestination.appointments => const AppointmentsPage(),
       AppDestination.products => const ProductsPage(),
       AppDestination.settings => const SettingsPage(),
       _ => Center(

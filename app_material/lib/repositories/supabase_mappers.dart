@@ -97,3 +97,30 @@ Map<String, dynamic> lensDraftToRow(LensDraft d) => {
   'offer_price': d.offerPrice,
   'description': d.description,
 };
+
+// ---------- Appointments ----------
+
+Appointment appointmentFromRow(Map<String, dynamic> row) => Appointment(
+  id: row['id'] as String,
+  date: DateTime.parse(row['appointment_date'] as String),
+  timeSlot: row['time_slot'] as String?,
+  customerId: row['customer_id'] as String,
+  consultantId: row['consultant_id'] as String,
+  status: AppointmentStatus.fromLabel(row['status'] as String),
+  notes: row['notes'] as String?,
+  createdAt: DateTime.parse(row['created_at'] as String),
+);
+
+Map<String, dynamic> appointmentDraftToRow(AppointmentDraft d) => {
+  'appointment_date': _dateOnly(d.date),
+  'time_slot': d.timeSlot,
+  'customer_id': d.customerId,
+  'consultant_id': d.consultantId,
+  'notes': d.notes,
+};
+
+/// Date-only string for postgrest `date` columns (YYYY-MM-DD).
+String _dateOnly(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';
