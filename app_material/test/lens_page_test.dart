@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'font_loader.dart';
 
-/// Products list tests — the lens catalogue (frames are no longer
+/// Lens list tests — the lens catalogue (frames are no longer
 /// catalogue entries). Client-side search, counts, empty state, the
 /// add-lens form, and the preview kebab. Mock catalogue: 5 lenses
 /// (Essilor ES-2000, Hoya HY-100, Zeiss ZS-350, ...).
@@ -30,8 +30,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openProducts(WidgetTester tester) async {
-    // Products is a secondary destination — via the More sheet at
+  Future<void> openLens(WidgetTester tester) async {
+    // Lens is a secondary destination — via the More sheet at
     // compact width.
     await tester.tap(
       find.descendant(
@@ -40,14 +40,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Products').last);
+    await tester.tap(find.text('Lens').last);
     await tester.pumpAndSettle();
   }
 
-  testWidgets('products page shows the lens catalogue with count',
+  testWidgets('lens page shows the lens catalogue with count',
       (tester) async {
     await pump(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     expect(find.text('5 of 5 lenses'), findsOneWidget);
     expect(find.text('Essilor ES-2000'), findsOneWidget);
@@ -57,7 +57,7 @@ void main() {
 
   testWidgets('search filters the catalogue', (tester) async {
     await pump(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     await tester.enterText(find.byType(TextField), 'zeiss');
     await tester.pumpAndSettle();
@@ -70,7 +70,7 @@ void main() {
   testWidgets('search with no match shows the empty message',
       (tester) async {
     await pump(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     await tester.enterText(find.byType(TextField), 'zzzz');
     await tester.pumpAndSettle();
@@ -81,7 +81,7 @@ void main() {
 
   testWidgets('lens card opens the lens preview', (tester) async {
     await pump(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     await tester.tap(find.text('Essilor ES-2000'));
     await tester.pumpAndSettle();
@@ -93,7 +93,7 @@ void main() {
 
   testWidgets('FAB adds a lens through the add form', (tester) async {
     await pumpTall(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
@@ -114,7 +114,7 @@ void main() {
 
   testWidgets('lens preview kebab deletes the lens', (tester) async {
     await pumpTall(tester);
-    await openProducts(tester);
+    await openLens(tester);
 
     await tester.tap(find.text('Essilor ES-2000'));
     await tester.pumpAndSettle();

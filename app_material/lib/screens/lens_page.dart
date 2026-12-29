@@ -9,19 +9,21 @@ import '../widgets/rounded_avatar.dart';
 import 'lens_form_page.dart';
 import 'lens_preview_page.dart';
 
-/// Products list — the lens catalogue (frames are no longer catalogue
+/// Lens list — the lens catalogue (frames are no longer catalogue
 /// entries; they are typed directly into the order wizard). Stock M3
 /// widgets only (SearchBar, Card, ListTile). Search filters
 /// client-side, case-insensitive. Cards open the preview page
 /// (kebab: edit/delete); the FAB opens the add-lens form.
-class ProductsPage extends ConsumerStatefulWidget {
-  const ProductsPage({super.key});
+/// Renamed from ProductsPage (owner request: the catalogue holds
+/// only lenses now).
+class LensPage extends ConsumerStatefulWidget {
+  const LensPage({super.key});
 
   @override
-  ConsumerState<ProductsPage> createState() => _ProductsPageState();
+  ConsumerState<LensPage> createState() => _LensPageState();
 }
 
-class _ProductsPageState extends ConsumerState<ProductsPage> {
+class _LensPageState extends ConsumerState<LensPage> {
   final _search = TextEditingController();
   String _query = '';
 

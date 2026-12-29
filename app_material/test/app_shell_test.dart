@@ -55,14 +55,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Products'), findsOneWidget);
+    expect(find.text('Lens'), findsOneWidget);
     expect(find.text('Consultants'), findsOneWidget);
     expect(find.text('Appointments'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
 
-    await tester.tap(find.text('Products'));
+    await tester.tap(find.text('Lens'));
     await tester.pumpAndSettle();
-    expect(appBarTitle(tester), 'Products');
+    expect(appBarTitle(tester), 'Lens');
   });
 
   testWidgets('medium width shows the NavigationRail with all destinations',
