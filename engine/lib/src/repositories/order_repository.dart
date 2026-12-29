@@ -1,4 +1,5 @@
 import '../errors.dart';
+import '../models/frame_snapshot.dart';
 import '../models/order.dart';
 import '../models/order_billing.dart';
 import '../models/order_item.dart';
@@ -25,6 +26,16 @@ abstract interface class OrderRepository {
   /// sequence + 1, or 1 when the prefix has no orders yet.
   Future<int> nextSeq(String prefix);
 
+  /// Validates and applies wizard step 1 (header: customer, date,
+  /// priority, notes, order ID) to an existing draft order — the edit
+  /// mode of the wizard. Returns the updated record.
+  ///
+  /// Only draft orders may be edited (see [ensureOrderEditable]).
+  /// Throws [NotFoundException] if the id does not exist,
+  /// [ValidationException] if the order is not a draft, the draft is
+  /// invalid, or the new order ID collides with another order.
+  Future<Order> updateHeader(String id, OrderHeaderDraft draft);
+
   /// Validates and applies wizard step 2 (consultation/walk-in +
   /// prescription) to an existing order. Returns the updated record.
   ///
@@ -37,10 +48,13 @@ abstract interface class OrderRepository {
 
   /// Validates and adds an item line to a draft order (wizard step 3).
   ///
-  /// [unitPrice] is the product's current offer price, resolved by the
-  /// caller; it is snapshotted onto the line. When the order already has
-  /// a line for the same product (type + id), the quantities merge into
-  /// that line and its original unit price is kept.
+  /// [unitPrice] is the price resolved by the caller (the catalogue
+  /// lens's current offer price, or the frame snapshot's offer
+  /// price); it is snapshotted onto the line. When the order already
+  /// has a line for the same catalogue lens (type + id), the
+  /// quantities merge into that line and its original unit price is
+  /// kept. Frame lines embed a [FrameSnapshot] and never merge —
+  /// each add creates its own line.
   ///
   /// Throws [NotFoundException] if the order does not exist,
   /// [ValidationException] if the order is not a draft or the draft is
@@ -88,22 +102,23 @@ abstract interface class OrderRepository {
 
   /// Deletes the order with the given id.
   ///
-  /// Only draft orders may be deleted (see [ensureOrderDeletable]);
-  /// confirmed and cancelled orders are permanent records.
+  /// Draft and confirmed orders may be deleted (see
+  /// [ensureOrderDeletable]); cancelled orders are permanent records.
   /// Throws [NotFoundException] if the id does not exist and
-  /// [ValidationException] if the order is not a draft.
+  /// [ValidationException] if the order is cancelled.
   Future<void> delete(String id);
 }
 
-/// Business rule for deletion: only draft orders may be deleted.
+/// Business rule for deletion: draft and confirmed orders may be
+/// deleted; cancelled orders are permanent records (owner decision).
 ///
 /// Lives in the engine so every repository implementation (Supabase,
 /// in-memory fakes) enforces the same rule (AGENTS.md Rule 6).
-/// Throws [ValidationException] when the order is not a draft.
+/// Throws [ValidationException] when the order is cancelled.
 void ensureOrderDeletable(Order order) {
-  if (order.status != OrderStatus.draft) {
+  if (order.status == OrderStatus.cancelled) {
     throw ValidationException(
-      'Only draft orders can be deleted '
+      'Cancelled orders cannot be deleted '
       '(this order is ${order.status.label})',
     );
   }

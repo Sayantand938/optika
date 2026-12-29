@@ -5,14 +5,18 @@ import '../errors.dart';
 /// Per the feature spec (docs/features/order_wizard.md), every order gets
 /// its own prescription and previous prescriptions are never reused —
 /// there is no prescription history.
+///
+/// Format (v3): per eye a **distance** row (SPH, CYL, AXIS) plus one
+/// shared **add** (the near addition). The **near** SPH per eye is
+/// derived — distance SPH + add — and never stored.
 class Prescription {
-  final double odSph;
+  final double odSph; // right eye distance SPH
   final double odCyl;
   final int odAxis;
-  final double osSph;
+  final double osSph; // left eye distance SPH
   final double osCyl;
   final int osAxis;
-  final double pd;
+  final double add; // shared near addition (plus power)
 
   const Prescription({
     required this.odSph,
@@ -21,8 +25,12 @@ class Prescription {
     required this.osSph,
     required this.osCyl,
     required this.osAxis,
-    required this.pd,
+    required this.add,
   });
+
+  /// Near SPH per eye — auto-calculated as distance SPH + add.
+  double get odNearSph => odSph + add;
+  double get osNearSph => osSph + add;
 
   factory Prescription.fromDraft(PrescriptionDraft d) => Prescription(
         odSph: d.odSph,
@@ -31,14 +39,14 @@ class Prescription {
         osSph: d.osSph,
         osCyl: d.osCyl,
         osAxis: d.osAxis,
-        pd: d.pd,
+        add: d.add,
       );
 }
 
 /// Data required to record a [Prescription] on an order.
 ///
 /// OD = right eye, OS = left eye. SPH/CYL in diopters (0.25 steps),
-/// AXIS in degrees (1–180), PD in millimetres.
+/// AXIS in degrees (1–180), add in diopters (0 … +6).
 class PrescriptionDraft {
   final double odSph;
   final double odCyl;
@@ -46,7 +54,7 @@ class PrescriptionDraft {
   final double osSph;
   final double osCyl;
   final int osAxis;
-  final double pd;
+  final double add;
 
   const PrescriptionDraft({
     required this.odSph,
@@ -55,7 +63,7 @@ class PrescriptionDraft {
     required this.osSph,
     required this.osCyl,
     required this.osAxis,
-    required this.pd,
+    required this.add,
   });
 
   /// Throws [ValidationException] if any sanity range is violated.
@@ -66,7 +74,7 @@ class PrescriptionDraft {
     _range('osSph', osSph, -20, 20);
     _range('osCyl', osCyl, -10, 10);
     _axis('osAxis', osAxis);
-    _range('pd', pd, 20, 80);
+    _range('add', add, 0, 6);
   }
 }
 

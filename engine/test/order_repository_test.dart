@@ -14,7 +14,7 @@ void main() {
     osSph: -2.0,
     osCyl: -0.5,
     osAxis: 85,
-    pd: 62,
+    add: 1.0,
   );
 
   setUp(() => repo = FakeOrderRepository());
@@ -154,7 +154,8 @@ void main() {
     expect(updated.consultationDate, todayOnly);
     expect(updated.prescription, isNotNull);
     expect(updated.prescription!.odSph, -2.25);
-    expect(updated.prescription!.pd, 62);
+    expect(updated.prescription!.add, 1.0);
+    expect(updated.prescription!.odNearSph, -1.25);
     // step 1 fields are untouched
     expect(updated.customerId, 'c1');
     expect(updated.status, OrderStatus.draft);
@@ -195,4 +196,5 @@ void main() {
       throwsA(isA<ValidationException>()),
     );
   });
+
 }

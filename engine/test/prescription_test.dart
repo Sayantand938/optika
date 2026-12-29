@@ -10,7 +10,7 @@ void main() {
       osSph: -2.0,
       osCyl: -0.5,
       osAxis: 85,
-      pd: 62,
+      add: 1.0,
     );
 
     test('accepts a valid prescription', () {
@@ -25,9 +25,22 @@ void main() {
         osSph: 20,
         osCyl: 10,
         osAxis: 180,
-        pd: 20,
+        add: 6,
       );
       expect(edge.validate, returnsNormally);
+    });
+
+    test('accepts a zero add (no near correction)', () {
+      const noAdd = PrescriptionDraft(
+        odSph: -2.25,
+        odCyl: -0.75,
+        odAxis: 90,
+        osSph: -2.0,
+        osCyl: -0.5,
+        osAxis: 85,
+        add: 0,
+      );
+      expect(noAdd.validate, returnsNormally);
     });
 
     test('rejects an out-of-range sphere', () {
@@ -38,7 +51,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62,
+        add: 1.0,
       );
       expect(
         bad.validate,
@@ -60,7 +73,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62,
+        add: 1.0,
       );
       expect(
         bad.validate,
@@ -82,7 +95,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62,
+        add: 1.0,
       );
       expect(
         bad.validate,
@@ -96,7 +109,7 @@ void main() {
       );
     });
 
-    test('rejects an out-of-range PD', () {
+    test('rejects a negative add', () {
       const bad = PrescriptionDraft(
         odSph: -2.25,
         odCyl: -0.75,
@@ -104,7 +117,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 95,
+        add: -1.0,
       );
       expect(
         bad.validate,
@@ -112,7 +125,29 @@ void main() {
           isA<ValidationException>().having(
             (e) => e.message,
             'message',
-            contains('pd'),
+            contains('add'),
+          ),
+        ),
+      );
+    });
+
+    test('rejects an out-of-range add', () {
+      const bad = PrescriptionDraft(
+        odSph: -2.25,
+        odCyl: -0.75,
+        odAxis: 90,
+        osSph: -2.0,
+        osCyl: -0.5,
+        osAxis: 85,
+        add: 8.0,
+      );
+      expect(
+        bad.validate,
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            contains('add'),
           ),
         ),
       );
@@ -128,7 +163,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62,
+        add: 1.0,
       );
       final p = Prescription.fromDraft(draft);
       expect(p.odSph, -2.25);
@@ -137,7 +172,37 @@ void main() {
       expect(p.osSph, -2.0);
       expect(p.osCyl, -0.5);
       expect(p.osAxis, 85);
-      expect(p.pd, 62);
+      expect(p.add, 1.0);
+    });
+  });
+
+  group('Prescription near SPH (derived)', () {
+    test('near SPH is distance SPH + add, per eye', () {
+      const p = Prescription(
+        odSph: -2.25,
+        odCyl: -0.75,
+        odAxis: 90,
+        osSph: -2.0,
+        osCyl: -0.5,
+        osAxis: 85,
+        add: 1.0,
+      );
+      expect(p.odNearSph, -1.25);
+      expect(p.osNearSph, -1.0);
+    });
+
+    test('zero add keeps near equal to distance', () {
+      const p = Prescription(
+        odSph: 1.5,
+        odCyl: 0,
+        odAxis: 90,
+        osSph: 1.25,
+        osCyl: 0,
+        osAxis: 85,
+        add: 0,
+      );
+      expect(p.odNearSph, 1.5);
+      expect(p.osNearSph, 1.25);
     });
   });
 }

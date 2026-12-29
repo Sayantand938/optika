@@ -228,7 +228,7 @@ pw.Widget _buildPrescription(Prescription rx) {
           ),
           pw.TableRow(
             children: [
-              _cell('OD (Right)'),
+              _cell('OD — Distance'),
               _cell(rx.odSph.toStringAsFixed(2)),
               _cell(rx.odCyl.toStringAsFixed(2)),
               _cell('${rx.odAxis}'),
@@ -236,16 +236,32 @@ pw.Widget _buildPrescription(Prescription rx) {
           ),
           pw.TableRow(
             children: [
-              _cell('OS (Left)'),
+              _cell('OD — Near (auto)'),
+              _cell(rx.odNearSph.toStringAsFixed(2)),
+              _cell('—'),
+              _cell('—'),
+            ],
+          ),
+          pw.TableRow(
+            children: [
+              _cell('OS — Distance'),
               _cell(rx.osSph.toStringAsFixed(2)),
               _cell(rx.osCyl.toStringAsFixed(2)),
               _cell('${rx.osAxis}'),
             ],
           ),
+          pw.TableRow(
+            children: [
+              _cell('OS — Near (auto)'),
+              _cell(rx.osNearSph.toStringAsFixed(2)),
+              _cell('—'),
+              _cell('—'),
+            ],
+          ),
         ],
       ),
       pw.SizedBox(height: 4),
-      pw.Text('PD: ${rx.pd.toStringAsFixed(1)}', style: _small),
+      pw.Text('Add: ${rx.add.toStringAsFixed(2)}', style: _small),
     ],
   );
 }

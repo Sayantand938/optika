@@ -44,24 +44,24 @@ begin
     customer_id, order_date, status, notes, created_at,
     order_prefix, order_seq,
     consultant_id, consultation_date,
-    od_sph, od_cyl, od_axis, os_sph, os_cyl, os_axis, pd
+    od_sph, od_cyl, od_axis, os_sph, os_cyl, os_axis, add_power
   ) values
     -- confirmed, consultation mode
     (rajesh, '2026-12-15', 'confirmed', 'Prefers morning pickup',
      '2026-12-15T04:00:00Z', 'DEMO', 1,
-     vikram, '2026-12-14', -2.25, -0.75, 90, -2.00, -0.50, 85, 62),
+     vikram, '2026-12-14', -2.25, -0.75, 90, -2.00, -0.50, 85, 1.00),
     -- confirmed, walk-in
     (priya, '2026-12-16', 'confirmed', null,
      '2026-12-16T05:30:00Z', 'DEMO', 2,
-     null, null, -1.50, 0.00, 180, -1.75, -0.25, 90, 64),
+     null, null, -1.50, 0.00, 180, -1.75, -0.25, 90, 1.50),
     -- confirmed, consultation mode
     (amit, '2026-12-18', 'confirmed', 'Review in 6 months',
      '2026-12-18T06:00:00Z', 'DEMO', 3,
-     meera, '2026-12-18', -3.50, -1.25, 75, -3.25, -1.00, 80, 60),
+     meera, '2026-12-18', -3.50, -1.25, 75, -3.25, -1.00, 80, 2.00),
     -- draft with consultation details saved (status stays draft, as in the app)
     (ananya, '2026-12-20', 'draft', null,
      '2026-12-20T04:45:00Z', 'DEMO', 4,
-     divya, '2026-12-19', -0.75, -0.25, 10, -1.00, 0.00, 180, 58),
+     divya, '2026-12-19', -0.75, -0.25, 10, -1.00, 0.00, 180, 1.00),
     -- draft, step 1 only (no consultation, no prescription)
     (arjun, '2026-12-21', 'draft', 'Will bring old prescription',
      '2026-12-21T07:15:00Z', 'DEMO', 5,
@@ -69,11 +69,11 @@ begin
     -- confirmed, walk-in, hyperopia (plus powers)
     (sunita, '2026-12-22', 'confirmed', null,
      '2026-12-22T05:00:00Z', 'DEMO', 6,
-     null, null, 1.25, 0.50, 95, 1.50, 0.75, 85, 61),
+     null, null, 1.25, 0.50, 95, 1.50, 0.75, 85, 2.00),
     -- cancelled, consultation mode
     (zora, '2026-12-23', 'cancelled', 'Cancelled — customer moved cities',
      '2026-12-23T06:30:00Z', 'DEMO', 7,
-     karan, '2026-12-22', -4.00, -1.50, 100, -4.25, -1.75, 95, 63),
+     karan, '2026-12-22', -4.00, -1.50, 100, -4.25, -1.75, 95, 1.50),
     -- draft, step 1 only
     (rajesh, '2026-12-24', 'draft', 'Wants a backup pair',
      '2026-12-24T04:20:00Z', 'DEMO', 8,
@@ -81,9 +81,9 @@ begin
     -- confirmed, consultation mode
     (priya, '2026-12-26', 'confirmed', null,
      '2026-12-26T05:45:00Z', 'DEMO', 9,
-     rohan, '2026-12-24', -2.50, -0.50, 85, -2.25, -0.75, 90, 62),
+     rohan, '2026-12-24', -2.50, -0.50, 85, -2.25, -0.75, 90, 1.25),
     -- draft with walk-in prescription saved
     (amit, '2026-12-27', 'draft', null,
      '2026-12-27T07:00:00Z', 'DEMO', 10,
-     null, null, -1.00, 0.00, 180, -1.25, -0.25, 90, 59);
+     null, null, -1.00, 0.00, 180, -1.25, -0.25, 90, 1.00);
 end $$;

@@ -1,5 +1,6 @@
 import '../errors.dart';
 import 'common.dart';
+import 'frame_snapshot.dart';
 import 'prescription.dart';
 
 /// Lifecycle status of an order.
@@ -19,8 +20,9 @@ enum OrderStatus {
 
 /// A customer order at the optical center.
 ///
-/// Items (frames/lenses) are added by later wizard steps; per AGENTS.md
-/// Rule 14 they will reference catalogue products by id only, never stock.
+/// Items are added by later wizard steps; per AGENTS.md Rule 14 lens
+/// lines reference the catalogue by id only (never stock) and frame
+/// lines embed a [FrameSnapshot] typed directly into the wizard.
 ///
 /// Step 2 fields (consultantId, consultationDate, prescription) are null
 /// until the consultation step is completed; walk-in orders keep the
@@ -102,6 +104,39 @@ class OrderDraft {
     requireNonEmpty('priority', priority);
     final seq = orderSeq;
     if (seq != null && seq < 1) {
+      throw ValidationException('orderSeq must be at least 1');
+    }
+  }
+}
+
+/// Data for editing wizard step 1 (header) on an existing draft order
+/// via [OrderRepository.updateHeader]. Unlike [OrderDraft], [orderSeq]
+/// is required — an existing order always has a number, and changing
+/// it means renumbering the order.
+class OrderHeaderDraft {
+  final String customerId;
+  final DateTime orderDate;
+  final String orderPrefix;
+  final int orderSeq;
+  final String? notes;
+  final String priority;
+
+  const OrderHeaderDraft({
+    required this.customerId,
+    required this.orderDate,
+    required this.orderPrefix,
+    required this.orderSeq,
+    required this.priority,
+    this.notes,
+  });
+
+  /// Throws [ValidationException] if any business rule is violated.
+  void validate() {
+    requireNonEmpty('customerId', customerId);
+    requireNotFuture('orderDate', orderDate);
+    requireNonEmpty('orderPrefix', orderPrefix);
+    requireNonEmpty('priority', priority);
+    if (orderSeq < 1) {
       throw ValidationException('orderSeq must be at least 1');
     }
   }

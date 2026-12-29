@@ -16,6 +16,7 @@ class Lens {
   final double lensIndex;
   final double mrp;
   final double offerPrice;
+  final String description;
 
   const Lens({
     required this.id,
@@ -27,12 +28,13 @@ class Lens {
     required this.lensIndex,
     required this.mrp,
     required this.offerPrice,
+    required this.description,
   });
 
-  /// Auto-generated catalogue description: the chosen properties
+  /// Auto-generated catalogue summary: the chosen properties
   /// joined with middots. Derived, never stored — it cannot drift
   /// out of sync with the properties it describes.
-  String get description => [
+  String get summary => [
         brandName,
         modelCode,
         lensType,
@@ -54,6 +56,7 @@ class LensDraft {
   final double lensIndex;
   final double mrp;
   final double offerPrice;
+  final String description;
 
   const LensDraft({
     required this.brandName,
@@ -64,6 +67,7 @@ class LensDraft {
     required this.lensIndex,
     required this.mrp,
     required this.offerPrice,
+    required this.description,
   });
 
   /// Throws [ValidationException] if any business rule is violated.

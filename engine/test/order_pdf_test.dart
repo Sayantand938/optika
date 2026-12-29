@@ -29,7 +29,7 @@ OrderPdfData _fullData() => OrderPdfData(
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62.5,
+        add: 1.5,
       ),
       lines: const [
         OrderPdfLine(

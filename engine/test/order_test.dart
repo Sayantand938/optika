@@ -141,7 +141,7 @@ void main() {
       osSph: -2.0,
       osCyl: -0.5,
       osAxis: 85,
-      pd: 62,
+      add: 1.0,
     );
 
     test('accepts consultation mode with consultant and date', () {
@@ -240,7 +240,7 @@ void main() {
         osSph: -2.0,
         osCyl: -0.5,
         osAxis: 85,
-        pd: 62,
+        add: 1.0,
       );
       final draft = OrderDetailsDraft(
         walkIn: true,

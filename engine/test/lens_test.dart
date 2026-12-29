@@ -15,6 +15,7 @@ void main() {
       lensIndex: 1.67,
       mrp: 4500,
       offerPrice: 3600,
+      description: '',
     );
 
     test('accepts valid draft', () {
@@ -31,6 +32,7 @@ void main() {
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 3600,
+        description: '',
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
     });
@@ -45,6 +47,7 @@ void main() {
         lensIndex: 0,
         mrp: 4500,
         offerPrice: 3600,
+        description: '',
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
     });
@@ -59,6 +62,7 @@ void main() {
         lensIndex: -1.5,
         mrp: 4500,
         offerPrice: 3600,
+        description: '',
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
     });
@@ -73,6 +77,7 @@ void main() {
         lensIndex: 1.67,
         mrp: 0,
         offerPrice: 0,
+        description: '',
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
     });
@@ -87,12 +92,13 @@ void main() {
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 5000,
+        description: '',
       );
       expect(draft.validate, throwsA(isA<ValidationException>()));
     });
   });
 
-  group('Lens.description', () {
+  group('Lens.summary', () {
     test('joins properties with middots, index fixed to 2 decimals', () {
       const lens = Lens(
         id: 'l1',
@@ -104,9 +110,10 @@ void main() {
         lensIndex: 1.67,
         mrp: 4500,
         offerPrice: 3600,
+        description: '',
       );
       expect(
-        lens.description,
+        lens.summary,
         'Essilor · ES-2000 · Progressive · Blue Cut · Green · 1.67',
       );
     });
@@ -122,9 +129,10 @@ void main() {
         lensIndex: 1.5,
         mrp: 2800,
         offerPrice: 2240,
+        description: '',
       );
       expect(
-        lens.description,
+        lens.summary,
         'Zeiss · ZS-350 · Bifocal · Hard Coat · Green · 1.50',
       );
     });
