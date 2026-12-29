@@ -65,8 +65,9 @@ conflicts with the root file inside `app_material/`, this file wins.
 5. Products — **lenses only** (frames left the catalogue; they are
    order-line snapshots, see `docs/features/frame_order_lines.md`).
    List, add/edit form, preview — **done**.
-6. Orders — list, preview, PDF share, delete/edit — **done**; wizard
-   steps 1–3 **done**, steps 4 (billing) and 5 (summary) pending.
+6. Orders — list, preview, PDF share, delete/edit, cancel — **done**;
+   wizard steps 1–5 **done** (billing + summary included); status
+   lifecycle placed/ready/delivered — **done**.
 7. Appointments, Settings + dropdown manager — **done**.
 
 ## Backend
@@ -76,3 +77,11 @@ conflicts with the root file inside `app_material/`, this file wins.
   `--dart-define`), in-memory fallback without config — the same
   pattern as `app/`. When this project is feature-complete it replaces
   `app/`, which is then deleted.
+
+## Headless agent access
+
+To drive the running app UI without a phone (verify flows, QA,
+demos): `docs/features/headless_agent_access.md` — starts the app on
+the headless flutter-tester device via
+`app_material/tool/run_headless.sh` and connects through Marionette
+MCP.
