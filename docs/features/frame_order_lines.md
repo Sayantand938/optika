@@ -11,7 +11,7 @@ id). See root `AGENTS.md` Rule 14.
 - **`FrameSnapshot`** (`engine/lib/src/models/frame_snapshot.dart`):
   brandName, modelCode, size, frameCategory, gender, frameMaterial,
   frameShape, frameColor, warranty, mrp, offerPrice, notes.
-  `summary` getter joins the spec values with `' · '` — the fallback
+  `summary` getter joins the spec values with spaces — the fallback
   rendering when no description was stored. `notes` stores the
   wizard's free-form **Description** (see App section). `validate()`
   requires brand + model + offer price.
@@ -27,12 +27,13 @@ id). See root `AGENTS.md` Rule 14.
 
 - Wizard step 3, **Frame** and **Complete** modes: `FrameEntrySection`
   — direct-entry form with **Category at the top** (owner request),
-  then brand/model text, the remaining managed dropdowns (size,
-  gender, material, shape, color, warranty), MRP / offer price — no
-  quantity input: lines are added at quantity 1 and the quantity is
-  managed with the +/- steppers on the order line (owner request).
-  The **Description** field auto-fills with the
-  typed/selected values (brand · model · size · … · warranty) as the
+  then brand/model text, the remaining managed dropdowns (gender,
+  material, size, shape, color, warranty), the **Description** box
+  (right after Warranty, before the prices — owner request), then
+  MRP / offer price — no quantity input: lines are added at quantity
+  1 and the quantity is managed with the +/- steppers on the order
+  line (owner request). The **Description** field auto-fills with the
+  typed/selected values (space-separated — owner request) as the
   user fills the form, in the form's serial order (category, brand,
   model, gender, material, size, shape, color, warranty — owner
   request); it is free-form — once edited manually,

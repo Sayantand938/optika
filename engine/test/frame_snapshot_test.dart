@@ -83,11 +83,10 @@ void main() {
   });
 
   group('FrameSnapshot.summary', () {
-    test('joins the chosen values with middots', () {
+    test('joins the chosen values with spaces', () {
       expect(
         frameSnapshot.summary,
-        'Frame · Titan · TT-1024 · Male · TR90 · Medium · '
-            'Square · Blue · 1Y',
+        'Frame Titan TT-1024 Male TR90 Medium Square Blue 1Y',
       );
     });
 

@@ -43,7 +43,7 @@ class FrameSnapshot {
   });
 
   /// Auto-generated summary of the chosen values, joined with
-  /// middots in the wizard form's serial order (category, brand,
+  /// spaces in the wizard form's serial order (category, brand,
   /// model, gender, material, size, shape, color, warranty — owner
   /// request). Derived; the fallback rendering when the stored
   /// description ([notes]) is empty.
@@ -57,7 +57,7 @@ class FrameSnapshot {
         frameShape,
         frameColor,
         warranty,
-      ].join(' · ');
+      ].join(' ');
 
   /// Throws [ValidationException] if any business rule is violated.
   void validate() {
