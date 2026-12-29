@@ -86,7 +86,7 @@ void main() {
     test('joins the chosen values with middots', () {
       expect(
         frameSnapshot.summary,
-        'Titan · TT-1024 · Medium · Frame · Male · TR90 · '
+        'Frame · Titan · TT-1024 · Medium · Male · TR90 · '
             'Square · Blue · 1Y',
       );
     });

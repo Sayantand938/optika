@@ -43,12 +43,15 @@ class FrameSnapshot {
   });
 
   /// Auto-generated summary of the chosen values, joined with
-  /// middots. Derived, never stored — rendered at display time together with [notes].
+  /// middots in the wizard form's serial order (category first, then
+  /// brand, model, size, gender, material, shape, color, warranty —
+  /// owner request). Derived; the fallback rendering when the stored
+  /// description ([notes]) is empty.
   String get summary => [
+        frameCategory,
         brandName,
         modelCode,
         size,
-        frameCategory,
         gender,
         frameMaterial,
         frameShape,

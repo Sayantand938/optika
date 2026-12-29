@@ -56,7 +56,7 @@ insert into public.order_items
    frame_mrp, frame_offer_price, frame_notes)
 values
   ('00000000-0000-0000-0000-000000000041', '00000000-0000-0000-0000-000000000031', 'frame', null, 1, 1999,
-   'Titan', 'TT-1024', 'Medium', 'Frame', 'Male', 'Plastic', 'Square', 'Red', '3M', 2500, 1999, 'Titan · TT-1024 · Medium · Frame · Male · Plastic · Square · Red · 3M · Gift wrap requested'),
+   'Titan', 'TT-1024', 'Medium', 'Frame', 'Male', 'Plastic', 'Square', 'Red', '3M', 2500, 1999, 'Frame · Titan · TT-1024 · Medium · Male · Plastic · Square · Red · 3M · Gift wrap requested'),
   ('00000000-0000-0000-0000-000000000043', '00000000-0000-0000-0000-000000000032', 'frame', null, 1, 1499,
    'Fastrack', 'FT-5521', 'Large', 'Frame', 'Female', 'Plastic', 'Cat Eye', 'Green', '6M', 1999, 1499, ''),
   ('00000000-0000-0000-0000-000000000044', '00000000-0000-0000-0000-000000000033', 'frame', null, 1, 7490,
