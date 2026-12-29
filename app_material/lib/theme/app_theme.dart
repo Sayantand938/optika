@@ -17,16 +17,16 @@ const onNavAccent = Color(0xFF0A0A0A);
 /// phone fields (active state); inactive uses onSurfaceVariant.
 const whatsappGreen = Color(0xFF25D366);
 
-/// Sky-blue gradient for the HeroCard header (user-requested). Dark
-/// mode uses deep sky tones so the white hero text stays readable on
-/// OLED; light mode uses airy pale sky blues under the black text.
-const heroBlueDarkGradient = <Color>[
-  Color(0xFF082F49),
-  Color(0xFF0369A1),
+/// Dark-navy gradient for the HeroCard header (user-requested). Dark
+/// mode uses deep navy tones so the white hero text stays readable on
+/// OLED; light mode uses pale navy-blue tints under the black text.
+const heroNavyDarkGradient = <Color>[
+  Color(0xFF0A1128),
+  Color(0xFF1C3A6E),
 ];
-const heroBlueLightGradient = <Color>[
-  Color(0xFFE0F2FE),
-  Color(0xFF7DD3FC),
+const heroNavyLightGradient = <Color>[
+  Color(0xFFE4EAF7),
+  Color(0xFFB4C6E7),
 ];
 
 /// Button corner radius — 25% of the standard 40dp button height

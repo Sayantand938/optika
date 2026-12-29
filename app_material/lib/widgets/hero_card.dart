@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 
 /// Hero header card for the preview screens — user-requested visual:
-/// a **sky-blue gradient** base (deep sky tones in dark mode, airy
-/// pale sky blues in light mode, so the theme text colors stay
+/// a **dark-navy gradient** base (deep navy tones in dark mode, pale
+/// navy-blue tints in light mode, so the theme text colors stay
 /// readable) with a
 /// **dot-grid pattern** (small dots that brighten and grow toward a
 /// focal point right of center) painted behind the content.
 /// Custom-component exception like PremiumBottomNav / RoundedAvatar;
-/// the blue constants live in app_theme.dart with the other
+/// the navy constants live in app_theme.dart with the other
 /// user-requested palette exceptions.
 class HeroCard extends StatelessWidget {
   const HeroCard({
@@ -34,15 +34,15 @@ class HeroCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Sky-blue gradient base (brightness-aware).
+            // Dark-navy gradient base (brightness-aware).
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: brightness == Brightness.dark
-                      ? heroBlueDarkGradient
-                      : heroBlueLightGradient,
+                      ? heroNavyDarkGradient
+                      : heroNavyLightGradient,
                 ),
               ),
             ),

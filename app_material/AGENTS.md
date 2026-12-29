@@ -31,8 +31,8 @@ conflicts with the root file inside `app_material/`, this file wins.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
   exceptions are the OLED palette constants, the avatar pastel
-  palette, the white nav accent and the WhatsApp green, all in
-  `lib/theme/app_theme.dart`.
+  palette, the white nav accent, the WhatsApp green and the hero
+  navy gradient, all in `lib/theme/app_theme.dart`.
 - **All text uses the bundled Inter font** (user-requested; Jost and
   Spectral came before): static weights in `assets/fonts/` (SIL OFL,
   instanced from the variable font with fonttools, opsz pinned to 14),
