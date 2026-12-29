@@ -48,7 +48,7 @@ void main() {
   Future<void> pickFirstProduct(WidgetTester tester) async {
     await tester.tap(find.byKey(const ValueKey('product-dd-')));
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Essilor ES-2000').last);
+    await tester.tap(find.text('Essilor').first);
     await tester.pumpAndSettle();
   }
 

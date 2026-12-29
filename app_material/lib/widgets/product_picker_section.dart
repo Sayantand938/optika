@@ -17,7 +17,9 @@ import 'product_filter_bar.dart';
 ///
 /// No text search — just filter dropdowns. Products are hidden
 /// inside a "Product" dropdown menu; picking filter values narrows
-/// the dropdown items (cascading options).
+/// the dropdown items (cascading options). Items show only the brand
+/// name, the MRP (struck through) and the offer price — type, index
+/// and other spec details are dropped (owner request).
 class ProductPickerSection extends ConsumerStatefulWidget {
   const ProductPickerSection({super.key});
 
@@ -81,6 +83,7 @@ class _ProductPickerSectionState
     final itemsState = ref.watch(wizardItemsProvider);
     final lenses = ref.watch(lensesProvider).dataOrEmpty;
     final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
 
     final narrowed = applyFilters(lenses, lensFilterFields, _filters);
     final selectedLens = _findById(lenses, _selectedId);
@@ -126,10 +129,17 @@ class _ProductPickerSectionState
                   children: [
                     Expanded(
                       child: Text(
-                        '${l.brandName} ${l.modelCode} · '
-                            '${l.lensType} · index ${l.lensIndex}',
+                        l.brandName,
                         style: text.bodyMedium,
                         overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      formatInr(l.mrp),
+                      style: text.bodySmall?.copyWith(
+                        decoration: TextDecoration.lineThrough,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(width: 8),
