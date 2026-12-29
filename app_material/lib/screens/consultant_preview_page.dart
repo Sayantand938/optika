@@ -131,14 +131,26 @@ class ConsultantPreviewPage extends ConsumerWidget {
       {Widget? trailing}) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    // The trailing indicator (the WhatsApp icon) rides inside the
+    // subtitle row so it centers on the value text — as
+    // ListTile.trailing it centered on the whole two-line tile,
+    // floating between the label and the number (owner-reported
+    // misalignment, verified live via Marionette).
+    final subtitle = trailing == null
+        ? Text(value, style: text.bodyLarge)
+        : Row(
+            children: [
+              Expanded(child: Text(value, style: text.bodyLarge)),
+              trailing,
+            ],
+          );
     return ListTile(
       title: Text(
         label,
         style: text.labelMedium
             ?.copyWith(color: scheme.onSurfaceVariant),
       ),
-      subtitle: Text(value, style: text.bodyLarge),
-      trailing: trailing,
+      subtitle: subtitle,
     );
   }
 }
