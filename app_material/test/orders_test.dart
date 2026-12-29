@@ -2,6 +2,7 @@ import 'package:app_material/providers/pdf_share_provider.dart';
 import 'package:app_material/theme/app_theme.dart';
 import 'package:app_material/utils/order_pdf_export.dart';
 import 'package:app_material/widgets/app_shell.dart';
+import 'package:app_material/widgets/hero_card.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,6 +89,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Titan TT-1024'), findsOneWidget); // item line
     expect(find.text('Balance'), findsOneWidget);
+  });
+
+  testWidgets('preview hero puts the date on its own line with a calendar icon',
+      (tester) async {
+    await pump(tester);
+    await openOrders(tester);
+
+    await tester.tap(find.text('ORDER OPT-101'));
+    await tester.pumpAndSettle();
+
+    // Hero (o1: OPT-101, Mr. Rajesh Kumar, 28 Dec 2026): order
+    // number, customer name, then the date row with its calendar
+    // icon — three separate lines, no combined 'name · date' text.
+    final hero = find.byType(HeroCard);
+    expect(hero, findsOneWidget);
+    expect(
+      find.descendant(of: hero, matching: find.text('OPT-101')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: hero,
+        matching: find.text('Mr. Rajesh Kumar'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: hero, matching: find.text('28 Dec 2026')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: hero,
+        matching: find.byIcon(Icons.calendar_today_outlined),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('search filters orders by number or customer',

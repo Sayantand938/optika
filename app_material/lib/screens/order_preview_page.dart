@@ -11,9 +11,8 @@ import '../providers/order_wizard_provider.dart';
 import '../providers/orders_provider.dart';
 import '../utils/format.dart';
 import '../utils/order_pdf_export.dart';
-import '../widgets/hero_card.dart';
+import '../widgets/order_hero_card.dart';
 import '../widgets/prescription_card.dart';
-import '../widgets/rounded_avatar.dart';
 import 'order_wizard_page.dart';
 
 /// Order preview — watches the shared orders provider by id, so
@@ -34,7 +33,6 @@ class OrderPreviewPage extends ConsumerWidget {
       );
     }
     final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final customer = ref.watch(customerByIdProvider(order.customerId));
     final consultant = ref.watch(
       consultantByIdProvider(order.consultantId ?? ''),
@@ -110,32 +108,11 @@ class OrderPreviewPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          HeroCard(
-            child: Row(
-              children: [
-                RoundedAvatar(text: initials, size: 56),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        order.orderNumber,
-                        style: textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '$customerName · ${formatDate(order.orderDate)}',
-                        style: textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          OrderHeroCard(
+            orderNumber: order.orderNumber,
+            orderDate: order.orderDate,
+            customerName: customerName,
+            initials: initials,
           ),
           const SizedBox(height: 12),
           Card(
