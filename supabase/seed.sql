@@ -74,3 +74,14 @@ values
    'Hoya', 'HY-100', 'Single Vision', 'Photochromatic', 'Blue', '1.56', 3200, 2560, 'Photochromatic single-vision lenses that darken outdoors.'),
   ('00000000-0000-0000-0000-000000000046', '00000000-0000-0000-0000-000000000034', 'lens', '00000000-0000-0000-0000-000000000023', 1, 2240,
    'Zeiss', 'ZS-350', 'Bifocal', 'Hard Coat', 'Green', '1.56', 2800, 2240, 'Bifocal lenses with hard coating for scratch resistance.');
+
+-- Appointments (no time slots yet — owner decision; slots return in a
+-- later leg). Mirrors app_material/lib/data/mock_appointments.dart.
+insert into public.appointments
+  (id, customer_id, consultant_id, appointment_date, time_slot, status,
+   notes, created_at)
+values
+  ('00000000-0000-0000-0000-000000000051', '00000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000011', '2026-12-30', null, 'scheduled', null, '2026-12-29 09:00+00'),
+  ('00000000-0000-0000-0000-000000000052', '00000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-000000000012', '2026-12-30', null, 'scheduled', null, '2026-12-29 10:00+00'),
+  ('00000000-0000-0000-0000-000000000053', '00000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000011', '2026-12-31', null, 'completed', 'Regular checkup', '2026-12-28 15:00+00'),
+  ('00000000-0000-0000-0000-000000000054', '00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000013', '2026-12-29', null, 'cancelled', null, '2026-12-27 11:00+00');
