@@ -104,7 +104,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       _showError(e.message);
       return;
     }
-    if (!context.mounted) return;
+    if (!mounted) return;
     widget.onDone();
   }
 

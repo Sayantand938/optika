@@ -7,6 +7,7 @@ import '../providers/order_billing_provider.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/order_items_provider.dart';
 import '../providers/order_wizard_provider.dart';
+import '../providers/theme_provider.dart';
 import '../screens/appointment_form_page.dart';
 import '../screens/appointment_preview_page.dart';
 import '../screens/appointments_page.dart';
@@ -44,6 +45,13 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // AppColors is a global mutable read at build time — widgets that
+    // do not watch themeProvider never rebuild on a palette switch.
+    // Watching here repaints the whole shell (sidebar, bottom nav,
+    // content) the moment the theme changes instead of on the next
+    // navigation (the rail used to stay on the old palette until a
+    // menu switch marked this build dirty via appNavProvider).
+    ref.watch(themeProvider);
     final nav = ref.watch(appNavProvider);
     final notifier = ref.read(appNavProvider.notifier);
     var content = _content(context, ref, notifier, nav);

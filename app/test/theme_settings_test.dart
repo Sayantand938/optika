@@ -1,6 +1,7 @@
 import 'package:app/main.dart';
 import 'package:app/providers/theme_provider.dart';
 import 'package:app/theme/app_theme.dart';
+import 'package:app/widgets/sidebar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -55,6 +56,44 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(themeStorageKey), 'material');
+  });
+
+  testWidgets('theme switch repaints the desktop sidebar without navigation', (
+    tester,
+  ) async {
+    // Default 800x600 test surface is expanded → the Sidebar is visible.
+    await tester.pumpWidget(const MyApp());
+    await tester.pumpAndSettle();
+
+    Color sidebarColor() {
+      final container = tester.widget<Container>(
+        find
+            .descendant(
+              of: find.byType(Sidebar),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return (container.decoration! as BoxDecoration).color!;
+    }
+
+    final before = sidebarColor();
+    expect(before, AppColors.navy950); // rail matches the active palette
+
+    // Switch to Material Stock through the Settings UI (desktop rail).
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Material Stock'), 200);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Material Stock'));
+    await tester.pumpAndSettle();
+
+    expect(AppColors.current, AppThemePresets.material);
+    // The rail must repaint immediately — no menu switch in between.
+    // (Regression: AppShell did not watch themeProvider, so the rail
+    // kept the old palette until the next navigation.)
+    expect(sidebarColor(), isNot(before));
+    expect(sidebarColor(), AppColors.navy950);
   });
 
   testWidgets('switching back to navy restores the default palette', (

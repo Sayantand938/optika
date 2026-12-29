@@ -2,12 +2,17 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 /// Hero header card for the preview screens — user-requested visual:
-/// a tonal gradient base with a **dot-grid pattern** (small dots that
-/// brighten and grow toward a focal point right of center) painted
-/// behind the content. Custom-component exception like
-/// PremiumBottomNav / RoundedAvatar; all colors come from M3
-/// colorScheme roles so it follows the OLED black & white theme.
+/// a **sky-blue gradient** base (deep sky tones in dark mode, airy
+/// pale sky blues in light mode, so the theme text colors stay
+/// readable) with a
+/// **dot-grid pattern** (small dots that brighten and grow toward a
+/// focal point right of center) painted behind the content.
+/// Custom-component exception like PremiumBottomNav / RoundedAvatar;
+/// the blue constants live in app_theme.dart with the other
+/// user-requested palette exceptions.
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -21,6 +26,7 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final brightness = Theme.of(context).brightness;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -28,16 +34,15 @@ class HeroCard extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Tonal gradient base.
+            // Sky-blue gradient base (brightness-aware).
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    scheme.surfaceContainerHighest,
-                    scheme.surfaceContainerLow,
-                  ],
+                  colors: brightness == Brightness.dark
+                      ? heroBlueDarkGradient
+                      : heroBlueLightGradient,
                 ),
               ),
             ),
