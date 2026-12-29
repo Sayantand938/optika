@@ -298,3 +298,17 @@ types frame details directly and each frame line embeds a
 design: `docs/features/frame_order_lines.md`. Supersedes the frame
 parts of sections 10–11 above; the lens flow is unchanged. Migration
 `20261229120000_frame_snapshot_order_lines.sql` written, not yet applied.
+
+---
+
+## 14. Order ID split into Prefix / Suffix sections (app_material port)
+
+Owner decision: the step-1 Order ID is no longer one combined
+`PREFIX-SEQ` text field — it is ONE row reading like a single field
+with TWO separately editable sections: a **Prefix** input and a
+**Suffix** (sequence number) input joined by a dash
+(`lib/widgets/order_id_fields.dart`). The suffix still auto-fills
+the next number for the prefix (on open and on blur when empty) and
+a manual edit is never clobbered; changing the prefix clears a stale
+auto suffix so the blur refetch fills the right number. The notifier
+gains `setOrderPrefix` / `setOrderSeq` (replacing `setOrderId`).

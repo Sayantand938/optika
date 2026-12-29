@@ -7,6 +7,7 @@ import '../providers/customers_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 import '../providers/order_wizard_provider.dart';
 import '../widgets/customer_combobox.dart';
+import '../widgets/order_id_fields.dart';
 import 'customer_form_page.dart';
 
 /// Wizard step 1 'Customer & Date' — bare design matching the add
@@ -16,9 +17,10 @@ import 'customer_form_page.dart';
 /// titles; engine errors surface as a SnackBar like the add forms.
 /// The customer is a searchable combobox with an inline 'Add
 /// customer' row that pushes the customer form and prefills the saved
-/// customer on return. Writes go through the wizard notifier; Next
-/// saves a draft order through the engine's OrderRepository contract
-/// and advances to step 2.
+/// customer on return. The Order ID is the side-by-side Prefix /
+/// Suffix row (OrderIdFields). Writes go through the wizard notifier;
+/// Next saves a draft order through the engine's OrderRepository
+/// contract and advances to step 2.
 class OrderStepCustomerPage extends ConsumerStatefulWidget {
   const OrderStepCustomerPage({super.key});
 
@@ -30,64 +32,19 @@ class OrderStepCustomerPage extends ConsumerStatefulWidget {
 class _OrderStepCustomerPageState
     extends ConsumerState<OrderStepCustomerPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _orderIdController;
   late final TextEditingController _dateController;
-  late final FocusNode _orderIdFocus;
-  bool _syncing = false;
 
   @override
   void initState() {
     super.initState();
     final s = ref.read(orderWizardProvider);
-    _orderIdController = TextEditingController(text: _fullId(s))
-      ..addListener(() {
-        if (!_syncing) {
-          ref
-              .read(orderWizardProvider.notifier)
-              .setOrderId(_orderIdController.text);
-        }
-      });
     _dateController = TextEditingController(text: _formatDate(s.orderDate));
-    _orderIdFocus = FocusNode()
-      ..addListener(() {
-        if (!_orderIdFocus.hasFocus) _onOrderIdBlur();
-      });
-
-    // Preload the next auto order ID so the field opens showing the
-    // full number (e.g. ABC-1) instead of just the prefix. Still fully
-    // editable — a manual edit overrides the auto value (the
-    // lastAutoSeq guard), and clearing the number re-triggers the
-    // auto-fill on blur. Skipped when a number is already assigned
-    // (e.g. returning from step 2).
-    if (s.orderSeq.trim().isEmpty && s.orderPrefix.trim().isNotEmpty) {
-      ref.read(orderWizardProvider.notifier).loadNextSeq();
-    }
   }
 
   @override
   void dispose() {
-    _orderIdController.dispose();
     _dateController.dispose();
-    _orderIdFocus.dispose();
     super.dispose();
-  }
-
-  /// Canonical 'PREFIX-NUMBER' display for the combined Order ID
-  /// field — just the prefix while no number is assigned yet.
-  String _fullId(OrderWizardState s) {
-    final prefix = s.orderPrefix.trim();
-    final seq = s.orderSeq.trim();
-    return seq.isEmpty ? prefix : '$prefix-$seq';
-  }
-
-  /// Blur with no number yet → auto-fill the next seq for the prefix
-  /// (loadNextSeq updates state; the build sync refreshes the field
-  /// once it resolves, since the field is no longer focused).
-  void _onOrderIdBlur() {
-    final s = ref.read(orderWizardProvider);
-    if (s.orderSeq.trim().isEmpty && s.orderPrefix.trim().isNotEmpty) {
-      ref.read(orderWizardProvider.notifier).loadNextSeq();
-    }
   }
 
   /// yyyy-MM-dd, formatted manually (no intl dependency).
@@ -97,25 +54,6 @@ class _OrderStepCustomerPageState
 
   String? _required(String? v) =>
       (v == null || v.trim().isEmpty) ? 'Required' : null;
-
-  /// One combined 'PREFIX-NUMBER' input: prefix required; the number
-  /// part is optional (empty = auto-assign) but must be a positive
-  /// whole number when present.
-  String? _orderIdValidator(String? v) {
-    final t = v?.trim() ?? '';
-    if (t.isEmpty) return 'Required';
-    final dash = t.indexOf('-');
-    final prefix = (dash < 0 ? t : t.substring(0, dash)).trim();
-    if (prefix.isEmpty) return 'Prefix required, e.g. ABC-101';
-    if (dash < 0) return null;
-    final seq = t.substring(dash + 1).trim();
-    if (seq.isEmpty) return null;
-    final parsed = int.tryParse(seq);
-    if (parsed == null || parsed < 1 || !RegExp(r'^\d+$').hasMatch(seq)) {
-      return 'Number must be a positive whole number, e.g. ABC-101';
-    }
-    return null;
-  }
 
   Future<void> _next() async {
     if (!_formKey.currentState!.validate()) return;
@@ -155,16 +93,7 @@ class _OrderStepCustomerPageState
     final loadingCustomers = customersAsync.isLoading;
     final priorities = ref.watch(dropdownLabelsProvider('order_priority'));
 
-    // External state -> controllers (loadNextSeq's number, date picks),
-    // never while the user edits the Order ID field.
-    final fullId = _fullId(wizard);
-    if (!_syncing &&
-        !_orderIdFocus.hasFocus &&
-        _orderIdController.text != fullId) {
-      _syncing = true;
-      _orderIdController.text = fullId;
-      _syncing = false;
-    }
+    // External state -> date controller (date picks).
     final dateText = _formatDate(wizard.orderDate);
     if (_dateController.text != dateText) _dateController.text = dateText;
 
@@ -211,15 +140,7 @@ class _OrderStepCustomerPageState
             onChanged: (v) => notifier.setPriority(v!),
             validator: _required,
           )),
-          _field(TextFormField(
-            controller: _orderIdController,
-            focusNode: _orderIdFocus,
-            decoration: const InputDecoration(
-              labelText: 'Order ID',
-              hintText: 'e.g. ABC-101 — leave the number empty for auto',
-            ),
-            validator: _orderIdValidator,
-          )),
+          _field(const OrderIdFields()),
           _field(TextFormField(
             initialValue: wizard.notes,
             maxLines: 3,

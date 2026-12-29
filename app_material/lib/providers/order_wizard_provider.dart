@@ -35,25 +35,31 @@ class OrderWizardNotifier extends Notifier<OrderWizardState> {
 
   void setNotes(String notes) => state = state.copyWith(notes: notes);
 
-  /// Sets prefix and seq from one combined 'PREFIX-SEQ' input (the
-  /// step-1 Order ID field). An auto-filled seq survives only while
-  /// prefix and seq are untouched: editing the prefix clears a stale
-  /// auto seq (auto numbers are prefix-specific) so the blur refetch
-  /// fills the right one; a seq the user typed differently is kept as
-  /// a manual value.
-  void setOrderId(String value) {
-    final t = value.trim();
-    final dash = t.indexOf('-');
-    final prefix = (dash < 0 ? t : t.substring(0, dash)).trim();
-    var seq = dash < 0 ? '' : t.substring(dash + 1).trim();
-    final prefixChanged = prefix != state.orderPrefix;
+  /// Sets the Order ID prefix (the step-1 Prefix section). When the
+  /// prefix changes, a stale auto-filled seq is cleared (auto numbers
+  /// are prefix-specific) so the blur refetch fills the right one; a
+  /// manually typed seq is kept as a manual value.
+  void setOrderPrefix(String value) {
+    final prefix = value.trim();
+    if (prefix == state.orderPrefix) return;
     final wasAuto = state.orderSeq.isNotEmpty &&
         state.orderSeq == state.lastAutoSeq;
-    if (prefixChanged && wasAuto && seq == state.orderSeq) seq = '';
-    final stillAuto =
-        !prefixChanged && seq.isNotEmpty && seq == state.lastAutoSeq;
     state = state.copyWith(
       orderPrefix: prefix,
+      orderSeq: wasAuto ? '' : state.orderSeq,
+      lastAutoSeq: wasAuto ? '' : state.lastAutoSeq,
+      error: null,
+    );
+  }
+
+  /// Sets the Order ID suffix / sequence number (the step-1 Suffix
+  /// section). A value that still equals the last auto-filled number
+  /// keeps its auto status; anything else is a manual edit, so a
+  /// later auto-fill can never clobber it. Empty means auto-assign.
+  void setOrderSeq(String value) {
+    final seq = value.trim();
+    final stillAuto = seq.isNotEmpty && seq == state.lastAutoSeq;
+    state = state.copyWith(
       orderSeq: seq,
       lastAutoSeq: stillAuto ? seq : '',
       error: null,

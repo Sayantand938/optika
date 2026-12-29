@@ -75,9 +75,23 @@ void main() {
     expect(find.text('Customer'), findsOneWidget);
     expect(find.text('Order Date'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
-    // The Order ID opens preloaded with the next auto number
-    // (mock orders are OPT-*, so the first ABC order is ABC-1).
-    expect(find.text('ABC-1'), findsOneWidget);
+    // The Order ID row opens preloaded with the next auto number
+    // (mock orders are OPT-*, so the first ABC order is ABC-1):
+    // Prefix 'ABC' + Suffix '1' side by side.
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Prefix'))
+          .controller!
+          .text,
+      'ABC',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Suffix'))
+          .controller!
+          .text,
+      '1',
+    );
   });
 
   testWidgets('Next without a customer shows a validation error',
@@ -145,10 +159,14 @@ void main() {
 
     await pickCustomer(tester, 'priya', 'Ms. Priya Sharma');
 
-    // One combined field: prefix and number together.
+    // Two sections side by side: Prefix and Suffix.
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'Order ID'),
-      'XYZ-7',
+      find.widgetWithText(TextFormField, 'Prefix'),
+      'XYZ',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Suffix'),
+      '7',
     );
     await tester.pumpAndSettle();
 

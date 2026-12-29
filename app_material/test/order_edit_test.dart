@@ -174,8 +174,22 @@ void main() {
     expect(find.byTooltip('Discard draft'), findsNothing);
     expect(find.textContaining('Step 1 of 5'), findsOneWidget);
 
-    // Step 1 prefilled from OPT-102: order ID OPT-102, priority urgent.
-    expect(find.text('OPT-102'), findsOneWidget);
+    // Step 1 prefilled from OPT-102: Prefix 'OPT' + Suffix '102'
+    // side by side, priority urgent.
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Prefix'))
+          .controller!
+          .text,
+      'OPT',
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.widgetWithText(TextFormField, 'Suffix'))
+          .controller!
+          .text,
+      '102',
+    );
     expect(find.text('Urgent'), findsOneWidget);
   });
 
