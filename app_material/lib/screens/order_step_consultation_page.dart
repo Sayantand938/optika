@@ -5,14 +5,17 @@ import '../providers/async_value_x.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/order_wizard_provider.dart';
+import '../widgets/wizard_nav_bar.dart';
 
 /// Wizard step 2 'Consultation & prescription' — bare add-form design:
 /// Form + ListView, labelText decorations, inline validators, Back/Next.
 /// Engine errors surface as a SnackBar. Walk-in is a compact Switch.
 /// Prescription (v3): per-eye distance SPH/CYL/AXIS + one shared add;
 /// near SPH derived (distance + add), shown read-only. 'Same power both
-/// eyes' links the eyes into one mirrored editor. Submit updates the
-/// step-1 draft via the engine contract → step 3.
+/// eyes' links the eyes into one mirrored editor. Owner-requested
+/// layout: two sections — 'Consultations' then 'Prescription' — with
+/// a visual Divider between them. Submit updates the step-1 draft via
+/// the engine contract → step 3.
 class OrderStepConsultationPage extends ConsumerStatefulWidget {
   const OrderStepConsultationPage({super.key});
 
@@ -101,6 +104,7 @@ class _OrderStepConsultationPageState
                 fontFamily: 'monospace',
               ),
             )),
+          _sectionHeader('Consultations'),
           _switchTile('Walk-in', step.walkIn, notifier.setWalkIn),
           if (!step.walkIn) ...[
             _field(DropdownButtonFormField<String>(
@@ -148,7 +152,8 @@ class _OrderStepConsultationPageState
               },
             )),
           ],
-          Text('Prescription *', style: text.labelLarge),
+          const Divider(height: 32),
+          _sectionHeader('Prescription *'),
           _switchTile('Same power both eyes', step.samePower,
               notifier.setSamePower),
           if (step.samePower)
@@ -167,30 +172,11 @@ class _OrderStepConsultationPageState
           const SizedBox(height: 12),
           _field(_rxField(step, notifier, PrescriptionField.add)),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      ref.read(orderWizardProvider.notifier).previousStep(),
-                  icon: const Icon(Icons.arrow_back),
-                  label: const Text('Back'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: step.submitting ? null : _next,
-                  child: step.submitting
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Next'),
-                ),
-              ),
-            ],
+          WizardNavBar(
+            onBack: () =>
+                ref.read(orderWizardProvider.notifier).previousStep(),
+            onNext: _next,
+            submitting: step.submitting,
           ),
         ],
       ),
@@ -199,6 +185,17 @@ class _OrderStepConsultationPageState
 
   Widget _field(Widget child) =>
       Padding(padding: const EdgeInsets.only(bottom: 12), child: child);
+
+  /// Section header for the step's two blocks (Consultations /
+  /// Prescription) — the owner-requested visual split divided by a
+  /// Divider between them.
+  Widget _sectionHeader(String title) => Padding(
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+      );
 
   /// Compact M3 switch row — short label only, no long descriptions.
   Widget _switchTile(String title, bool value, ValueChanged<bool> onChanged) =>
