@@ -21,15 +21,21 @@ import 'product_filter_bar.dart';
 /// name, the MRP (struck through) and the offer price — type, index
 /// and other spec details are dropped (owner request).
 class ProductPickerSection extends ConsumerStatefulWidget {
-  const ProductPickerSection({super.key});
+  const ProductPickerSection({super.key, this.showAddButton = true});
+
+  /// When false the section renders no Add button of its own — the
+  /// parent (Complete mode) drives [ProductPickerSectionState.addToOrder]
+  /// from one combined button instead (owner request).
+  final bool showAddButton;
 
   @override
   ConsumerState<ProductPickerSection> createState() =>
-      _ProductPickerSectionState();
+      ProductPickerSectionState();
 }
 
-class _ProductPickerSectionState
-    extends ConsumerState<ProductPickerSection> {
+/// Public so the parent can drive the picker from the combined
+/// Complete-mode button via a [GlobalKey].
+class ProductPickerSectionState extends ConsumerState<ProductPickerSection> {
   ActiveFilters _filters = {};
   String _selectedId = '';
   LensDraft? _lensDraft;
@@ -39,10 +45,19 @@ class _ProductPickerSectionState
     super.dispose();
   }
 
-  Future<void> _add() async {
+  /// Whether a catalogue lens is chosen and its customize draft is
+  /// ready — the combined Complete-mode button checks this first.
+  bool get hasSelection => _selectedId.isNotEmpty && _lensDraft != null;
+
+  Future<bool> addToOrder() async {
     final d = _lensDraft;
     final productId = _selectedId;
-    if (d == null || productId.isEmpty) return;
+    if (d == null || productId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose a lens product first')),
+      );
+      return false;
+    }
     final notifier = ref.read(wizardItemsProvider.notifier);
     await notifier.addLensItem(
       productId,
@@ -70,8 +85,10 @@ class _ProductPickerSectionState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(error)),
         );
+        return false;
       }
     }
+    return true;
   }
 
   @override
@@ -164,11 +181,13 @@ class _ProductPickerSectionState
             template: selectedLens,
             onDraftChanged: (d) => _lensDraft = d,
           ),
-          const SizedBox(height: 8),
-          FilledButton(
-            onPressed: itemsState.submitting ? null : _add,
-            child: const Text('Add to order'),
-          ),
+          if (widget.showAddButton) ...[
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: itemsState.submitting ? null : addToOrder,
+              child: const Text('Add to order'),
+            ),
+          ],
         ],
       ],
     );

@@ -21,14 +21,21 @@ import '../providers/wizard_items_provider.dart';
 /// schema change); the PDF renders the stored description, falling
 /// back to the derived [FrameSnapshot.summary] when it is empty.
 class FrameEntrySection extends ConsumerStatefulWidget {
-  const FrameEntrySection({super.key});
+  const FrameEntrySection({super.key, this.showAddButton = true});
+
+  /// When false the section renders no Add button of its own — the
+  /// parent (Complete mode) drives [FrameEntrySectionState.addToOrder]
+  /// from one combined button instead (owner request).
+  final bool showAddButton;
 
   @override
   ConsumerState<FrameEntrySection> createState() =>
-      _FrameEntrySectionState();
+      FrameEntrySectionState();
 }
 
-class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
+/// Public so the parent can drive the form from the combined
+/// Complete-mode button via a [GlobalKey].
+class FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
   final _brandName = TextEditingController();
   final _modelCode = TextEditingController();
   final _mrp = TextEditingController();
@@ -104,14 +111,14 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     super.dispose();
   }
 
-  Future<void> _add() async {
+  Future<bool> addToOrder() async {
     final mrp = double.tryParse(_mrp.text.trim());
     final price = double.tryParse(_offerPrice.text.trim());
     if (mrp == null || price == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Enter valid MRP and offer price')),
       );
-      return;
+      return false;
     }
     final snapshot = FrameSnapshot(
       brandName: _brandName.text.trim(),
@@ -130,13 +137,13 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     // Quantity starts at 1 — it is managed afterwards with the +/- 
     // steppers on the order line (owner request: no qty input here).
     await ref.read(wizardItemsProvider.notifier).addFrameItem(snapshot, 1);
-    if (!mounted) return;
+    if (!mounted) return false;
     final error = ref.read(wizardItemsProvider).error;
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error)),
       );
-      return; // keep the user's input on failure
+      return false; // keep the user's input on failure
     }
     setState(() {
       _brandName.clear();
@@ -148,6 +155,7 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       _descriptionTouched = false;
     });
     _syncDescription();
+    return true;
   }
 
   @override
@@ -208,11 +216,13 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
           maxLines: 4,
           onChanged: (_) => _descriptionTouched = true,
         )),
-        const SizedBox(height: 8),
-        FilledButton(
-          onPressed: submitting ? null : _add,
-          child: const Text('Add to order'),
-        ),
+        if (widget.showAddButton) ...[
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: submitting ? null : addToOrder,
+            child: const Text('Add to order'),
+          ),
+        ],
       ],
     );
   }

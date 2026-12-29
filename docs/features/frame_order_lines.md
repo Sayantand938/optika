@@ -45,6 +45,12 @@ id). See root `AGENTS.md` Rule 14.
 - **Lens** mode (and the lens half of Complete): the catalogue picker
   (`ProductPickerSection`) is unchanged — filters narrow the list,
   choosing a product fills the typeable fields.
+- **Complete** mode stacks both sections under a single **Add
+  Complete Eyewear** button (owner request) instead of per-section
+  Add buttons: it adds the frame line and the lens line together —
+  nothing is added when no lens is chosen yet, and an invalid frame
+  form blocks the lens line too (Complete = both halves, never one
+  alone). Frame/Lens modes keep their own Add buttons.
 - Order list, preview, and PDF export render frame lines from the
   snapshot; no frames provider or repository remains.
 

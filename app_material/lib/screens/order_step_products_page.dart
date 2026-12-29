@@ -23,7 +23,9 @@ enum ProductMode {
 /// selector (Complete / Frame / Lens) chooses the sections shown:
 /// frames are typed directly into [FrameEntrySection] (no catalogue),
 /// lenses are picked from the catalogue via [ProductPickerSection].
-/// Complete stacks both. Order lines and Back/Next are shared below.
+/// Complete stacks both under ONE combined 'Add Complete Eyewear'
+/// button (owner request) — no per-section Add buttons there.
+/// Order lines and Back/Next are shared below.
 class OrderStepProductsPage extends ConsumerStatefulWidget {
   const OrderStepProductsPage({super.key});
 
@@ -35,6 +37,27 @@ class OrderStepProductsPage extends ConsumerStatefulWidget {
 class _OrderStepProductsPageState
     extends ConsumerState<OrderStepProductsPage> {
   ProductMode _mode = ProductMode.complete;
+  final _frameKey = GlobalKey<FrameEntrySectionState>();
+  final _lensKey = GlobalKey<ProductPickerSectionState>();
+
+  /// Complete mode's single Add button (owner request): adds the
+  /// frame line and the lens line together. Nothing is added when no
+  /// lens is chosen yet, and an invalid frame form blocks the lens
+  /// line too (Complete = both, never one half alone).
+  Future<void> _addCompleteEyewear() async {
+    final lens = _lensKey.currentState;
+    if (lens == null || !lens.hasSelection) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Choose a lens product first')),
+      );
+      return;
+    }
+    final frame = _frameKey.currentState;
+    if (frame == null) return;
+    final frameAdded = await frame.addToOrder();
+    if (!frameAdded || !mounted) return;
+    await lens.addToOrder();
+  }
 
   @override
   void initState() {
@@ -64,15 +87,21 @@ class _OrderStepProductsPageState
         ),
         const SizedBox(height: 16),
         if (_mode == ProductMode.complete) ...[
-          const FrameEntrySection(),
+          FrameEntrySection(key: _frameKey, showAddButton: false),
           const SizedBox(height: 24),
           const Divider(),
           const SizedBox(height: 24),
-          const ProductPickerSection(key: ValueKey('picker-lens')),
+          ProductPickerSection(key: _lensKey, showAddButton: false),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed:
+                itemsState.submitting ? null : _addCompleteEyewear,
+            child: const Text('Add Complete Eyewear'),
+          ),
         ] else if (_mode == ProductMode.frame)
-          const FrameEntrySection()
+          FrameEntrySection(key: _frameKey)
         else
-          const ProductPickerSection(key: ValueKey('picker-lens')),
+          ProductPickerSection(key: _lensKey),
         const SizedBox(height: 24),
         Text('Order lines (${itemsState.items.length})',
             style: text.labelLarge),
