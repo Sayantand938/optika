@@ -174,7 +174,14 @@ class _AppointmentFormPageState extends ConsumerState<AppointmentFormPage> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : Text(_isEdit ? 'Save Changes' : 'Save Appointment'),
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.check, size: 18),
+                      const SizedBox(width: 8),
+                      Text(_isEdit ? 'Save Changes' : 'Save Appointment'),
+                    ],
+                  ),
           ),
         ],
       ),
