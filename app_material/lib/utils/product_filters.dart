@@ -43,7 +43,7 @@ final lensFilterFields = <FilterField>[
   FilterField(
     key: 'lensIndex',
     label: 'Index',
-    get: (p) => (p as Lens).lensIndex.toString(),
+    get: (p) => (p as Lens).lensIndex,
   ),
 ];
 

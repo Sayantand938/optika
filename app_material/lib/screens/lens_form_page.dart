@@ -8,8 +8,8 @@ import '../providers/lenses_provider.dart';
 /// Lens form — stock M3 widgets only. Dual mode: no [existing] lens
 /// → add (list FAB); with one → edit (preview
 /// kebab), prefilled, saving through `replace`. Dropdown options
-/// come from the managed dropdown lists; validation runs through the
-/// engine draft (Rule 6).
+/// (including refractive index) come from the managed dropdown lists;
+/// validation runs through the engine draft (Rule 6).
 class LensFormPage extends ConsumerStatefulWidget {
   const LensFormPage({super.key, this.existing});
 
@@ -21,10 +21,6 @@ class LensFormPage extends ConsumerStatefulWidget {
 }
 
 class _LensFormPageState extends ConsumerState<LensFormPage> {
-  /// Hardcoded refractive index options for now — may move to the
-  /// managed dropdown lists later.
-  static const _indexOptions = ['1.56', '1.61', '1.67', '1.74'];
-
   final _formKey = GlobalKey<FormState>();
   final _brandName = TextEditingController();
   final _modelCode = TextEditingController();
@@ -50,15 +46,24 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
       _lensType = e.lensType;
       _lensMaterial = e.lensMaterial;
       _lensCoating = e.lensCoating;
-      _lensIndex = _numText(e.lensIndex);
+      _lensIndex = e.lensIndex;
       _mrp.text = _numText(e.mrp);
       _offerPrice.text = _numText(e.offerPrice);
     } else {
-      _lensType = DropdownCatalog.defaultsFor('lens_type').first;
-      _lensMaterial = DropdownCatalog.defaultsFor('lens_material').first;
-      _lensCoating = DropdownCatalog.defaultsFor('lens_coating').first;
-      _lensIndex = _indexOptions.first;
+      _lensType = _firstOf('lens_type');
+      _lensMaterial = _firstOf('lens_material');
+      _lensCoating = _firstOf('lens_coating');
+      _lensIndex = _firstOf('lens_index');
     }
+  }
+
+  /// First option of a managed list, falling back to the catalog
+  /// defaults when the list is empty or still loading.
+  String _firstOf(String key) {
+    final labels = ref.read(dropdownLabelsProvider(key));
+    return labels.isEmpty
+        ? DropdownCatalog.defaultsFor(key).first
+        : labels.first;
   }
 
   @override
@@ -93,7 +98,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
       lensType: _lensType,
       lensMaterial: _lensMaterial,
       lensCoating: _lensCoating,
-      lensIndex: double.parse(_lensIndex),
+      lensIndex: _lensIndex,
       mrp: double.parse(_mrp.text.trim()),
       offerPrice: double.parse(_offerPrice.text.trim()),
       description: _description.text.trim(),
@@ -122,6 +127,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
     final types = ref.watch(dropdownLabelsProvider('lens_type'));
     final materials = ref.watch(dropdownLabelsProvider('lens_material'));
     final coatings = ref.watch(dropdownLabelsProvider('lens_coating'));
+    final indices = ref.watch(dropdownLabelsProvider('lens_index'));
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit Lens' : 'Add Lens'),
@@ -137,7 +143,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
                 (v) => setState(() => _lensMaterial = v)),
             _dropdown('Coating', coatings, _lensCoating,
                 (v) => setState(() => _lensCoating = v)),
-            _dropdown('Refractive Index', _indexOptions, _lensIndex,
+            _dropdown('Refractive Index', indices, _lensIndex,
                 (v) => setState(() => _lensIndex = v)),
             _field(TextFormField(
               controller: _brandName,
@@ -191,7 +197,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
   Widget _dropdown(String label, List<String> options, String value,
       ValueChanged<String> onChanged) {
     // Guarantee the current value is in the list (edit mode may carry
-    // a legacy value not in the current options, e.g. index 1.5).
+    // a legacy value not in the current options).
     final items = options.contains(value) ? options : [value, ...options];
     return _field(DropdownButtonFormField<String>(
       key: ValueKey('$label-$value'),

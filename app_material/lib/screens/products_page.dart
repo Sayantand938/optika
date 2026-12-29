@@ -136,7 +136,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
         title: Text('${l.brandName} ${l.modelCode}'),
         subtitle: Text(
           '${l.lensType} · ${l.lensMaterial} · ${l.lensCoating} '
-          '· Index ${l.lensIndex.toStringAsFixed(2)}',
+          '· Index ${l.lensIndex}',
         ),
         trailing: _price(l.mrp, l.offerPrice),
         onTap: () => Navigator.of(context).push(

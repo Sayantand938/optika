@@ -80,7 +80,7 @@ Lens lensFromRow(Map<String, dynamic> row) => Lens(
   lensType: row['lens_type'] as String,
   lensMaterial: row['lens_material'] as String,
   lensCoating: row['lens_coating'] as String,
-  lensIndex: (row['lens_index'] as num).toDouble(),
+  lensIndex: row['lens_index'] as String? ?? '',
   mrp: (row['mrp'] as num).toDouble(),
   offerPrice: (row['offer_price'] as num).toDouble(),
   description: row['description'] as String? ?? '',

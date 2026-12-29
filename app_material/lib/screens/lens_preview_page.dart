@@ -94,7 +94,7 @@ class LensPreviewPage extends ConsumerWidget {
                 _row(
                   context,
                   'Index',
-                  lens.lensIndex.toStringAsFixed(2),
+                  lens.lensIndex,
                 ),
                 _row(
                   context,

@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 /// Editable lens form for wizard step 3 — prefilled from a selected
 /// catalogue template. Dropdown-category fields (Type, Material,
 /// Coating, Index) are hidden — they were used as filters to narrow
-/// down the product and are carried into the draft silently. Only the
-/// typeable fields (Brand, Model, Description, MRP, Offer Price) are
-/// shown and editable. Reports the current [LensDraft] via
-/// [onDraftChanged] on every edit. Embedded widget (no Scaffold) —
-/// the parent step page provides the scroll context.
+/// down the product and are carried into the draft silently as
+/// managed labels. Only the typeable fields (Brand, Model,
+/// Description, MRP, Offer Price) are shown and editable. Reports the
+/// current [LensDraft] via [onDraftChanged] on every edit. Embedded
+/// widget (no Scaffold) — the parent step page provides the scroll
+/// context.
 class LensCustomizeForm extends StatefulWidget {
   /// The template to prefill from; null clears the form.
   final Lens? template;
@@ -30,12 +31,12 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
   final _brandName = TextEditingController();
   final _modelCode = TextEditingController();
   final _description = TextEditingController();
-  final _lensIndex = TextEditingController();
   final _mrp = TextEditingController();
   final _offerPrice = TextEditingController();
   String _type = '';
   String _material = '';
   String _coating = '';
+  String _index = '';
 
   @override
   void initState() {
@@ -54,12 +55,12 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
       _brandName.clear();
       _modelCode.clear();
       _description.clear();
-      _lensIndex.clear();
       _mrp.clear();
       _offerPrice.clear();
       _type = '';
       _material = '';
       _coating = '';
+      _index = '';
     } else {
       _brandName.text = l.brandName;
       _modelCode.text = l.modelCode;
@@ -67,7 +68,7 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
       _type = l.lensType;
       _material = l.lensMaterial;
       _coating = l.lensCoating;
-      _lensIndex.text = _numText(l.lensIndex);
+      _index = l.lensIndex;
       _mrp.text = _numText(l.mrp);
       _offerPrice.text = _numText(l.offerPrice);
     }
@@ -78,7 +79,6 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
     _brandName.dispose();
     _modelCode.dispose();
     _description.dispose();
-    _lensIndex.dispose();
     _mrp.dispose();
     _offerPrice.dispose();
     super.dispose();
@@ -88,10 +88,9 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
       v == v.truncateToDouble() ? v.toInt().toString() : v.toString();
 
   void _emit() {
-    final index = double.tryParse(_lensIndex.text.trim());
     final mrp = double.tryParse(_mrp.text.trim());
     final price = double.tryParse(_offerPrice.text.trim());
-    if (index == null || mrp == null || price == null) return;
+    if (mrp == null || price == null) return;
     if (_brandName.text.trim().isEmpty || _modelCode.text.trim().isEmpty) {
       return;
     }
@@ -101,7 +100,7 @@ class _LensCustomizeFormState extends State<LensCustomizeForm> {
       lensType: _type,
       lensMaterial: _material,
       lensCoating: _coating,
-      lensIndex: index,
+      lensIndex: _index,
       mrp: mrp,
       offerPrice: price,
       description: _description.text.trim(),
