@@ -11,10 +11,10 @@ id). See root `AGENTS.md` Rule 14.
 - **`FrameSnapshot`** (`engine/lib/src/models/frame_snapshot.dart`):
   brandName, modelCode, size, frameCategory, gender, frameMaterial,
   frameShape, frameColor, warranty, mrp, offerPrice, notes.
-  `summary` getter joins the spec values with `' · '`; the
-  client-facing summary is rendered at display time as summary plus
-  notes — never stored. `validate()` requires brand + model + offer
-  price.
+  `summary` getter joins the spec values with `' · '` — the fallback
+  rendering when no description was stored. `notes` stores the
+  wizard's free-form **Description** (see App section). `validate()`
+  requires brand + model + offer price.
 - **`OrderItem` / `OrderItemDraft`** carry an optional `productId`
   (lens lines) and an optional `frame` snapshot (frame lines). The
   invariant — frame line = snapshot + null productId; lens line =
@@ -26,12 +26,18 @@ id). See root `AGENTS.md` Rule 14.
 ## App (app_material)
 
 - Wizard step 3, **Frame** and **Complete** modes: `FrameEntrySection`
-  — direct-entry form (brand/model text; size, category, gender,
-  material, shape, color, warranty as managed dropdowns; MRP / offer
-  price; quantity) plus a plain optional **Notes** text field. The
-  PDF export generates the client-facing summary from the snapshot
-  fields at render time and appends the notes when present (the
-  preview and line lists show brand + model).
+  — direct-entry form with **Category at the top** (owner request),
+  then brand/model text, the remaining managed dropdowns (size,
+  gender, material, shape, color, warranty), MRP / offer price and
+  quantity. The **Description** field auto-fills with the
+  typed/selected values (brand · model · size · … · warranty) as the
+  user fills the form; it is free-form — once edited manually,
+  auto-fill stops and the user's text wins, and it can be cleared
+  (owner decision 2026-12-29). The description is stored in the
+  snapshot's `notes` column (no schema change). The PDF export renders
+  the stored description as-is, falling back to the derived
+  `summary` when it is empty (the preview and line lists show
+  brand + model).
 - **Lens** mode (and the lens half of Complete): the catalogue picker
   (`ProductPickerSection`) is unchanged — filters narrow the list,
   choosing a product fills the typeable fields.
@@ -40,17 +46,18 @@ id). See root `AGENTS.md` Rule 14.
 
 ## Supabase
 
-Migration `20261229120000_frame_snapshot_order_lines.sql` (written,
-**not yet applied** — owner runs the migration flow):
+Migration `20261229120000_frame_snapshot_order_lines.sql` (applied —
+the DB was fully reset and all migrations replayed on 2026-12-29):
 
 1. Adds 12 nullable `frame_*` columns to `order_items` and backfills
-   them from `frames` for existing frame lines; `frame_notes` stays
-   NULL (the summary is generated at display time).
+   them from `frames` for existing frame lines; `frame_notes` stores
+   the wizard's free-form description (auto-filled summary text,
+   user-editable).
 2. Nulls `product_id` on frame lines, relaxes it to nullable, adds
    CHECK `order_items_line_shape_check` enforcing the line-shape
-   invariant. The `unique (order_id, product_type, product_id)`
-   constraint stays — NULL product_ids are distinct in Postgres, so
-   frame lines never merge.
+   invariant. The old `unique (order_id, product_type, product_id)`
+   constraint was later dropped (migration 20261229140000) — merge
+   semantics are app-enforced.
 3. Drops the `frames` table (RLS policies and grants go with it).
 4. Seeds the `frame_size` managed dropdown (Small, Medium, Large,
    Oversized).

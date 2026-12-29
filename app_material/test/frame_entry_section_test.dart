@@ -7,10 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// FrameEntrySection tests — the direct-entry frame form of wizard
-/// step 3: a successful add stores a FrameSnapshot (with notes) on
-/// the draft order and resets the form; invalid input shows a clean
-/// SnackBar and adds nothing. The wizard is pointed at the mock
-/// draft order o2 (draft = editable) via orderWizardProvider state.
+/// step 3. Category sits at the top (owner request); the Description
+/// field auto-fills with the typed/selected values and is free-form:
+/// once edited manually, auto-fill stops and the user's text wins
+/// (owner decision). A successful add stores the FrameSnapshot (with
+/// the description in `notes`) on the draft order and resets the
+/// form; invalid input shows a clean SnackBar and adds nothing. The
+/// wizard is pointed at the mock draft order o2 (draft = editable).
 void main() {
   late ProviderContainer container;
 
@@ -44,15 +47,38 @@ void main() {
   Future<List<OrderItem>> items() =>
       container.read(orderRepositoryProvider).listItems('o2');
 
-  testWidgets('adds a frame snapshot line with notes, then resets',
+  TextFormField fieldAt(WidgetTester tester, int index) =>
+      tester.widget<TextFormField>(find.byType(TextFormField).at(index));
+
+  testWidgets('category is the first field; description auto-fills',
       (tester) async {
     await pump(tester);
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'Titan'); // brand name
-    await tester.enterText(fields.at(1), 'TT-9999'); // model code
-    await tester.enterText(fields.at(2), '3000'); // MRP
-    await tester.enterText(fields.at(3), '2500'); // offer price
-    await tester.enterText(fields.at(4), 'Gift wrap'); // notes
+
+    // Category dropdown is the first field of the form.
+    final firstDropdown = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>).first,
+    );
+    expect(firstDropdown.decoration.labelText, 'Category');
+
+    // Typing brand + model auto-fills the description (field index 4:
+    // brand, model, MRP, offer, description).
+    await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
+    await tester.pumpAndSettle();
+
+    final description = fieldAt(tester, 4).controller!.text;
+    expect(description, contains('Titan · TT-9999'));
+    expect(description, contains('Small')); // default size dropdown
+    expect(description, contains('Frame')); // default category
+  });
+
+  testWidgets('untouched description is stored as the auto-filled text',
+      (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
+    await tester.enterText(find.byType(TextFormField).at(2), '3000');
+    await tester.enterText(find.byType(TextFormField).at(3), '2500');
 
     await tester.tap(find.text('Add to order'));
     await tester.pumpAndSettle();
@@ -63,16 +89,50 @@ void main() {
     expect(frameLines, hasLength(2)); // mock oi3 + the new line
     final added = frameLines.last;
     expect(added.frame?.brandName, 'Titan');
-    expect(added.frame?.modelCode, 'TT-9999');
-    expect(added.frame?.notes, 'Gift wrap');
-    expect(added.frame?.size, 'Small'); // first managed/default option
-    expect(added.unitPrice, 2500); // snapshot offer price
-    expect(added.quantity, 1);
-    expect(added.frame?.summary, startsWith('Titan · TT-9999'));
+    expect(added.unitPrice, 2500);
+    expect(added.frame?.notes, contains('Titan · TT-9999'));
+    expect(added.frame?.notes, contains('Small'));
 
-    // Form reset after a successful add.
-    final brand = tester.widget<TextFormField>(find.byType(TextFormField).first);
-    expect(brand.controller!.text, isEmpty);
+    // Form reset: text fields cleared, description re-synced to the
+    // reset dropdowns (no 'Titan' left).
+    expect(fieldAt(tester, 0).controller!.text, isEmpty);
+    final afterReset = fieldAt(tester, 4).controller!.text;
+    expect(afterReset, isNot(contains('Titan')));
+    expect(afterReset, contains('Small'));
+  });
+
+  testWidgets('manual description edit wins over later field changes',
+      (tester) async {
+    await pump(tester);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Titan');
+    await tester.enterText(find.byType(TextFormField).at(1), 'TT-9999');
+    await tester.enterText(find.byType(TextFormField).at(2), '3000');
+    await tester.enterText(find.byType(TextFormField).at(3), '2500');
+
+    // Edit the description manually — auto-fill must stop.
+    await tester.enterText(
+      find.byType(TextFormField).at(4),
+      'Custom frame for gift',
+    );
+    // Change a dropdown afterwards: the manual text must survive.
+    await tester.tap(find.byKey(const ValueKey('Size-Small')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Large').last);
+    await tester.pumpAndSettle();
+
+    expect(
+      fieldAt(tester, 4).controller!.text,
+      'Custom frame for gift',
+    );
+
+    await tester.tap(find.text('Add to order'));
+    await tester.pumpAndSettle();
+
+    final frameLines = (await items())
+        .where((i) => i.productType == OrderItemType.frame)
+        .toList();
+    expect(frameLines.last.frame?.notes, 'Custom frame for gift');
+    expect(frameLines.last.frame?.size, 'Large');
   });
 
   testWidgets('invalid prices show a snackbar and add nothing',
@@ -90,9 +150,8 @@ void main() {
   testWidgets('invalid quantity shows a snackbar and adds nothing',
       (tester) async {
     await pump(tester);
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(2), '3000'); // MRP
-    await tester.enterText(fields.at(3), '2500'); // offer price
+    await tester.enterText(find.byType(TextFormField).at(2), '3000');
+    await tester.enterText(find.byType(TextFormField).at(3), '2500');
     await tester.enterText(find.widgetWithText(TextField, 'Qty'), '0');
     final before = (await items()).length;
 

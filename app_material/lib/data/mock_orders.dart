@@ -82,7 +82,8 @@ final mockOrderItems = <OrderItem>[
       warranty: '3M',
       mrp: 2500,
       offerPrice: 1999,
-      notes: 'Gift wrap requested',
+      notes: 'Titan · TT-1024 · Medium · Frame · Male · Plastic · '
+          'Square · Red · 3M · Gift wrap requested',
     ),
     quantity: 1,
     unitPrice: 1999,

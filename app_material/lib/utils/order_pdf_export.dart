@@ -44,10 +44,14 @@ Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
     if (item.productType == OrderItemType.frame) {
       final f = item.frame;
       if (f == null) return 'frame';
-      final notes = f.notes.trim();
-      return notes.isEmpty
+      // The wizard's Description field auto-fills with the summary and
+      // is free-form (user edits win), so the stored text is rendered
+      // as-is; the derived summary is only the fallback for lines
+      // stored without a description.
+      final description = f.notes.trim();
+      return description.isEmpty
           ? 'frame — ${f.summary}'
-          : 'frame — ${f.summary} · $notes';
+          : 'frame — $description';
     }
     final snapshot = item.lens;
     if (snapshot != null) {

@@ -9,11 +9,17 @@ import '../providers/wizard_items_provider.dart';
 ///
 /// Frames are no longer picked from a catalogue — the user types the
 /// details here and each add stores a [FrameSnapshot] on the order
-/// line (AGENTS.md Rule 14). Dropdown fields (size, category, gender,
+/// line (AGENTS.md Rule 14). Dropdown fields (category, size, gender,
 /// material, shape, color, warranty) come from the managed Settings
-/// lists. A plain optional Notes field stores free-text extras;
-/// the client-facing summary is generated at display time from the
-/// snapshot.
+/// lists; **Category sits at the top** (owner request).
+///
+/// The **Description** field auto-fills with the typed/selected values
+/// (brand · model · size · … · warranty) as the user fills the form.
+/// It is free-form: once the user edits it manually, auto-fill stops
+/// and their text wins — it can be edited or cleared freely (owner
+/// decision). It is stored in the snapshot's `notes` column (no
+/// schema change); the PDF renders the stored description, falling
+/// back to the derived [FrameSnapshot.summary] when it is empty.
 class FrameEntrySection extends ConsumerStatefulWidget {
   const FrameEntrySection({super.key});
 
@@ -28,6 +34,7 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
   final _mrp = TextEditingController();
   final _offerPrice = TextEditingController();
   final _qty = TextEditingController(text: '1');
+  final _description = TextEditingController();
 
   late String _size;
   late String _category;
@@ -37,12 +44,14 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
   late String _color;
   late String _warranty;
 
-  final _notes = TextEditingController();
+  /// Once the user edits the description manually, auto-fill stops.
+  var _descriptionTouched = false;
 
   @override
   void initState() {
     super.initState();
     _resetDropdowns();
+    _syncDescription();
   }
 
   /// First option of a managed list, falling back to the catalog
@@ -64,6 +73,26 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     _warranty = _firstOf('warranty');
   }
 
+  /// The values typed/selected so far, joined like
+  /// [FrameSnapshot.summary] (empty text fields skipped).
+  String _liveSummary() => [
+        _brandName.text.trim(),
+        _modelCode.text.trim(),
+        _size,
+        _category,
+        _gender,
+        _material,
+        _shape,
+        _color,
+        _warranty,
+      ].where((p) => p.isNotEmpty).join(' · ');
+
+  /// Refreshes the description from the current fields — unless the
+  /// user has edited it manually (their text wins).
+  void _syncDescription() {
+    if (!_descriptionTouched) _description.text = _liveSummary();
+  }
+
   @override
   void dispose() {
     _brandName.dispose();
@@ -71,7 +100,7 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     _mrp.dispose();
     _offerPrice.dispose();
     _qty.dispose();
-    _notes.dispose();
+    _description.dispose();
     super.dispose();
   }
 
@@ -103,7 +132,7 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       warranty: _warranty,
       mrp: mrp,
       offerPrice: price,
-      notes: _notes.text.trim(),
+      notes: _description.text.trim(),
     );
     await ref.read(wizardItemsProvider.notifier).addFrameItem(snapshot, qty);
     if (!mounted) return;
@@ -121,8 +150,10 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       _offerPrice.clear();
       _qty.text = '1';
       _resetDropdowns();
-      _notes.clear();
+      _description.clear();
+      _descriptionTouched = false;
     });
+    _syncDescription();
   }
 
   @override
@@ -142,17 +173,19 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       children: [
         Text('Frame', style: text.labelLarge),
         const SizedBox(height: 8),
+        _dropdown('Category', categories, _category,
+            (v) => setState(() => _category = v)),
         _field(TextFormField(
           controller: _brandName,
           decoration: const InputDecoration(labelText: 'Brand Name'),
+          onChanged: (_) => _syncDescription(),
         )),
         _field(TextFormField(
           controller: _modelCode,
           decoration: const InputDecoration(labelText: 'Model Code'),
+          onChanged: (_) => _syncDescription(),
         )),
         _dropdown('Size', sizes, _size, (v) => setState(() => _size = v)),
-        _dropdown('Category', categories, _category,
-            (v) => setState(() => _category = v)),
         _dropdown('Gender', genders, _gender,
             (v) => setState(() => _gender = v)),
         _dropdown('Material', materials, _material,
@@ -172,10 +205,14 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
           keyboardType: TextInputType.numberWithOptions(decimal: true),
         )),
         _field(TextFormField(
-          controller: _notes,
-          decoration: const InputDecoration(labelText: 'Notes (optional)'),
+          controller: _description,
+          decoration: const InputDecoration(
+            labelText: 'Description',
+            helperText: 'Auto-fills as you fill the fields — edit freely',
+          ),
           minLines: 2,
           maxLines: 4,
+          onChanged: (_) => _descriptionTouched = true,
         )),
         const SizedBox(height: 8),
         Row(
@@ -221,7 +258,10 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
         for (final o in items)
           DropdownMenuItem(value: o, child: Text(o)),
       ],
-      onChanged: (v) => onChanged(v!),
+      onChanged: (v) {
+        onChanged(v!);
+        _syncDescription();
+      },
     ));
   }
 }
