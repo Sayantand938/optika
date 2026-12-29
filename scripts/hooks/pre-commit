@@ -14,7 +14,7 @@ scripts/check_line_limits.sh
 echo "== dart analyze: engine (zero issues required) =="
 (cd engine && dart analyze --fatal-infos --fatal-warnings)
 
-echo "== flutter analyze: app =="
-(cd app && flutter analyze)
+echo "== flutter analyze: app_material =="
+(cd app_material && flutter analyze)
 
 echo "Pre-commit gates passed."

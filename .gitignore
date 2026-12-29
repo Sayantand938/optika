@@ -16,3 +16,6 @@ coverage/
 
 # OS / editor noise
 .DS_Store
+
+# Local backup files (kept on disk, never committed)
+*.bak
