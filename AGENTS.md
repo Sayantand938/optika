@@ -305,27 +305,41 @@ regressions easy to trace.
 
 ---
 
-## 14. Products Are a Catalogue, Not Inventory
+## 14. Lenses Are a Catalogue, Not Inventory; Frames Are Order-Line Data
 
-`Frame` and `Lens` are **catalogue entries**, not stock items.
+`Lens` is a **catalogue entry**, not a stock item. `Frame` is **not**
+a catalogue entry at all — frame details are typed directly into the
+order wizard and each frame order line embeds a `FrameSnapshot`.
 
-- **No quantity, stock, or inventory fields** on products — in the
-  engine, the database, or any UI.
-- Products have **infinite availability**: an order that references a
-  product never checks, decrements, or reserves stock.
-- We create and maintain products (brand, model, specs) — we do not
+- **No quantity, stock, or inventory fields** on lenses — in the
+  engine, the database, or any UI. (Quantity lives on the order line,
+  never on the product.)
+- Lenses have **infinite availability**: an order that references a
+  lens never checks, decrements, or reserves stock.
+- We create and maintain lenses (brand, model, specs) — we do not
   track how many exist.
 - Any future stock-like concept (e.g. supplier availability) must be
-  modeled as a **separate feature**, never as fields on `Frame`/`Lens`.
+  modeled as a **separate feature**, never as fields on `Lens`.
+- **Frame order lines never reference a catalogue product**: they
+  carry a `FrameSnapshot` (brand, model, size, category, gender,
+  material, shape, color, warranty, prices, description) embedded on
+  the line. Lens lines reference the catalogue by `productId` only.
+  The `OrderItemDraft` invariant (frame line = snapshot + null
+  productId; lens line = productId + null frame) is enforced in
+  `OrderItemDraft.validate()` and by the DB CHECK
+  `order_items_line_shape_check`.
 
-**Rationale:** The optical center sells catalogue items made to order;
-treating products as inventory would introduce false constraints
-(stock checks, decrements) into every order flow.
+**Rationale:** The optical center sells made-to-order eyewear; treating
+products as inventory would introduce false constraints (stock checks,
+decrements) into every order flow. Frames are bespoke per order — the
+client types the exact frame sold — so they are historical line data,
+not catalogue rows.
 
 **Enforcement:**
 - PR reviews must reject any `quantity`/`stock`/`inventory` field on
-  product models, tables, or payloads.
-- Order features reference products by id only.
+  lens models, tables, or payloads.
+- PR reviews must reject any frame catalogue table, repository, or
+  product-id reference on frame order lines.
 
 ---
 
@@ -400,7 +414,7 @@ optika/
 | Import ordering | All code | SDK → package → relative, grouped |
 | Git workflow | All commits | Conventional commits, gates |
 | Environment & deps | All packages | No .env commits; publishable key only |
-| Products = catalogue | All layers | No stock fields on Frame/Lens |
+| Products = catalogue | All layers | No stock fields on Lens; frames are order-line snapshots |
 | Design tokens | `app/` | One canonical source; generated, never hand-edited |
 
 ---

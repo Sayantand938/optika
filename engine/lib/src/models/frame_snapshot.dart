@@ -1,13 +1,19 @@
 import '../errors.dart';
 import 'common.dart';
 
-/// A frame product in the optical center's catalogue.
+/// A frame's full details, embedded directly on an order line.
 ///
-/// Dropdown fields (frameCategory, gender, frameMaterial, frameShape,
-/// frameColor, warranty) are plain labels managed in Settings — see
+/// Frames are no longer catalogue entries (AGENTS.md Rule 14): the
+/// order wizard types them in directly and each frame line stores a
+/// snapshot, so later changes never alter existing orders. The
+/// dropdown-valued fields (size, category, gender, material, shape,
+/// color, warranty) are plain labels managed in Settings — see
 /// [Customer] for why they are not enum-typed.
-class Frame {
-  final String id;
+///
+/// [notes] is free-text extra notes typed in the wizard. The
+/// client-facing summary is generated at display time from [summary]
+/// plus [notes] — never stored, so it cannot drift.
+class FrameSnapshot {
   final String brandName;
   final String modelCode;
   final String size;
@@ -19,9 +25,9 @@ class Frame {
   final String warranty;
   final double mrp;
   final double offerPrice;
+  final String notes;
 
-  const Frame({
-    required this.id,
+  const FrameSnapshot({
     required this.brandName,
     required this.modelCode,
     required this.size,
@@ -33,12 +39,12 @@ class Frame {
     required this.warranty,
     required this.mrp,
     required this.offerPrice,
+    required this.notes,
   });
 
-  /// Auto-generated catalogue description: the chosen properties
-  /// joined with middots. Derived, never stored — it cannot drift
-  /// out of sync with the properties it describes.
-  String get description => [
+  /// Auto-generated summary of the chosen values, joined with
+  /// middots. Derived, never stored — rendered at display time together with [notes].
+  String get summary => [
         brandName,
         modelCode,
         size,
@@ -49,37 +55,6 @@ class Frame {
         frameColor,
         warranty,
       ].join(' · ');
-}
-
-/// Data required to create or update a [Frame].
-///
-/// The id is assigned by the persistence layer on create.
-class FrameDraft {
-  final String brandName;
-  final String modelCode;
-  final String size;
-  final String frameCategory;
-  final String gender;
-  final String frameMaterial;
-  final String frameShape;
-  final String frameColor;
-  final String warranty;
-  final double mrp;
-  final double offerPrice;
-
-  const FrameDraft({
-    required this.brandName,
-    required this.modelCode,
-    required this.size,
-    required this.frameCategory,
-    required this.gender,
-    required this.frameMaterial,
-    required this.frameShape,
-    required this.frameColor,
-    required this.warranty,
-    required this.mrp,
-    required this.offerPrice,
-  });
 
   /// Throws [ValidationException] if any business rule is violated.
   void validate() {

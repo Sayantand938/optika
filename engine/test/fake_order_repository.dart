@@ -66,6 +66,43 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
+  Future<Order> updateHeader(String id, OrderHeaderDraft draft) async {
+    final existing = _requireOrder(id);
+    ensureOrderEditable(existing);
+    draft.validate();
+    final duplicate = _store.values.any(
+      (o) =>
+          o.id != id &&
+          o.orderPrefix == draft.orderPrefix &&
+          o.orderSeq == draft.orderSeq,
+    );
+    if (duplicate) {
+      throw ValidationException(
+        'Order ID ${draft.orderPrefix}-${draft.orderSeq} already exists',
+      );
+    }
+    final updated = Order(
+      id: existing.id,
+      customerId: draft.customerId,
+      orderDate: draft.orderDate,
+      status: existing.status,
+      priority: draft.priority,
+      notes: draft.notes,
+      createdAt: existing.createdAt,
+      consultantId: existing.consultantId,
+      consultationDate: existing.consultationDate,
+      prescription: existing.prescription,
+      orderPrefix: draft.orderPrefix,
+      orderSeq: draft.orderSeq,
+      discount: existing.discount,
+      advance: existing.advance,
+      paymentMethod: existing.paymentMethod,
+    );
+    _store[id] = updated;
+    return updated;
+  }
+
+  @override
   Future<Order> updateDetails(String id, OrderDetailsDraft draft) async {
     final existing = _requireOrder(id);
     ensureOrderEditable(existing);
@@ -108,10 +145,15 @@ class FakeOrderRepository implements OrderRepository {
     draft.validate();
     requireValidUnitPrice(unitPrice);
     final lines = _items[orderId] ??= [];
-    final index = lines.indexWhere(
-      (l) =>
-          l.productType == draft.productType && l.productId == draft.productId,
-    );
+    // Only catalogue lines (lens, productId set) merge on re-add;
+    // frame lines embed a snapshot and always create a new line.
+    final index = draft.productId == null
+        ? -1
+        : lines.indexWhere(
+            (l) =>
+                l.productType == draft.productType &&
+                l.productId == draft.productId,
+          );
     if (index != -1) {
       // Merge: quantities add up, the original unit price is kept.
       final merged = OrderItem(
@@ -119,6 +161,7 @@ class FakeOrderRepository implements OrderRepository {
         orderId: orderId,
         productType: lines[index].productType,
         productId: lines[index].productId,
+        frame: lines[index].frame,
         quantity: lines[index].quantity + draft.quantity,
         unitPrice: lines[index].unitPrice,
       );
@@ -130,6 +173,7 @@ class FakeOrderRepository implements OrderRepository {
       orderId: orderId,
       productType: draft.productType,
       productId: draft.productId,
+      frame: draft.frame,
       quantity: draft.quantity,
       unitPrice: unitPrice,
     );
@@ -156,6 +200,7 @@ class FakeOrderRepository implements OrderRepository {
       orderId: orderId,
       productType: lines[index].productType,
       productId: lines[index].productId,
+      frame: lines[index].frame,
       quantity: quantity,
       unitPrice: lines[index].unitPrice,
     );

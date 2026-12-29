@@ -2,17 +2,18 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Tests for the manageable-dropdown catalog (docs/features/
-/// dropdown_management.md): the 15 keys, their default label lists
+/// dropdown_management.md): the 16 keys, their default label lists
 /// (fallback + seed data), and label validation.
 void main() {
   group('DropdownCatalog', () {
-    test('exposes exactly the 15 manageable dropdowns', () {
-      expect(DropdownCatalog.keys, hasLength(15));
+    test('exposes exactly the 16 manageable dropdowns', () {
+      expect(DropdownCatalog.keys, hasLength(16));
       expect(DropdownCatalog.keys, containsAll([
         'salutation',
         'gender',
         'age_group',
         'role',
+        'frame_size',
         'frame_category',
         'frame_material',
         'frame_shape',
@@ -44,6 +45,8 @@ void main() {
           ['Child', 'Teen', 'Adult', 'Senior']);
       expect(DropdownCatalog.defaultsFor('role'),
           ['Optometrist', 'Ophthalmologist']);
+      expect(DropdownCatalog.defaultsFor('frame_size'),
+          ['Small', 'Medium', 'Large', 'Oversized']);
       expect(DropdownCatalog.defaultsFor('frame_category'),
           ['Frame', 'Sunglass']);
       expect(DropdownCatalog.defaultsFor('frame_material'),
@@ -183,9 +186,9 @@ void main() {
       );
     });
 
-    test('frame draft rejects empty dropdown labels', () {
+    test('frame snapshot rejects empty dropdown labels', () {
       expect(
-        () => const FrameDraft(
+        () => const FrameSnapshot(
           brandName: 'Titan',
           modelCode: 'TT-1024',
           size: 'M',
@@ -197,6 +200,7 @@ void main() {
           warranty: '1Y',
           mrp: 2500,
           offerPrice: 1999,
+          notes: '',
         ).validate(),
         throwsA(isA<ValidationException>()),
       );
@@ -213,6 +217,7 @@ void main() {
           lensIndex: 1.6,
           mrp: 4000,
           offerPrice: 3200,
+          description: '',
         ).validate(),
         throwsA(isA<ValidationException>()),
       );

@@ -2,6 +2,7 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 import 'fake_order_repository.dart';
+import 'fixtures.dart';
 
 void main() {
   final today = DateTime.now();
@@ -16,15 +17,7 @@ void main() {
 
   Future<Order> createDraftWithItems() async {
     final order = await createDraft();
-    await repo.addItem(
-      order.id,
-      const OrderItemDraft(
-        productType: OrderItemType.frame,
-        productId: 'f1',
-        quantity: 1,
-      ),
-      2999,
-    );
+    await repo.addItem(order.id, frameDraft, 2999);
     await repo.addItem(
       order.id,
       const OrderItemDraft(
@@ -141,7 +134,7 @@ void main() {
         id: 'i1',
         orderId: 'o1',
         productType: OrderItemType.frame,
-        productId: 'f1',
+        frame: frameSnapshot,
         quantity: 1,
         unitPrice: 2999,
       ),
@@ -270,7 +263,7 @@ void main() {
               osSph: -2,
               osCyl: -0.5,
               osAxis: 85,
-              pd: 62,
+              add: 1.0,
             ),
           ),
         ),

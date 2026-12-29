@@ -19,7 +19,7 @@ class DropdownOption {
   });
 }
 
-/// The 15 manageable dropdowns: keys, display names, and the default
+/// The 16 manageable dropdowns: keys, display names, and the default
 /// option lists (today's hardcoded values). The defaults are the
 /// fallback when the managed lists are unavailable (migration not yet
 /// applied, table unreachable) and the seed data for the
@@ -32,6 +32,7 @@ abstract final class DropdownCatalog {
     'gender': 'Gender',
     'age_group': 'Age Group',
     'role': 'Role',
+    'frame_size': 'Frame Size',
     'frame_category': 'Frame Category',
     'frame_material': 'Frame Material',
     'frame_shape': 'Frame Shape',
@@ -50,6 +51,7 @@ abstract final class DropdownCatalog {
     'gender': ['Male', 'Female', 'Other'],
     'age_group': ['Child', 'Teen', 'Adult', 'Senior'],
     'role': ['Optometrist', 'Ophthalmologist'],
+    'frame_size': ['Small', 'Medium', 'Large', 'Oversized'],
     'frame_category': ['Frame', 'Sunglass'],
     'frame_material': ['Plastic', 'TR90', 'SHELL'],
     'frame_shape': ['Square', 'Round', 'Hexa', 'Cat Eye'],

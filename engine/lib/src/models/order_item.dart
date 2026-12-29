@@ -1,7 +1,8 @@
 import '../errors.dart';
 import 'common.dart';
+import 'frame_snapshot.dart';
 
-/// The kind of catalogue product an [OrderItem] references.
+/// The kind of product an [OrderItem] line carries.
 enum OrderItemType {
   frame('frame'),
   lens('lens');
@@ -15,22 +16,26 @@ enum OrderItemType {
       );
 }
 
-/// One line on an order (wizard step 3): a catalogue product reference
-/// plus a quantity.
+/// One line on an order (wizard step 3).
 ///
-/// Per AGENTS.md Rule 14 the line references the product by id only —
-/// quantity lives on the line, never on the product, and no stock is
-/// ever checked or decremented (products have infinite availability).
+/// Per AGENTS.md Rule 14, lens lines reference the catalogue lens by
+/// [productId] only — quantity lives on the line, never on the
+/// product, and no stock is ever checked or decremented. Frame lines
+/// embed a [FrameSnapshot] instead: frames are typed directly into
+/// the wizard and are no longer catalogue entries.
+///
+/// Exactly one of [productId] / [frame] is set, matching
+/// [productType]; [OrderItemDraft.validate] enforces the invariant.
 /// A full-eyewear order is simply one frame line plus one lens line.
 ///
-/// [unitPrice] is a snapshot of the product's offer price taken when the
-/// line is first added, so later catalogue price changes never alter
-/// existing orders.
+/// [unitPrice] is a snapshot of the price taken when the line is
+/// first added, so later price changes never alter existing orders.
 class OrderItem {
   final String id;
   final String orderId;
   final OrderItemType productType;
-  final String productId;
+  final String? productId;
+  final FrameSnapshot? frame;
   final int quantity;
   final double unitPrice;
 
@@ -38,9 +43,10 @@ class OrderItem {
     required this.id,
     required this.orderId,
     required this.productType,
-    required this.productId,
     required this.quantity,
     required this.unitPrice,
+    this.productId,
+    this.frame,
   });
 
   /// Line total: unit price × quantity.
@@ -49,25 +55,47 @@ class OrderItem {
 
 /// Data required to add an [OrderItem] line to an order.
 ///
-/// The unit price is resolved by the caller (the product's current offer
-/// price) and passed to the repository separately. Re-adding a product
-/// that already has a line on the same order merges into that line
-/// (quantities add up, the original unit price is kept).
+/// The unit price is resolved by the caller and passed to the
+/// repository separately. Re-adding a catalogue lens that already has
+/// a line on the same order merges into that line (quantities add up,
+/// the original unit price is kept); frame lines embed a snapshot and
+/// never merge — each add creates its own line.
 class OrderItemDraft {
   final OrderItemType productType;
-  final String productId;
+  final String? productId;
+  final FrameSnapshot? frame;
   final int quantity;
 
   const OrderItemDraft({
     required this.productType,
-    required this.productId,
     required this.quantity,
+    this.productId,
+    this.frame,
   });
 
   /// Throws [ValidationException] if any business rule is violated.
   void validate() {
-    requireNonEmpty('productId', productId);
     requirePositiveQuantity(quantity);
+    switch (productType) {
+      case OrderItemType.frame:
+        if (productId != null) {
+          throw ValidationException(
+            'frame lines embed a snapshot, not a product id',
+          );
+        }
+        final snapshot = frame;
+        if (snapshot == null) {
+          throw ValidationException('frame lines require a frame snapshot');
+        }
+        snapshot.validate();
+      case OrderItemType.lens:
+        requireNonEmpty('productId', productId ?? '');
+        if (frame != null) {
+          throw ValidationException(
+            'lens lines reference a product id, not a frame snapshot',
+          );
+        }
+    }
   }
 }
 
