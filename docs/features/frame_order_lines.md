@@ -31,9 +31,9 @@ id). See root `AGENTS.md` Rule 14.
   gender, material, shape, color, warranty), MRP / offer price and
   quantity. The **Description** field auto-fills with the
   typed/selected values (brand · model · size · … · warranty) as the
-  user fills the form, in the form's serial order (category first,
-  then brand, model, size, gender, material, shape, color, warranty —
-  owner request); it is free-form — once edited manually,
+  user fills the form, in the form's serial order (category, brand,
+  model, gender, material, size, shape, color, warranty — owner
+  request); it is free-form — once edited manually,
   auto-fill stops and the user's text wins, and it can be cleared
   (owner decision 2026-12-29). The description is stored in the
   snapshot's `notes` column (no schema change). The PDF export renders
