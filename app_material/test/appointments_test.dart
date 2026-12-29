@@ -56,6 +56,16 @@ void main() {
     expect(find.text('4 of 4 appointments'), findsOneWidget);
     expect(find.text('Mr. Rajesh Kumar'), findsOneWidget);
     expect(find.text('Ms. Priya Sharma'), findsOneWidget);
+    // Reference-design cards: date badges (day over month) and
+    // semantic status pills (a1/a2 scheduled, a3 completed, a4
+    // cancelled; dates 30/30/31/29 Dec).
+    expect(find.text('DEC'), findsNWidgets(4));
+    expect(find.text('29'), findsOneWidget);
+    expect(find.text('30'), findsNWidgets(2));
+    expect(find.text('31'), findsOneWidget);
+    expect(find.text('Scheduled'), findsNWidgets(2));
+    expect(find.text('Completed'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
   });
 
   testWidgets('saving without a customer shows a clean SnackBar',

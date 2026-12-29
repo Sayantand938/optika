@@ -150,7 +150,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('5 of 5 orders'), findsOneWidget);
-    expect(find.text('ABC-1'), findsOneWidget);
+    expect(find.text('ORDER ABC-1'), findsOneWidget);
   });
 
   testWidgets('a manually typed Order ID is used as-is', (tester) async {
@@ -177,7 +177,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('5 of 5 orders'), findsOneWidget);
-    expect(find.text('XYZ-7'), findsOneWidget);
+    expect(find.text('ORDER XYZ-7'), findsOneWidget);
   });
 
   testWidgets('inline add customer saves and comes back prefilled',
@@ -241,7 +241,7 @@ void main() {
 
     // Back on the orders list; the draft is gone.
     expect(find.text('4 of 4 orders'), findsOneWidget);
-    expect(find.text('ABC-1'), findsNothing);
+    expect(find.text('ORDER ABC-1'), findsNothing);
   });
 
   testWidgets('discard dialog cancel keeps the wizard open', (tester) async {

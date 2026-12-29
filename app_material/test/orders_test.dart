@@ -61,8 +61,15 @@ void main() {
     await openOrders(tester);
 
     expect(find.text('4 of 4 orders'), findsOneWidget);
-    expect(find.text('OPT-101'), findsOneWidget);
-    expect(find.text('OPT-104'), findsOneWidget);
+    expect(find.text('ORDER OPT-101'), findsOneWidget);
+    expect(find.text('ORDER OPT-104'), findsOneWidget);
+    // Reference-design cards: dotted status pills and per-order item
+    // counts (o1/o3 have 2 lines, o2/o4 have 1).
+    expect(find.text('Confirmed'), findsNWidgets(2));
+    expect(find.text('Draft'), findsOneWidget);
+    expect(find.text('Cancelled'), findsOneWidget);
+    expect(find.text('2 items'), findsNWidgets(2));
+    expect(find.text('1 item'), findsNWidgets(2));
   });
 
   testWidgets('order card opens the preview with items and totals',
@@ -70,7 +77,7 @@ void main() {
     await pump(tester);
     await openOrders(tester);
 
-    await tester.tap(find.text('OPT-101'));
+    await tester.tap(find.text('ORDER OPT-101'));
     await tester.pumpAndSettle();
 
     expect(find.text('Status'), findsOneWidget);
@@ -92,14 +99,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('1 of 4 orders'), findsOneWidget);
-    expect(find.text('OPT-102'), findsOneWidget);
-    expect(find.text('OPT-101'), findsNothing);
+    expect(find.text('ORDER OPT-102'), findsOneWidget);
+    expect(find.text('ORDER OPT-101'), findsNothing);
   });
 
   testWidgets('preview kebab offers Share PDF', (tester) async {
     await pump(tester);
     await openOrders(tester);
-    await tester.tap(find.text('OPT-101'));
+    await tester.tap(find.text('ORDER OPT-101'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('More actions'));
@@ -122,7 +129,7 @@ void main() {
     );
     await pump(tester, container: container);
     await openOrders(tester);
-    await tester.tap(find.text('OPT-101'));
+    await tester.tap(find.text('ORDER OPT-101'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('More actions'));

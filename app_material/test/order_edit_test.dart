@@ -49,7 +49,7 @@ void main() {
 
   Future<void> openPreview(WidgetTester tester, String orderNumber) async {
     await openOrders(tester);
-    await tester.tap(find.text(orderNumber).first);
+    await tester.tap(find.text('ORDER $orderNumber').first);
     await tester.pumpAndSettle();
   }
 
@@ -122,7 +122,7 @@ void main() {
 
     // Popped back to the orders list; OPT-101 is gone (3 remain).
     expect(find.text('3 of 3 orders'), findsOneWidget);
-    expect(find.text('OPT-101'), findsNothing);
+    expect(find.text('ORDER OPT-101'), findsNothing);
   });
 
   testWidgets('delete on a draft order confirms and removes it',
@@ -144,7 +144,7 @@ void main() {
 
     // Popped back to the orders list; the draft is gone (3 remain).
     expect(find.text('3 of 3 orders'), findsOneWidget);
-    expect(find.text('OPT-102'), findsNothing);
+    expect(find.text('ORDER OPT-102'), findsNothing);
   });
 
   testWidgets('delete dialog cancel keeps the order', (tester) async {

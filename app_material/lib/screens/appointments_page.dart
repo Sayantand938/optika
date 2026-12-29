@@ -1,5 +1,6 @@
 import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/appointments_provider.dart';
@@ -8,13 +9,17 @@ import '../providers/consultants_provider.dart';
 import '../providers/customers_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/status_pill.dart';
 import 'appointment_form_page.dart';
 import 'appointment_preview_page.dart';
 
-/// Appointments list — stock M3 widgets only, same shape as the
-/// Customers list: search bar + count line + cards, FAB opens the add
-/// form, item tap opens the preview. Soonest date first. Search
-/// matches customer name, consultant name, date text and status.
+/// Appointments list — search bar + count line + cards, FAB opens
+/// the add form, item tap opens the preview. Soonest date first.
+/// Search matches customer name, consultant name, date text and
+/// status. Cards follow the owner-requested reference design: a date
+/// badge (day over month) on the left, customer name over a
+/// stethoscope + consultant line, and a semantic StatusPill on the
+/// right.
 class AppointmentsPage extends ConsumerStatefulWidget {
   const AppointmentsPage({super.key});
 
@@ -171,21 +176,92 @@ class _AppointmentsPageState extends ConsumerState<AppointmentsPage> {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Card(
-      child: ListTile(
-        leading: const Icon(Icons.event_outlined),
-        title: Text(customerName(a.customerId)),
-        subtitle: Text(
-          '${formatDate(a.date)} · ${consultantName(a.consultantId)}',
-        ),
-        trailing: Text(
-          a.status.label,
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-        ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => AppointmentPreviewPage(appointmentId: a.id),
           ),
         ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              _dateBadge(a.date),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      customerName(a.customerId),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        FaIcon(
+                          FontAwesomeIcons.stethoscope,
+                          size: 14,
+                          color: scheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            consultantName(a.consultantId),
+                            style: text.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              StatusPill(label: formatCapitalized(a.status.label)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Date badge — rounded square with the day number over the month
+  /// abbreviation (owner-requested reference design).
+  Widget _dateBadge(DateTime d) {
+    const months = [
+      'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+      'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC',
+    ];
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            '${d.day}',
+            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          Text(
+            months[d.month - 1],
+            style: text.labelSmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+        ],
       ),
     );
   }

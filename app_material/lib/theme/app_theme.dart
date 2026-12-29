@@ -17,6 +17,15 @@ const onNavAccent = Color(0xFF0A0A0A);
 /// phone fields (active state); inactive uses onSurfaceVariant.
 const whatsappGreen = Color(0xFF25D366);
 
+/// Semantic status colors for the StatusPill (owner-requested
+/// reference designs for the appointments/orders lists) — the one
+/// place semantic hues enter the OLED black & white palette, like
+/// the WhatsApp green. Pills use them at low-alpha tints.
+const statusDraftColor = Color(0xFFE0A43C); // amber — draft orders
+const statusActiveColor = Color(0xFF4ADE80); // green — confirmed/completed
+const statusCancelledColor = Color(0xFFF87171); // red — cancelled
+const statusScheduledColor = Color(0xFF60A5FA); // blue — scheduled
+
 /// Dark-navy gradient for the HeroCard header (user-requested). Dark
 /// mode uses deep navy tones so the white hero text stays readable on
 /// OLED; light mode uses pale navy-blue tints under the black text.

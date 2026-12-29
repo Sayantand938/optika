@@ -14,25 +14,27 @@ conflicts with the root file inside `app_material/`, this file wins.
   Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
   buttons/cards/badges. Component theme *data* tuned purely from
   `colorScheme` roles is allowed when the user asks for visual polish.
-- **Exceptions (user-requested):** four custom components —
+- **Exceptions (user-requested):** five custom components —
   `PremiumBottomNav` (`lib/widgets/premium_bottom_nav.dart`), the
   floating pill bottom nav with a sliding selection indicator;
   `RoundedAvatar` (`lib/widgets/rounded_avatar.dart`), the
   rounded-square initials avatar (25% corner radius);
   `HeroCard` (`lib/widgets/hero_card.dart`), the preview
-  hero card with a sky-blue gradient + dot-grid pattern; and
+  hero card with a dark-navy gradient + dot-grid pattern;
   `CustomerCombobox` (`lib/widgets/customer_combobox.dart`), the
   searchable customer picker with an inline add-customer row used by
-  the order wizard. All use M3-role colors only. Every other screen
-  stays stock widgets only.
+  the order wizard; and `StatusPill` (`lib/widgets/status_pill.dart`),
+  the semantic-colored status chip on the appointments/orders list
+  cards. Every other screen stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
 - **Colors/type come from M3 roles**: `Theme.of(context).colorScheme`
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
   exceptions are the OLED palette constants, the avatar pastel
-  palette, the white nav accent, the WhatsApp green and the hero
-  navy gradient, all in `lib/theme/app_theme.dart`.
+  palette, the white nav accent, the WhatsApp green, the hero
+  navy gradient and the status pill colors, all in
+  `lib/theme/app_theme.dart`.
 - **All text uses the bundled Inter font** (user-requested; Jost and
   Spectral came before): static weights in `assets/fonts/` (SIL OFL,
   instanced from the variable font with fonttools, opsz pinned to 14),
