@@ -46,9 +46,9 @@ conflicts with the root file inside `app_material/`, this file wins.
 - **OLED black & white palette only** (user decision — the
   system/dynamic and monochrome palettes were removed): true
   `#000000` dark surfaces with pure white content, pure-white light
-  inverse; follows system brightness. Cards use a slightly lighter
-  fill + hairline border (cardTheme in `buildAppTheme`) so they stay
-  visible on true black.
+  inverse; follows system brightness. Cards use the owner-requested
+  borderless elevated design (cardTheme in `buildAppTheme`): near-black
+  fill, no hairline border, subtle shadow elevation.
 - The old generated-token system (root Rule 15,
   `app/tool/design_tokens.css`) applies to `app/` only — not here.
 

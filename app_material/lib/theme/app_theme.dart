@@ -126,21 +126,26 @@ ColorScheme oledLightScheme() => ColorScheme.fromSeed(
 
 /// Builds the app ThemeData from a color scheme. ALL text uses the
 /// bundled Inter font (user-requested — Jost and Spectral came before;
-/// the family string below is the single switch point). Cards stay
-/// clearly visible on true-black OLED surfaces (lighter fill +
-/// hairline border), and every button follows the 25% rounded-corner
-/// rule.
+/// the family string below is the single switch point). Cards use the
+/// owner-requested borderless elevated design (near-black fill, no
+/// hairline border, subtle shadow), and every button follows the 25%
+/// rounded-corner rule.
 ThemeData buildAppTheme(ColorScheme scheme) {
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
   return base.copyWith(
     textTheme: base.textTheme.apply(fontFamily: 'Inter'),
     primaryTextTheme: base.primaryTextTheme.apply(fontFamily: 'Inter'),
     cardTheme: CardThemeData(
-      color: scheme.surfaceContainerHigh,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
+      // Owner-requested card design: near-black fill (darker than the
+      // old surfaceContainerHigh), NO hairline border, and a subtle
+      // elevation instead. surfaceTintColor is transparent so the M3
+      // dark-mode elevation overlay (white primary) cannot lighten
+      // the fill back up — elevation reads as shadow only.
+      color: scheme.surfaceContainerLow,
+      elevation: 1,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.all(surfaceCornerRadius),
-        side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(

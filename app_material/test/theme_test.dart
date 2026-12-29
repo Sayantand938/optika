@@ -25,11 +25,15 @@ void main() {
     expect(app.darkTheme!.colorScheme.surface, const Color(0xFF000000));
     expect(app.theme!.colorScheme.surface, const Color(0xFFFFFFFF));
 
-    // Cards stay visible on true black: lighter fill + hairline border.
+    // Cards: owner-requested borderless elevated design — near-black
+    // fill, no hairline border, subtle shadow elevation (transparent
+    // surface tint so the dark-mode overlay cannot lighten the fill).
     final dark = app.darkTheme!;
-    expect(dark.cardTheme.color, dark.colorScheme.surfaceContainerHigh);
+    expect(dark.cardTheme.color, dark.colorScheme.surfaceContainerLow);
+    expect(dark.cardTheme.elevation, 1);
+    expect(dark.cardTheme.surfaceTintColor, Colors.transparent);
     final shape = dark.cardTheme.shape! as RoundedRectangleBorder;
-    expect(shape.side.color, dark.colorScheme.outlineVariant);
+    expect(shape.side, BorderSide.none);
   });
 
   testWidgets('all text uses the Inter font', (tester) async {
@@ -49,7 +53,7 @@ void main() {
     expect(theme.textTheme.titleLarge?.fontFamily, 'Inter');
   });
 
-  testWidgets('cards render with the visible fill on OLED dark',
+  testWidgets('cards render with the near-black fill on OLED dark',
       (tester) async {
     tester.platformDispatcher.platformBrightnessTestValue =
         Brightness.dark;
@@ -75,8 +79,8 @@ void main() {
           )
           .first,
     );
-    // surfaceContainerHigh in the OLED dark scheme.
-    expect(material.color, const Color(0xFF161616));
+    // surfaceContainerLow in the OLED dark scheme.
+    expect(material.color, const Color(0xFF0A0A0A));
   });
 
   testWidgets('compact width uses the premium floating bottom nav',
