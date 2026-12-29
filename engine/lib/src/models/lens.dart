@@ -3,9 +3,9 @@ import 'common.dart';
 
 /// A lens product in the optical center's catalogue.
 ///
-/// Dropdown fields (lensType, lensMaterial, lensCoating) are plain
-/// labels managed in Settings — see [Customer] for why they are not
-/// enum-typed.
+/// Dropdown fields (lensType, lensMaterial, lensCoating, lensIndex)
+/// are plain labels managed in Settings — see [Customer] for why they
+/// are not enum-typed.
 class Lens {
   final String id;
   final String brandName;
@@ -13,7 +13,7 @@ class Lens {
   final String lensType;
   final String lensMaterial;
   final String lensCoating;
-  final double lensIndex;
+  final String lensIndex;
   final double mrp;
   final double offerPrice;
   final String description;
@@ -40,7 +40,7 @@ class Lens {
         lensType,
         lensMaterial,
         lensCoating,
-        lensIndex.toStringAsFixed(2),
+        lensIndex,
       ].join(' · ');
 }
 
@@ -53,7 +53,7 @@ class LensDraft {
   final String lensType;
   final String lensMaterial;
   final String lensCoating;
-  final double lensIndex;
+  final String lensIndex;
   final double mrp;
   final double offerPrice;
   final String description;
@@ -77,9 +77,7 @@ class LensDraft {
     requireNonEmpty('lensType', lensType);
     requireNonEmpty('lensMaterial', lensMaterial);
     requireNonEmpty('lensCoating', lensCoating);
-    if (lensIndex <= 0) {
-      throw ValidationException('lensIndex must be greater than 0');
-    }
+    requireNonEmpty('lensIndex', lensIndex);
     if (mrp <= 0) {
       throw ValidationException('mrp must be greater than 0');
     }

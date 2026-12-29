@@ -2,12 +2,12 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Tests for the manageable-dropdown catalog (docs/features/
-/// dropdown_management.md): the 16 keys, their default label lists
+/// dropdown_management.md): the 17 keys, their default label lists
 /// (fallback + seed data), and label validation.
 void main() {
   group('DropdownCatalog', () {
-    test('exposes exactly the 16 manageable dropdowns', () {
-      expect(DropdownCatalog.keys, hasLength(16));
+    test('exposes exactly the 17 manageable dropdowns', () {
+      expect(DropdownCatalog.keys, hasLength(17));
       expect(DropdownCatalog.keys, containsAll([
         'salutation',
         'gender',
@@ -22,6 +22,7 @@ void main() {
         'lens_type',
         'lens_material',
         'lens_coating',
+        'lens_index',
         'order_priority',
         'payment_method',
         'appointment_time_slot',
@@ -66,6 +67,8 @@ void main() {
         'Photochromatic',
       ]);
       expect(DropdownCatalog.defaultsFor('lens_coating'), ['Blue', 'Green']);
+      expect(DropdownCatalog.defaultsFor('lens_index'),
+          ['1.56', '1.61', '1.67', '1.74']);
       expect(DropdownCatalog.defaultsFor('order_priority'),
           ['normal', 'urgent']);
       expect(DropdownCatalog.defaultsFor('payment_method'),
@@ -214,7 +217,7 @@ void main() {
           lensType: 'Progressive',
           lensMaterial: '',
           lensCoating: 'Blue',
-          lensIndex: 1.6,
+          lensIndex: '1.61',
           mrp: 4000,
           offerPrice: 3200,
           description: '',

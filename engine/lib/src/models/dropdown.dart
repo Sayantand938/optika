@@ -19,7 +19,7 @@ class DropdownOption {
   });
 }
 
-/// The 16 manageable dropdowns: keys, display names, and the default
+/// The 17 manageable dropdowns: keys, display names, and the default
 /// option lists (today's hardcoded values). The defaults are the
 /// fallback when the managed lists are unavailable (migration not yet
 /// applied, table unreachable) and the seed data for the
@@ -41,6 +41,7 @@ abstract final class DropdownCatalog {
     'lens_type': 'Lens Type',
     'lens_material': 'Lens Material',
     'lens_coating': 'Lens Coating',
+    'lens_index': 'Lens Index',
     'order_priority': 'Order Priority',
     'payment_method': 'Payment Method',
     'appointment_time_slot': 'Appointment Time Slot',
@@ -60,6 +61,7 @@ abstract final class DropdownCatalog {
     'lens_type': ['Single Vision', 'Bifocal', 'Progressive'],
     'lens_material': ['Blue Cut', 'Blue Cut PG', 'Hard Coat', 'Photochromatic'],
     'lens_coating': ['Blue', 'Green'],
+    'lens_index': ['1.56', '1.61', '1.67', '1.74'],
     'order_priority': ['normal', 'urgent'],
     'payment_method': ['cash', 'upi', 'card'],
     'appointment_time_slot': [

@@ -97,9 +97,12 @@ managed dropdown — its CHECK constraint stays.
 Frames left the catalogue (see `docs/features/frame_order_lines.md`).
 Consequences for this feature:
 
-- The catalog now has **16 keys**: the original 14 plus
-  `frame_size` (Small, Medium, Large, Oversized) and
-  `appointment_time_slot`.
+- The catalog now has **17 keys**: the original 14 plus
+  `frame_size` (Small, Medium, Large, Oversized),
+  `appointment_time_slot`, and `lens_index` (1.56, 1.61, 1.67, 1.74 —
+  added by migration `20261229130000_lens_index_managed.sql`; renames
+  cascade to `lenses.lens_index` like the other lens keys, and the
+  engine stores the index as a plain label, not a double).
 - **Frame dropdown keys no longer cascade**: frame values live only
   in historical `order_items.frame_*` snapshot columns, which renames
   never rewrite and deletes never block on. `rename_dropdown_option`
