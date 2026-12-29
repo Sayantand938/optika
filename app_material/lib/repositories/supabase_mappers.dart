@@ -149,3 +149,11 @@ Map<String, dynamic> shopDetailsDraftToRow(ShopDetailsDraft d) => {
   'address': d.address,
   'gst_number': d.normalizedGst,
 };
+
+// ---------- Profiles ----------
+
+UserProfile userProfileFromRow(Map<String, dynamic> row) => UserProfile(
+  id: row['id'].toString(),
+  email: row['email'] as String? ?? '',
+  role: AppRole.fromLabel(row['role'] as String),
+);

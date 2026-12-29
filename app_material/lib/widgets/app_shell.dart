@@ -1,8 +1,10 @@
+import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../navigation/app_destination.dart';
 import '../navigation/current_destination_provider.dart';
+import '../providers/auth_provider.dart';
 import '../screens/appointments_page.dart';
 import '../screens/consultants_page.dart';
 import '../screens/customers_page.dart';
@@ -28,16 +30,26 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final destination = ref.watch(currentDestinationProvider);
+    // Staff lose the Dashboard destination (owner decision); a null
+    // role (profile still loading) keeps full access so a slow fetch
+    // never locks the UI.
+    final role = ref.watch(currentRoleProvider);
+    final destinations = [
+      for (final d in AppDestination.values)
+        if (role != AppRole.staff || d != AppDestination.dashboard) d,
+    ];
+    final effective =
+        destinations.contains(destination) ? destination : destinations.first;
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < _compactMax;
     final expanded = width >= _expandedMin;
     final notifier = ref.read(currentDestinationProvider.notifier);
     final primary = [
-      for (final d in AppDestination.values) if (d.isPrimary) d,
+      for (final d in destinations) if (d.isPrimary) d,
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(destination.label)),
+      appBar: AppBar(title: Text(effective.label)),
       body: Row(
         children: [
           if (!compact)
@@ -46,11 +58,11 @@ class AppShell extends ConsumerWidget {
               labelType: expanded
                   ? NavigationRailLabelType.none
                   : NavigationRailLabelType.all,
-              selectedIndex: destination.index,
+              selectedIndex: destinations.indexOf(effective),
               onDestinationSelected: (i) =>
-                  notifier.select(AppDestination.values[i]),
+                  notifier.select(destinations[i]),
               destinations: [
-                for (final d in AppDestination.values)
+                for (final d in destinations)
                   NavigationRailDestination(
                     icon: Icon(d.icon),
                     selectedIcon: Icon(d.selectedIcon),
@@ -71,8 +83,8 @@ class AppShell extends ConsumerWidget {
                 child: child,
               ),
               child: KeyedSubtree(
-                key: ValueKey(destination),
-                child: _pageFor(context, destination),
+                key: ValueKey(effective),
+                child: _pageFor(context, effective),
               ),
             ),
           ),
@@ -93,9 +105,9 @@ class AppShell extends ConsumerWidget {
                   label: 'More',
                 ),
               ],
-              selectedIndex: _bottomBarIndex(destination, primary),
+              selectedIndex: _bottomBarIndex(effective, primary),
               onDestinationSelected: (i) =>
-                  _onBottomBarTap(context, ref, i, primary),
+                  _onBottomBarTap(context, ref, i, primary, destinations),
             )
           : null,
     );
@@ -136,6 +148,7 @@ class AppShell extends ConsumerWidget {
     WidgetRef ref,
     int index,
     List<AppDestination> primary,
+    List<AppDestination> destinations,
   ) {
     if (index < primary.length) {
       ref.read(currentDestinationProvider.notifier).select(primary[index]);
@@ -147,7 +160,7 @@ class AppShell extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            for (final d in AppDestination.values)
+            for (final d in destinations)
               if (!d.isPrimary)
                 ListTile(
                   leading: Icon(d.icon),
