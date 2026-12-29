@@ -26,6 +26,10 @@ const statusActiveColor = Color(0xFF4ADE80); // green — confirmed/completed
 const statusCancelledColor = Color(0xFFF87171); // red — cancelled
 const statusScheduledColor = Color(0xFF60A5FA); // blue — scheduled
 
+/// Amber fill for the StarRating stars (customer loyalty rating) —
+/// the universal star convention, kept here like the WhatsApp green.
+const ratingStarColor = Color(0xFFFFB300);
+
 /// Dark-navy gradient for the HeroCard header (user-requested). Dark
 /// mode uses deep navy tones so the white hero text stays readable on
 /// OLED; light mode uses pale navy-blue tints under the black text.

@@ -5,6 +5,7 @@ import '../providers/customers_provider.dart';
 import '../utils/preview_actions.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
+import '../widgets/star_rating.dart';
 import 'customer_form_page.dart';
 
 /// Customer preview — stock M3 widgets only. Watches the shared
@@ -112,6 +113,7 @@ class CustomerPreviewPage extends ConsumerWidget {
                   ),
                 _row(context, 'Gender', customer.gender),
                 _row(context, 'Age Group', customer.ageGroup),
+                _ratingRow(context, customer.rating),
                 if (customer.email != null)
                   _row(context, 'Email', customer.email!),
                 if (customer.address != null)
@@ -121,6 +123,22 @@ class CustomerPreviewPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  /// Rating row — read-only stars, or 'Unrated' when 0.
+  Widget _ratingRow(BuildContext context, int rating) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      title: Text(
+        'Rating',
+        style: text.labelMedium
+            ?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+      subtitle: rating == 0
+          ? Text('Unrated', style: text.bodyLarge)
+          : StarRating(value: rating, size: 18),
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/customers_provider.dart';
 import '../theme/app_theme.dart';
 import '../widgets/rounded_avatar.dart';
+import '../widgets/star_rating.dart';
 import 'customer_form_page.dart';
 import 'customer_preview_page.dart';
 
@@ -134,7 +135,12 @@ class _CustomersPageState extends ConsumerState<CustomersPage> {
       child: ListTile(
         leading: RoundedAvatar(text: initials),
         title: Text('${c.salutation} ${c.firstName} ${c.lastName}'),
-        subtitle: Text(c.phone1),
+        subtitle: Row(
+          children: [
+            Expanded(child: Text(c.phone1)),
+            if (c.rating > 0) StarRating(value: c.rating, size: 14),
+          ],
+        ),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute<void>(

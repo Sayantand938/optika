@@ -23,6 +23,8 @@ class Customer {
   final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
+  /// Loyalty rating, 0–5 stars; 0 means unrated.
+  final int rating;
 
   const Customer({
     required this.id,
@@ -37,6 +39,7 @@ class Customer {
     this.phone2HasWhatsapp = false,
     this.email,
     this.address,
+    this.rating = 0,
   });
 
   String get fullName => '$firstName $lastName';
@@ -59,6 +62,8 @@ class CustomerDraft {
   final bool phone2HasWhatsapp;
   final String? email;
   final String? address;
+  /// Loyalty rating, 0–5 stars; 0 means unrated.
+  final int rating;
 
   const CustomerDraft({
     required this.salutation,
@@ -72,6 +77,7 @@ class CustomerDraft {
     this.phone2HasWhatsapp = false,
     this.email,
     this.address,
+    this.rating = 0,
   });
 
   /// Throws [ValidationException] if any business rule is violated.
@@ -88,5 +94,8 @@ class CustomerDraft {
           'phone2 must not be empty when marked WhatsApp-active');
     }
     requireValidEmail('email', email);
+    if (rating < 0 || rating > 5) {
+      throw ValidationException('rating must be between 0 and 5 stars');
+    }
   }
 }

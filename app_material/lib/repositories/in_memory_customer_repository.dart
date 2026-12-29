@@ -78,5 +78,6 @@ class InMemoryCustomerRepository implements CustomerRepository {
     address: d.address,
     phone1HasWhatsapp: d.phone1HasWhatsapp,
     phone2HasWhatsapp: d.phone2HasWhatsapp,
+    rating: d.rating,
   );
 }

@@ -18,6 +18,7 @@ final mockCustomers = <Customer>[
     phone1HasWhatsapp: true,
     email: 'rajesh.kumar@email.com',
     address: '42 MG Road, Bangalore',
+    rating: 5,
   ),
   const Customer(
     id: 'c2',
@@ -29,6 +30,7 @@ final mockCustomers = <Customer>[
     phone1: '+91 98765 11111',
     email: 'priya.sharma@email.com',
     address: '15 Park Street, Kolkata',
+    rating: 4,
   ),
   const Customer(
     id: 'c3',
@@ -40,6 +42,7 @@ final mockCustomers = <Customer>[
     phone1: '+91 98765 22222',
     phone2: '+91 98765 33333',
     address: '8 Lake View, Mumbai',
+    rating: 3,
   ),
   const Customer(
     id: 'c4',
@@ -62,6 +65,7 @@ final mockCustomers = <Customer>[
     phone2: '+91 98765 66666',
     email: 'arjun.mehta@email.com',
     address: '23 Garden City, Delhi',
+    rating: 4,
   ),
   const Customer(
     id: 'c6',
@@ -72,5 +76,6 @@ final mockCustomers = <Customer>[
     ageGroup: 'Child',
     phone1: '+91 98765 77777',
     address: '56 Temple Street, Chennai',
+    rating: 2,
   ),
 ];

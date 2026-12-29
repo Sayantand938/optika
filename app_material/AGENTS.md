@@ -14,7 +14,7 @@ conflicts with the root file inside `app_material/`, this file wins.
   Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
   buttons/cards/badges. Component theme *data* tuned purely from
   `colorScheme` roles is allowed when the user asks for visual polish.
-- **Exceptions (user-requested):** five custom components —
+- **Exceptions (user-requested):** six custom components —
   `PremiumBottomNav` (`lib/widgets/premium_bottom_nav.dart`), the
   floating pill bottom nav with a sliding selection indicator;
   `RoundedAvatar` (`lib/widgets/rounded_avatar.dart`), the
@@ -23,9 +23,12 @@ conflicts with the root file inside `app_material/`, this file wins.
   hero card with a dark-navy gradient + dot-grid pattern;
   `CustomerCombobox` (`lib/widgets/customer_combobox.dart`), the
   searchable customer picker with an inline add-customer row used by
-  the order wizard; and `StatusPill` (`lib/widgets/status_pill.dart`),
+  the order wizard; `StatusPill` (`lib/widgets/status_pill.dart`),
   the semantic-colored status chip on the appointments/orders list
-  cards. Every other screen stays stock widgets only.
+  cards; and `StarRating` (`lib/widgets/star_rating.dart`), the
+  five-star customer loyalty rating (tappable input in the customer
+  form, read-only display on the list/preview). Every other screen
+  stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
@@ -33,8 +36,8 @@ conflicts with the root file inside `app_material/`, this file wins.
   and `textTheme`. Never hardcode `Color(0x...)` literals — the only
   exceptions are the OLED palette constants, the avatar pastel
   palette, the white nav accent, the WhatsApp green, the hero
-  navy gradient and the status pill colors, all in
-  `lib/theme/app_theme.dart`.
+  navy gradient, the status pill colors and the rating star amber,
+  all in `lib/theme/app_theme.dart`.
 - **All text uses the bundled Inter font** (user-requested; Jost and
   Spectral came before): static weights in `assets/fonts/` (SIL OFL,
   instanced from the variable font with fonttools, opsz pinned to 14),

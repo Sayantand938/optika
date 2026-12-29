@@ -22,6 +22,7 @@ Customer customerFromRow(Map<String, dynamic> row) => Customer(
   address: row['address'] as String?,
   phone1HasWhatsapp: row['phone1_has_whatsapp'] as bool? ?? false,
   phone2HasWhatsapp: row['phone2_has_whatsapp'] as bool? ?? false,
+  rating: row['rating'] as int? ?? 0,
 );
 
 Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
@@ -36,6 +37,7 @@ Map<String, dynamic> customerDraftToRow(CustomerDraft d) => {
   'address': d.address,
   'phone1_has_whatsapp': d.phone1HasWhatsapp,
   'phone2_has_whatsapp': d.phone2HasWhatsapp,
+  'rating': d.rating,
 };
 
 // ---------- Consultants ----------

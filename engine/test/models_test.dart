@@ -54,6 +54,51 @@ void main() {
       );
       expect(draft.validate, returnsNormally);
     });
+
+    test('defaults rating to unrated (0)', () {
+      expect(valid.rating, 0);
+    });
+
+    test('accepts rating within 0-5', () {
+      for (final r in [0, 3, 5]) {
+        final draft = CustomerDraft(
+          salutation: valid.salutation,
+          firstName: valid.firstName,
+          lastName: valid.lastName,
+          gender: valid.gender,
+          ageGroup: valid.ageGroup,
+          phone1: valid.phone1,
+          rating: r,
+        );
+        expect(draft.validate, returnsNormally);
+      }
+    });
+
+    test('rejects rating above 5', () {
+      final draft = CustomerDraft(
+        salutation: valid.salutation,
+        firstName: valid.firstName,
+        lastName: valid.lastName,
+        gender: valid.gender,
+        ageGroup: valid.ageGroup,
+        phone1: valid.phone1,
+        rating: 6,
+      );
+      expect(draft.validate, throwsA(isA<ValidationException>()));
+    });
+
+    test('rejects negative rating', () {
+      final draft = CustomerDraft(
+        salutation: valid.salutation,
+        firstName: valid.firstName,
+        lastName: valid.lastName,
+        gender: valid.gender,
+        ageGroup: valid.ageGroup,
+        phone1: valid.phone1,
+        rating: -1,
+      );
+      expect(draft.validate, throwsA(isA<ValidationException>()));
+    });
   });
 
   group('ConsultantDraft.validate', () {

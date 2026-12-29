@@ -7,6 +7,7 @@ import '../providers/customers_provider.dart';
 import '../providers/dropdown_options_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/star_rating.dart';
 
 /// Customer form — stock M3 widgets only (TextFormField with an
 /// inline WhatsApp toggle, DropdownButtonFormField, FilledButton).
@@ -46,6 +47,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
   var _ageGroup = 'Adult';
   var _phone1WhatsApp = false;
   var _phone2WhatsApp = false;
+  var _rating = 0;
   var _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -66,6 +68,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       _phone2WhatsApp = e.phone2HasWhatsapp;
       _email.text = e.email ?? '';
       _address.text = e.address ?? '';
+      _rating = e.rating;
     } else if (widget.initialFirstName != null &&
         widget.initialFirstName!.trim().isNotEmpty) {
       // Add mode via the order wizard's combobox: the search text
@@ -104,6 +107,7 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       email: _email.text.trim().isEmpty ? null : _email.text.trim(),
       address:
           _address.text.trim().isEmpty ? null : _address.text.trim(),
+      rating: _rating,
     );
     try {
       final notifier = ref.read(customersProvider.notifier);
@@ -192,6 +196,15 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
               controller: _address,
               decoration:
                   const InputDecoration(labelText: 'Address (optional)'),
+            )),
+            _field(InputDecorator(
+              decoration: const InputDecoration(
+                labelText: 'Rating (loyalty, optional)',
+              ),
+              child: StarRating(
+                value: _rating,
+                onChanged: (v) => setState(() => _rating = v),
+              ),
             )),
             const SizedBox(height: 24),
             FilledButton(
