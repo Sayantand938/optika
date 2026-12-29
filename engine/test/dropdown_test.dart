@@ -75,6 +75,16 @@ void main() {
           ['cash', 'upi', 'card']);
     });
 
+    test('groups cover every key exactly once', () {
+      final grouped = DropdownCatalog.groups.values.expand((k) => k).toList();
+      expect(grouped, hasLength(DropdownCatalog.keys.length));
+      expect(grouped.toSet(), DropdownCatalog.keys.toSet());
+      expect(
+        DropdownCatalog.groups.keys,
+        ['Customers', 'Consultants', 'Frames', 'Lenses', 'Orders', 'Appointments'],
+      );
+    });
+
     test('unknown keys are handled gracefully', () {
       expect(DropdownCatalog.isValidKey('nope'), isFalse);
       expect(DropdownCatalog.defaultsFor('nope'), isEmpty);

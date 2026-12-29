@@ -78,7 +78,27 @@ abstract final class DropdownCatalog {
     ],
   };
 
-  static List<String> get keys => displayNames.keys.toList();
+  /// Settings display grouping: heading -> dropdown keys, in display
+/// order. Every catalog key appears in exactly one group (enforced by
+/// test); the Settings dropdown manager renders one section per
+/// heading.
+static const Map<String, List<String>> groups = {
+  'Customers': ['salutation', 'gender', 'age_group'],
+  'Consultants': ['role'],
+  'Frames': [
+    'frame_category',
+    'frame_size',
+    'frame_material',
+    'frame_shape',
+    'frame_color',
+    'warranty',
+  ],
+  'Lenses': ['lens_type', 'lens_material', 'lens_coating', 'lens_index'],
+  'Orders': ['order_priority', 'payment_method'],
+  'Appointments': ['appointment_time_slot'],
+};
+
+static List<String> get keys => displayNames.keys.toList();
 
   static bool isValidKey(String key) => displayNames.containsKey(key);
 

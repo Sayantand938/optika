@@ -5,9 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/dropdown_options_provider.dart';
 import 'dropdown_option_list.dart';
 
-/// Settings → Dropdowns: every managed option list as an accordion.
-/// Until the managed lists load (or if the load fails), the catalog
-/// defaults are shown so the section is never empty.
+/// Settings → Dropdowns: the managed option lists grouped under
+/// section headings (see [DropdownCatalog.groups]), each list an
+/// accordion. Until the managed lists load (or if the load fails),
+/// the catalog defaults are shown so the section is never empty.
 class DropdownManager extends ConsumerStatefulWidget {
   const DropdownManager({super.key});
 
@@ -27,13 +28,24 @@ class _DropdownManagerState extends ConsumerState<DropdownManager> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final key in DropdownCatalog.keys) ...[
-          _accordionRow(
-            context,
-            key,
-            managed[key] ?? DropdownCatalog.defaultsFor(key),
+        for (final group in DropdownCatalog.groups.entries) ...[
+          if (group.key != DropdownCatalog.groups.keys.first)
+            const SizedBox(height: 20),
+          Text(
+            group.key,
+            style: text.titleMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 8),
+          for (final key in group.value) ...[
+            _accordionRow(
+              context,
+              key,
+              managed[key] ?? DropdownCatalog.defaultsFor(key),
+            ),
+            const SizedBox(height: 8),
+          ],
         ],
         if (labelsAsync.isLoading)
           Text(

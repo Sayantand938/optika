@@ -1,3 +1,4 @@
+import 'package:app_material/screens/settings_page.dart';
 import 'package:app_material/theme/app_theme.dart';
 import 'package:app_material/widgets/app_shell.dart';
 import 'package:app_material/widgets/premium_bottom_nav.dart';
@@ -15,7 +16,7 @@ void main() {
   setUpAll(loadInterFont);
 
   Future<void> pump(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(400, 1000);
+    tester.view.physicalSize = const Size(400, 3200);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     final container = ProviderContainer();
@@ -52,12 +53,28 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('settings lists every managed dropdown',
+  testWidgets('settings lists every managed dropdown under group headings',
       (tester) async {
     await pump(tester);
     await openSettings(tester);
 
     expect(find.text('Dropdowns'), findsOneWidget);
+    for (final heading in [
+      'Customers',
+      'Consultants',
+      'Frames',
+      'Lenses',
+      'Orders',
+      'Appointments',
+    ]) {
+      expect(
+        find.descendant(
+          of: find.byType(SettingsPage),
+          matching: find.text(heading),
+        ),
+        findsOneWidget,
+      );
+    }
     expect(find.text('Salutation'), findsOneWidget);
     expect(find.text('Gender'), findsOneWidget);
     expect(find.text('Payment Method'), findsOneWidget);
