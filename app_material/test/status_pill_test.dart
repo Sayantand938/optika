@@ -9,7 +9,9 @@ void main() {
   test('statusColorFor maps workflow labels to semantic colors', () {
     final scheme = oledDarkScheme();
     expect(statusColorFor('draft', scheme), statusDraftColor);
-    expect(statusColorFor('confirmed', scheme), statusActiveColor);
+    expect(statusColorFor('placed', scheme), statusScheduledColor);
+    expect(statusColorFor('ready', scheme), statusReadyColor);
+    expect(statusColorFor('delivered', scheme), statusActiveColor);
     expect(statusColorFor('completed', scheme), statusActiveColor);
     expect(statusColorFor('cancelled', scheme), statusCancelledColor);
     expect(statusColorFor('scheduled', scheme), statusScheduledColor);

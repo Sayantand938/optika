@@ -133,10 +133,10 @@ class OrderBillingNotifier extends Notifier<OrderBillingState> {
     }
   }
 
-  /// Step 5 save — confirms the draft (draft → confirmed) through the
+  /// Step 5 save — places the draft (draft → placed) through the
   /// repository and refreshes the orders list. Returns true on
   /// success; the caller pops the wizard and resets the providers.
-  Future<bool> confirmOrder() async {
+  Future<bool> placeOrder() async {
     if (state.submitting) return false;
     final draftId = _draftId;
     if (draftId == null) {
@@ -147,13 +147,13 @@ class OrderBillingNotifier extends Notifier<OrderBillingState> {
     }
     state = state.copyWith(submitting: true, error: null);
     try {
-      await _repo.confirm(draftId);
+      await _repo.place(draftId);
       ref.invalidate(ordersProvider);
       state = state.copyWith(submitting: false);
       return true;
     } on ValidationException catch (e, st) {
       developer.log(
-        'order wizard confirmOrder refused',
+        'order wizard placeOrder refused',
         error: e,
         stackTrace: st,
       );
@@ -161,7 +161,7 @@ class OrderBillingNotifier extends Notifier<OrderBillingState> {
       return false;
     } catch (e, st) {
       developer.log(
-        'order wizard confirmOrder failed',
+        'order wizard placeOrder failed',
         error: e,
         stackTrace: st,
       );

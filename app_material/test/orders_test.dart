@@ -66,7 +66,8 @@ void main() {
     expect(find.text('ORDER OPT-104'), findsOneWidget);
     // Reference-design cards: dotted status pills and per-order item
     // counts (o1/o3 have 2 lines, o2/o4 have 1).
-    expect(find.text('Confirmed'), findsNWidgets(2));
+    expect(find.text('Placed'), findsOneWidget);
+    expect(find.text('Ready'), findsOneWidget);
     expect(find.text('Draft'), findsOneWidget);
     expect(find.text('Cancelled'), findsOneWidget);
     expect(find.text('2 items'), findsNWidgets(2));
@@ -82,9 +83,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Status'), findsOneWidget);
-    expect(find.text('Prescription'), findsOneWidget); // new card (o1 has one)
-    // The prescription card pushed the items card below the 1000px test
-    // viewport — scroll down to it (lazy ListView builds on demand).
+    // The tracking card (o1 is placed) pushed the prescription card
+    // below the 1000px test viewport — scroll down (lazy ListView
+    // builds on demand).
+    await tester.scrollUntilVisible(find.text('Prescription'), 200);
+    expect(find.text('Prescription'), findsOneWidget); // o1 has one
     await tester.scrollUntilVisible(find.text('Balance'), 200);
     await tester.pumpAndSettle();
     expect(find.textContaining('Titan TT-1024'), findsOneWidget); // item line

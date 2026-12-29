@@ -2,7 +2,8 @@
 ///
 /// Proves the interface is implementable and defines the behavioral
 /// contract every implementation must follow (merge semantics, draft-only
-/// edits, billing validation against the items total, confirm).
+/// edits, billing validation against the items total, place, manual
+/// status moves, cancel).
 /// Kept in its own file so test files stay under the 300-line limit
 /// (AGENTS.md Rule 3). Not executed as a test itself.
 library;
@@ -16,7 +17,7 @@ class FakeOrderRepository implements OrderRepository {
   var _nextItemId = 1;
 
   /// Seeds an order with an arbitrary status (tests that need
-  /// confirmed/cancelled records without running the whole flow).
+  /// placed/cancelled records without running the whole flow).
   void seed(Order o) => _store[o.id] = o;
 
   @override
@@ -230,8 +231,7 @@ class FakeOrderRepository implements OrderRepository {
     ensureOrderEditable(existing);
     final total = orderItemsTotal(await listItems(id));
     draft.validate(total);
-    final updated = _copyWith(
-      existing,
+    final updated = existing.copyWith(
       discount: draft.discount,
       advance: draft.advance,
       paymentMethod: draft.paymentMethod,
@@ -241,10 +241,28 @@ class FakeOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<Order> confirm(String id) async {
+  Future<Order> place(String id) async {
     final existing = _requireOrder(id);
-    ensureOrderConfirmable(existing);
-    final updated = _copyWith(existing, status: OrderStatus.confirmed);
+    ensureOrderPlaceable(existing);
+    final updated = existing.copyWith(status: OrderStatus.placed);
+    _store[id] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Order> updateStatus(String id, OrderStatus status) async {
+    final existing = _requireOrder(id);
+    ensureOrderStatusUpdatable(existing, status);
+    final updated = existing.copyWith(status: status);
+    _store[id] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Order> cancel(String id) async {
+    final existing = _requireOrder(id);
+    ensureOrderCancellable(existing);
+    final updated = existing.copyWith(status: OrderStatus.cancelled);
     _store[id] = updated;
     return updated;
   }
@@ -265,28 +283,3 @@ class FakeOrderRepository implements OrderRepository {
     return order;
   }
 }
-
-Order _copyWith(
-  Order o, {
-  OrderStatus? status,
-  double? discount,
-  double? advance,
-  String? paymentMethod,
-}) =>
-    Order(
-      id: o.id,
-      customerId: o.customerId,
-      orderDate: o.orderDate,
-      status: status ?? o.status,
-      priority: o.priority,
-      notes: o.notes,
-      createdAt: o.createdAt,
-      consultantId: o.consultantId,
-      consultationDate: o.consultationDate,
-      prescription: o.prescription,
-      orderPrefix: o.orderPrefix,
-      orderSeq: o.orderSeq,
-      discount: discount ?? o.discount,
-      advance: advance ?? o.advance,
-      paymentMethod: paymentMethod ?? o.paymentMethod,
-    );

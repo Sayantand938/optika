@@ -5,7 +5,9 @@ void main() {
   group('OrderStatus', () {
     test('parses valid labels', () {
       expect(OrderStatus.fromLabel('draft'), OrderStatus.draft);
-      expect(OrderStatus.fromLabel('confirmed'), OrderStatus.confirmed);
+      expect(OrderStatus.fromLabel('placed'), OrderStatus.placed);
+      expect(OrderStatus.fromLabel('ready'), OrderStatus.ready);
+      expect(OrderStatus.fromLabel('delivered'), OrderStatus.delivered);
       expect(OrderStatus.fromLabel('cancelled'), OrderStatus.cancelled);
     });
 

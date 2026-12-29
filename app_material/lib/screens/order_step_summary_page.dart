@@ -18,8 +18,8 @@ import '../widgets/prescription_card.dart';
 /// Wizard step 5 'Summary' — a read-only recap of the whole order
 /// (header, consultation, prescription, item lines, billing) read
 /// fresh from the repository, with the Save Order button that
-/// confirms the draft through the engine contract (draft →
-/// confirmed) and pops back to the orders list.
+/// places the draft through the engine contract (draft →
+/// placed) and pops back to the orders list.
 class OrderStepSummaryPage extends ConsumerWidget {
   const OrderStepSummaryPage({super.key});
 
@@ -154,7 +154,7 @@ class OrderStepSummaryPage extends ConsumerWidget {
   /// wizard provider so the next FAB open starts fresh (the same
   /// resets the FAB performs).
   Future<void> _save(BuildContext context, WidgetRef ref) async {
-    final ok = await ref.read(orderBillingProvider.notifier).confirmOrder();
+    final ok = await ref.read(orderBillingProvider.notifier).placeOrder();
     if (!context.mounted) return;
     if (!ok) {
       final error = ref.read(orderBillingProvider).error;

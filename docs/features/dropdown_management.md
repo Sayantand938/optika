@@ -43,7 +43,7 @@ persist in Supabase.
 | order_priority | Order Priority | orders.priority |
 | payment_method | Payment Method | orders.payment_method |
 
-`orders.status` (draft/confirmed/cancelled) is workflow state, not a
+`orders.status` (draft/placed/ready/delivered/cancelled) is workflow state, not a
 managed dropdown — its CHECK constraint stays.
 
 ## 4. Architecture

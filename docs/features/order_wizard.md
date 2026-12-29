@@ -45,7 +45,7 @@ added later **without rework** — steps are data, not hardcoded pages.
 | `id` | uuid | assigned by persistence on create |
 | `customerId` | uuid | FK → `customers.id`, required |
 | `orderDate` | date | required; **must not be in the future** (proposed rule) |
-| `status` | enum | `draft` (default on create), `confirmed`, `cancelled` (proposed values) |
+| `status` | enum | `draft` (default on create), `placed`, `ready`, `delivered`, `cancelled` — see section 15 |
 | `notes` | string? | optional free text |
 | `consultantId` | uuid? | FK → `consultants.id`; null in walk-in mode (v2) |
 | `consultationDate` | date? | null in walk-in mode; not in the future (v2, proposed) |
@@ -312,3 +312,37 @@ the next number for the prefix (on open and on blur when empty) and
 a manual edit is never clobbered; changing the prefix clears a stale
 auto suffix so the blur refetch fills the right number. The notifier
 gains `setOrderPrefix` / `setOrderSeq` (replacing `setOrderId`).
+
+---
+
+## 15. Order status lifecycle: placed / ready / delivered (2026-12-29)
+
+Owner decision: an order now has five statuses — `draft`, `placed`,
+`ready`, `delivered`, `cancelled` (the old `confirmed` is renamed
+`placed`). Three are automatic: `draft` on wizard create, `placed` on
+Save Order (step 5), `cancelled` via the new **Cancel order** kebab
+action on the preview. Two are manual tracking moves staff make from
+the preview's **Order tracking** card (`OrderStatusCard`):
+placed → ready → delivered, with backward moves allowed to correct a
+mistake.
+
+Engine rules (all in `engine/lib/src/repositories/order_repository.dart`):
+
+- `ensureOrderPlaceable` (renamed from `ensureOrderConfirmable`):
+  only draft → placed; repository method `confirm` renamed `place`.
+- `ensureOrderStatusUpdatable`: both current and target must be one
+  of the live statuses (`OrderStatus.manual` = placed/ready/
+  delivered); drafts must be placed first, cancelled is terminal.
+  New repository method `updateStatus(id, status)`.
+- `ensureOrderCancellable`: draft/placed/ready may be cancelled;
+  delivered is final, cancelled is terminal. New repository method
+  `cancel(id)`.
+- `ensureOrderDeletable`: unchanged in spirit — every status except
+  cancelled may be hard-deleted (supersedes section 12's wording).
+- `ensureOrderEditable`: unchanged — only drafts can be edited.
+
+App: status pill colors — draft amber, placed blue, ready orange
+(new `statusReadyColor`), delivered green, cancelled red. The
+preview kebab (`OrderPreviewKebab`, extracted from the preview page)
+gains Cancel order; delete still hard-deletes. Mock orders:
+OPT-101 placed, OPT-102 draft, OPT-103 ready, OPT-104 cancelled.

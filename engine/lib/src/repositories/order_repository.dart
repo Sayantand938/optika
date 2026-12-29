@@ -92,25 +92,45 @@ abstract interface class OrderRepository {
   /// is invalid.
   Future<Order> updateBilling(String id, OrderBillingDraft draft);
 
-  /// Confirms a draft order (wizard step 5): status draft → confirmed.
+  /// Places a draft order (wizard step 5, Save Order): status
+  /// draft → placed. This is the automatic forward transition.
   ///
-  /// Confirmed orders are permanent records — every later mutation is
-  /// rejected (see [ensureOrderEditable]).
+  /// Placed orders are permanent records — every later mutation
+  /// except the manual tracking moves ([updateStatus]) and
+  /// [cancel] is rejected (see [ensureOrderEditable]).
   /// Throws [NotFoundException] if the id does not exist,
   /// [ValidationException] if the order is not a draft.
-  Future<Order> confirm(String id);
+  Future<Order> place(String id);
+
+  /// Manual tracking move between the live statuses (placed, ready,
+  /// delivered) — staff mark an order ready, then delivered, and can
+  /// move back if a status was set by mistake. Draft and cancelled
+  /// orders are outside this flow (see
+  /// [ensureOrderStatusUpdatable]).
+  /// Throws [NotFoundException] if the id does not exist,
+  /// [ValidationException] if the transition is not allowed.
+  Future<Order> updateStatus(String id, OrderStatus status);
+
+  /// Cancels an order (the preview's Cancel action): status →
+  /// cancelled from draft, placed or ready. Delivered and already
+  /// cancelled orders cannot be cancelled (see
+  /// [ensureOrderCancellable]).
+  /// Throws [NotFoundException] if the id does not exist,
+  /// [ValidationException] if the order cannot be cancelled.
+  Future<Order> cancel(String id);
 
   /// Deletes the order with the given id.
   ///
-  /// Draft and confirmed orders may be deleted (see
+  /// Every status except cancelled may be deleted (see
   /// [ensureOrderDeletable]); cancelled orders are permanent records.
   /// Throws [NotFoundException] if the id does not exist and
   /// [ValidationException] if the order is cancelled.
   Future<void> delete(String id);
 }
 
-/// Business rule for deletion: draft and confirmed orders may be
-/// deleted; cancelled orders are permanent records (owner decision).
+/// Business rule for deletion: every order except a cancelled one may
+/// be deleted; cancelled orders are permanent records (owner
+/// decision).
 ///
 /// Lives in the engine so every repository implementation (Supabase,
 /// in-memory fakes) enforces the same rule (AGENTS.md Rule 6).
@@ -125,7 +145,7 @@ void ensureOrderDeletable(Order order) {
 }
 
 /// Business rule for edits: only draft orders may be mutated (step-2
-/// details, item lines, billing). Once confirmed, an order is a
+/// details, item lines, billing). Once placed, an order is a
 /// permanent record.
 ///
 /// Lives in the engine so every repository implementation (Supabase,
@@ -140,15 +160,52 @@ void ensureOrderEditable(Order order) {
   }
 }
 
-/// Business rule for confirmation: only a draft order may be confirmed
-/// (draft → confirmed is the only forward transition; confirmed and
-/// cancelled orders cannot be confirmed).
+/// Business rule for placing: only a draft order may be placed
+/// (draft → placed is the only automatic forward transition).
 ///
 /// Throws [ValidationException] when the order is not a draft.
-void ensureOrderConfirmable(Order order) {
+void ensureOrderPlaceable(Order order) {
   if (order.status != OrderStatus.draft) {
     throw ValidationException(
-      'Only draft orders can be confirmed '
+      'Only draft orders can be placed '
+      '(this order is ${order.status.label})',
+    );
+  }
+}
+
+/// Business rule for manual tracking moves: both the current status
+/// and the target must be one of the live statuses (placed, ready,
+/// delivered). Drafts must be placed first; cancelled orders are
+/// terminal. Moves in both directions are allowed so a status set by
+/// mistake can be corrected.
+///
+/// Throws [ValidationException] when either side is outside the live
+/// statuses.
+void ensureOrderStatusUpdatable(Order order, OrderStatus target) {
+  if (!OrderStatus.manual.contains(order.status)) {
+    throw ValidationException(
+      'Only placed, ready or delivered orders can be updated '
+      '(this order is ${order.status.label})',
+    );
+  }
+  if (!OrderStatus.manual.contains(target)) {
+    throw ValidationException(
+      'Status can only be moved between placed, ready and delivered '
+      '(target is ${target.label})',
+    );
+  }
+}
+
+/// Business rule for cancellation: draft, placed and ready orders may
+/// be cancelled; delivered orders are final and cancelled orders are
+/// terminal.
+///
+/// Throws [ValidationException] when the order cannot be cancelled.
+void ensureOrderCancellable(Order order) {
+  if (order.status == OrderStatus.delivered ||
+      order.status == OrderStatus.cancelled) {
+    throw ValidationException(
+      'Only draft, placed or ready orders can be cancelled '
       '(this order is ${order.status.label})',
     );
   }

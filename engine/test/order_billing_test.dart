@@ -199,7 +199,7 @@ void main() {
         throwsA(isA<NotFoundException>()),
       );
       final order = await createDraft();
-      await repo.confirm(order.id);
+      await repo.place(order.id);
       expect(
         () => repo.updateBilling(order.id, draft),
         throwsA(isA<ValidationException>()),
@@ -207,19 +207,19 @@ void main() {
     });
   });
 
-  group('OrderRepository.confirm', () {
-    test('transitions a draft to confirmed', () async {
+  group('OrderRepository.place', () {
+    test('transitions a draft to placed', () async {
       final order = await createDraft();
-      final confirmed = await repo.confirm(order.id);
-      expect(confirmed.status, OrderStatus.confirmed);
-      expect((await repo.getById(order.id))!.status, OrderStatus.confirmed);
+      final placed = await repo.place(order.id);
+      expect(placed.status, OrderStatus.placed);
+      expect((await repo.getById(order.id))!.status, OrderStatus.placed);
     });
 
-    test('rejects confirming a confirmed or cancelled order', () async {
+    test('rejects placing a placed or cancelled order', () async {
       final order = await createDraft();
-      await repo.confirm(order.id);
+      await repo.place(order.id);
       expect(
-        () => repo.confirm(order.id),
+        () => repo.place(order.id),
         throwsA(isA<ValidationException>()),
       );
       repo.seed(
@@ -238,21 +238,21 @@ void main() {
         ),
       );
       expect(
-        () => repo.confirm('oX'),
+        () => repo.place('oX'),
         throwsA(isA<ValidationException>()),
       );
     });
 
     test('rejects a missing order', () async {
       expect(
-        () => repo.confirm('nope'),
+        () => repo.place('nope'),
         throwsA(isA<NotFoundException>()),
       );
     });
 
-    test('step-2 details are rejected once confirmed', () async {
+    test('step-2 details are rejected once placed', () async {
       final order = await createDraft();
-      await repo.confirm(order.id);
+      await repo.place(order.id);
       expect(
         () => repo.updateDetails(
           order.id,

@@ -6,20 +6,18 @@ import '../providers/async_value_x.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/customers_provider.dart';
 import '../providers/lenses_provider.dart';
-import '../providers/order_billing_provider.dart';
-import '../providers/order_consultation_provider.dart';
-import '../providers/order_wizard_provider.dart';
 import '../providers/orders_provider.dart';
 import '../utils/format.dart';
 import '../utils/order_item_display.dart';
-import '../utils/order_pdf_export.dart';
 import '../widgets/order_hero_card.dart';
+import '../widgets/order_preview_kebab.dart';
+import '../widgets/order_status_card.dart';
 import '../widgets/prescription_card.dart';
-import 'order_wizard_page.dart';
 
 /// Order preview — watches the shared orders provider by id, so
-/// status changes reflect immediately. Kebab: Edit order (drafts),
-/// Share PDF, Delete (drafts + confirmed; cancelled get a SnackBar).
+/// status changes reflect immediately. Actions live in
+/// [OrderPreviewKebab] (edit, share PDF, cancel, delete) and the
+/// manual tracking moves in [OrderStatusCard].
 class OrderPreviewPage extends ConsumerWidget {
   const OrderPreviewPage({super.key, required this.orderId});
 
@@ -65,29 +63,7 @@ class OrderPreviewPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(order.orderNumber),
         actions: [
-          PopupMenuButton<String>(
-            tooltip: 'More actions',
-            icon: const Icon(Icons.more_vert),
-            onSelected: (action) {
-              switch (action) {
-                case 'edit':
-                  _editOrder(context, ref, order);
-                case 'share_pdf':
-                  exportOrderPdf(ref, context, order.id);
-                case 'delete':
-                  _confirmDelete(context, ref, order);
-              }
-            },
-            itemBuilder: (context) => [
-              _menuItem('edit', Icons.edit_outlined, 'Edit order'),
-              _menuItem(
-                'share_pdf',
-                Icons.picture_as_pdf_outlined,
-                'Share PDF',
-              ),
-              _menuItem('delete', Icons.delete_outline, 'Delete'),
-            ],
-          ),
+          OrderPreviewKebab(order: order),
         ],
       ),
       body: ListView(
@@ -120,6 +96,10 @@ class OrderPreviewPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (OrderStatus.manual.contains(order.status)) ...[
+            const SizedBox(height: 12),
+            OrderStatusCard(order: order),
+          ],
           if (order.prescription != null) ...[
             const SizedBox(height: 12),
             PrescriptionCard(rx: order.prescription!),
@@ -175,75 +155,6 @@ class OrderPreviewPage extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  /// One kebab menu item: icon + label row.
-  PopupMenuItem<String> _menuItem(String value, IconData icon, String label) =>
-      PopupMenuItem(
-        value: value,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 20),
-            const SizedBox(width: 12),
-            Text(label),
-          ],
-        ),
-      );
-
-  /// Opens the wizard in edit mode (drafts only; others get a SnackBar).
-  void _editOrder(BuildContext context, WidgetRef ref, Order order) {
-    if (order.status != OrderStatus.draft) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Only draft orders can be edited '
-            '(this order is ${order.status.label})'),
-      ));
-      return;
-    }
-    ref.read(orderWizardProvider.notifier).loadForEdit(order);
-    ref.read(orderConsultationProvider.notifier).loadFromOrder(order);
-    ref.read(orderBillingProvider.notifier).loadFromOrder(order);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const OrderWizardPage()),
-    );
-  }
-
-  /// Deletes an order after confirmation, then pops to the list.
-  /// Cancelled orders show the engine's rule as a SnackBar.
-  Future<void> _confirmDelete(
-    BuildContext context,
-    WidgetRef ref,
-    Order order,
-  ) async {
-    if (order.status == OrderStatus.cancelled) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Cancelled orders cannot be deleted '
-            '(this order is ${order.status.label})'),
-      ));
-      return;
-    }
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete order?'),
-        content: Text('Order ${order.orderNumber} will be permanently deleted.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
-    await ref.read(orderRepositoryProvider).delete(order.id);
-    if (!context.mounted) return;
-    Navigator.of(context).pop();
-    ref.invalidate(ordersProvider);
   }
 
   Widget _row(BuildContext context, String label, String value) {

@@ -4,9 +4,16 @@ import 'frame_snapshot.dart';
 import 'prescription.dart';
 
 /// Lifecycle status of an order.
+///
+/// draft, placed and cancelled are set automatically (wizard create,
+/// Save Order, the Cancel action); ready and delivered are manual
+/// tracking moves made from the order preview (see
+/// [OrderRepository.updateStatus]).
 enum OrderStatus {
   draft('draft'),
-  confirmed('confirmed'),
+  placed('placed'),
+  ready('ready'),
+  delivered('delivered'),
   cancelled('cancelled');
 
   final String label;
@@ -16,6 +23,9 @@ enum OrderStatus {
         (e) => e.label == label,
         orElse: () => throw ValidationException('Invalid order status: $label'),
       );
+
+  /// The three "live" statuses staff move between manually.
+  static const manual = {placed, ready, delivered};
 }
 
 /// A customer order at the optical center.
@@ -71,6 +81,35 @@ class Order {
 
   /// The client-facing order ID, e.g. `ABC-6`.
   String get orderNumber => '$orderPrefix-$orderSeq';
+
+  /// Returns a copy with the given fields replaced; any argument left
+  /// null keeps the current value. Flows that must CLEAR a nullable
+  /// field (walk-in consultation details, header notes) construct a
+  /// new [Order] directly instead.
+  Order copyWith({
+    OrderStatus? status,
+    double? discount,
+    double? advance,
+    String? paymentMethod,
+  }) {
+    return Order(
+      id: id,
+      customerId: customerId,
+      orderDate: orderDate,
+      status: status ?? this.status,
+      priority: priority,
+      notes: notes,
+      createdAt: createdAt,
+      consultantId: consultantId,
+      consultationDate: consultationDate,
+      prescription: prescription,
+      orderPrefix: orderPrefix,
+      orderSeq: orderSeq,
+      discount: discount ?? this.discount,
+      advance: advance ?? this.advance,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+    );
+  }
 }
 
 /// Data required to create an [Order].

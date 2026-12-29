@@ -30,11 +30,20 @@ void main() {
       );
     });
 
-    test('allows confirmed orders', () {
+    test('allows placed orders', () {
       expect(
-        () => ensureOrderDeletable(_order('o1', OrderStatus.confirmed)),
+        () => ensureOrderDeletable(_order('o1', OrderStatus.placed)),
         returnsNormally,
       );
+    });
+
+    test('allows ready and delivered orders', () {
+      for (final status in [OrderStatus.ready, OrderStatus.delivered]) {
+        expect(
+          () => ensureOrderDeletable(_order('o1', status)),
+          returnsNormally,
+        );
+      }
     });
 
     test('rejects cancelled orders', () {
@@ -65,9 +74,9 @@ void main() {
       expect(await repo.getById('o1'), isNull);
     });
 
-    test('deletes a confirmed order', () async {
+    test('deletes a placed order', () async {
       final repo =
-          FakeOrderRepository()..seed(_order('o1', OrderStatus.confirmed));
+          FakeOrderRepository()..seed(_order('o1', OrderStatus.placed));
       await repo.delete('o1');
       expect(await repo.getById('o1'), isNull);
     });

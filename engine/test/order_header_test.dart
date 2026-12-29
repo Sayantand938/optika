@@ -135,9 +135,9 @@ void main() {
       );
     });
 
-    test('rejects edits on a confirmed order', () async {
+    test('rejects edits on a placed order', () async {
       final created = await createDraft();
-      await repo.confirm(created.id);
+      await repo.place(created.id);
       expect(
         () => repo.updateHeader(
           created.id,

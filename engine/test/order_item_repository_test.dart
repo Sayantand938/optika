@@ -123,10 +123,10 @@ void main() {
     );
   });
 
-  test('item mutations are rejected once the order is confirmed', () async {
+  test('item mutations are rejected once the order is placed', () async {
     final order = await createDraft();
     final line = await repo.addItem(order.id, frameDraft, 1999);
-    await repo.confirm(order.id);
+    await repo.place(order.id);
     expect(
       () => repo.addItem(order.id, lensDraft, 100),
       throwsA(isA<ValidationException>()),

@@ -7,11 +7,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'font_loader.dart';
 
-/// Order preview kebab tests — Edit order, Share PDF, and Delete are
-/// always visible for every order. Edit is draft-only (SnackBar on
-/// confirmed/cancelled). Delete works for drafts + confirmed; cancelled
-/// orders show a SnackBar. Deleting confirms, removes, and pops back.
-/// Mock data: OPT-101 (confirmed), OPT-102 (draft), OPT-103 (confirmed),
+/// Order preview kebab tests — Edit order, Share PDF, Cancel order,
+/// and Delete are always visible for every order. Edit is draft-only
+/// (SnackBar on placed/cancelled). Cancel works for draft/placed/
+/// ready; delivered + cancelled show a SnackBar. Delete works for
+/// every status except cancelled (SnackBar). Deleting confirms,
+/// removes, and pops back.
+/// Mock data: OPT-101 (placed), OPT-102 (draft), OPT-103 (ready),
 /// OPT-104 (cancelled).
 void main() {
   setUpAll(loadInterFont);
@@ -58,27 +60,29 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('kebab shows all three items for a draft order',
+  testWidgets('kebab shows all four items for a draft order',
       (tester) async {
     await pump(tester);
     await openPreview(tester, 'OPT-102');
     await openKebab(tester);
     expect(find.text('Edit order'), findsOneWidget);
     expect(find.text('Share PDF'), findsOneWidget);
+    expect(find.text('Cancel order'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
   });
 
-  testWidgets('kebab shows all three items for a confirmed order',
+  testWidgets('kebab shows all four items for a placed order',
       (tester) async {
     await pump(tester);
     await openPreview(tester, 'OPT-101');
     await openKebab(tester);
     expect(find.text('Edit order'), findsOneWidget);
     expect(find.text('Share PDF'), findsOneWidget);
+    expect(find.text('Cancel order'), findsOneWidget);
     expect(find.text('Delete'), findsOneWidget);
   });
 
-  testWidgets('edit on a confirmed order shows a SnackBar',
+  testWidgets('edit on a placed order shows a SnackBar',
       (tester) async {
     await pump(tester);
     await openPreview(tester, 'OPT-101');
@@ -107,7 +111,7 @@ void main() {
     expect(find.byTooltip('More actions'), findsOneWidget);
   });
 
-  testWidgets('delete on a confirmed order confirms and removes it',
+  testWidgets('delete on a placed order confirms and removes it',
       (tester) async {
     await pump(tester);
     await openPreview(tester, 'OPT-101');

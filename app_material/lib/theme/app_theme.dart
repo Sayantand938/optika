@@ -21,10 +21,15 @@ const whatsappGreen = Color(0xFF25D366);
 /// reference designs for the appointments/orders lists) — the one
 /// place semantic hues enter the OLED black & white palette, like
 /// the WhatsApp green. Pills use them at low-alpha tints.
+///
+/// Order lifecycle: draft (amber) → placed (blue) → ready (orange) →
+/// delivered (green); cancelled is red. Appointments reuse scheduled
+/// (blue), completed (green) and cancelled (red).
 const statusDraftColor = Color(0xFFE0A43C); // amber — draft orders
-const statusActiveColor = Color(0xFF4ADE80); // green — confirmed/completed
+const statusActiveColor = Color(0xFF4ADE80); // green — delivered/completed
 const statusCancelledColor = Color(0xFFF87171); // red — cancelled
-const statusScheduledColor = Color(0xFF60A5FA); // blue — scheduled
+const statusScheduledColor = Color(0xFF60A5FA); // blue — placed/scheduled
+const statusReadyColor = Color(0xFFFB923C); // orange — ready orders
 
 /// Amber fill for the StarRating stars (customer loyalty rating) —
 /// the universal star convention, kept here like the WhatsApp green.

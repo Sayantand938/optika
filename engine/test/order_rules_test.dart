@@ -2,8 +2,10 @@ import 'package:engine/engine.dart';
 import 'package:test/test.dart';
 
 /// Unit tests for the engine-level order rule functions
-/// (ensureOrderEditable / ensureOrderConfirmable). The repository-level
-/// behavior built on them is covered in order_billing_test.dart and
+/// (ensureOrderEditable / ensureOrderPlaceable /
+/// ensureOrderStatusUpdatable / ensureOrderCancellable). The
+/// repository-level behavior built on them is covered in
+/// order_billing_test.dart, order_status_test.dart and
 /// order_item_test.dart.
 void main() {
   final today = DateTime.now();
@@ -23,46 +25,129 @@ void main() {
         paymentMethod: null,
       );
 
-  group('ensureOrderEditable / ensureOrderConfirmable', () {
+  group('ensureOrderEditable / ensureOrderPlaceable', () {
     test('both allow drafts', () {
       final draft = orderWith(OrderStatus.draft);
       expect(() => ensureOrderEditable(draft), returnsNormally);
-      expect(() => ensureOrderConfirmable(draft), returnsNormally);
+      expect(() => ensureOrderPlaceable(draft), returnsNormally);
     });
 
-    test('both reject confirmed and cancelled orders', () {
-      for (final status in [OrderStatus.confirmed, OrderStatus.cancelled]) {
+    test('both reject every non-draft status', () {
+      for (final status in [
+        OrderStatus.placed,
+        OrderStatus.ready,
+        OrderStatus.delivered,
+        OrderStatus.cancelled,
+      ]) {
         final order = orderWith(status);
         expect(
           () => ensureOrderEditable(order),
           throwsA(isA<ValidationException>()),
         );
         expect(
-          () => ensureOrderConfirmable(order),
+          () => ensureOrderPlaceable(order),
           throwsA(isA<ValidationException>()),
         );
       }
     });
 
     test('messages name the actual status', () {
-      final confirmed = orderWith(OrderStatus.confirmed);
+      final placed = orderWith(OrderStatus.placed);
       expect(
-        () => ensureOrderEditable(confirmed),
+        () => ensureOrderEditable(placed),
         throwsA(
           isA<ValidationException>().having(
             (e) => e.message,
             'message',
-            contains('confirmed'),
+            contains('placed'),
           ),
         ),
       );
       expect(
-        () => ensureOrderConfirmable(confirmed),
+        () => ensureOrderPlaceable(placed),
         throwsA(
           isA<ValidationException>().having(
             (e) => e.message,
             'message',
-            contains('confirmed'),
+            contains('placed'),
+          ),
+        ),
+      );
+    });
+  });
+
+  group('ensureOrderStatusUpdatable', () {
+    test('allows every move between the live statuses', () {
+      for (final from in OrderStatus.manual) {
+        for (final to in OrderStatus.manual) {
+          expect(
+            () => ensureOrderStatusUpdatable(orderWith(from), to),
+            returnsNormally,
+            reason: '$from -> $to should be allowed',
+          );
+        }
+      }
+    });
+
+    test('rejects draft and cancelled as the current status', () {
+      for (final status in [OrderStatus.draft, OrderStatus.cancelled]) {
+        expect(
+          () => ensureOrderStatusUpdatable(
+            orderWith(status),
+            OrderStatus.ready,
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+      }
+    });
+
+    test('rejects draft and cancelled as the target', () {
+      for (final target in [OrderStatus.draft, OrderStatus.cancelled]) {
+        expect(
+          () => ensureOrderStatusUpdatable(
+            orderWith(OrderStatus.placed),
+            target,
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+      }
+    });
+  });
+
+  group('ensureOrderCancellable', () {
+    test('allows draft, placed and ready orders', () {
+      for (final status in [
+        OrderStatus.draft,
+        OrderStatus.placed,
+        OrderStatus.ready,
+      ]) {
+        expect(
+          () => ensureOrderCancellable(orderWith(status)),
+          returnsNormally,
+        );
+      }
+    });
+
+    test('rejects delivered and cancelled orders', () {
+      for (final status in [
+        OrderStatus.delivered,
+        OrderStatus.cancelled,
+      ]) {
+        expect(
+          () => ensureOrderCancellable(orderWith(status)),
+          throwsA(isA<ValidationException>()),
+        );
+      }
+    });
+
+    test('message names the actual status', () {
+      expect(
+        () => ensureOrderCancellable(orderWith(OrderStatus.delivered)),
+        throwsA(
+          isA<ValidationException>().having(
+            (e) => e.message,
+            'message',
+            contains('delivered'),
           ),
         ),
       );

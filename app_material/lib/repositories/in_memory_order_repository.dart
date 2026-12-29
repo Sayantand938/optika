@@ -231,19 +231,7 @@ class InMemoryOrderRepository implements OrderRepository {
       _items.where((i) => i.orderId == id).toList(),
     );
     draft.validate(total);
-    final updated = Order(
-      id: order.id,
-      customerId: order.customerId,
-      orderDate: order.orderDate,
-      status: order.status,
-      priority: order.priority,
-      notes: order.notes,
-      createdAt: order.createdAt,
-      consultantId: order.consultantId,
-      consultationDate: order.consultationDate,
-      prescription: order.prescription,
-      orderPrefix: order.orderPrefix,
-      orderSeq: order.orderSeq,
+    final updated = order.copyWith(
       discount: draft.discount,
       advance: draft.advance,
       paymentMethod: draft.paymentMethod,
@@ -253,28 +241,30 @@ class InMemoryOrderRepository implements OrderRepository {
   }
 
   @override
-  Future<Order> confirm(String id) async {
+  Future<Order> place(String id) async {
     final order = _requireOrder(id);
-    ensureOrderConfirmable(order);
-    final confirmed = Order(
-      id: order.id,
-      customerId: order.customerId,
-      orderDate: order.orderDate,
-      status: OrderStatus.confirmed,
-      priority: order.priority,
-      notes: order.notes,
-      createdAt: order.createdAt,
-      consultantId: order.consultantId,
-      consultationDate: order.consultationDate,
-      prescription: order.prescription,
-      orderPrefix: order.orderPrefix,
-      orderSeq: order.orderSeq,
-      discount: order.discount,
-      advance: order.advance,
-      paymentMethod: order.paymentMethod,
-    );
-    _orders[_orders.indexOf(order)] = confirmed;
-    return confirmed;
+    ensureOrderPlaceable(order);
+    final updated = order.copyWith(status: OrderStatus.placed);
+    _orders[_orders.indexOf(order)] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Order> updateStatus(String id, OrderStatus status) async {
+    final order = _requireOrder(id);
+    ensureOrderStatusUpdatable(order, status);
+    final updated = order.copyWith(status: status);
+    _orders[_orders.indexOf(order)] = updated;
+    return updated;
+  }
+
+  @override
+  Future<Order> cancel(String id) async {
+    final order = _requireOrder(id);
+    ensureOrderCancellable(order);
+    final updated = order.copyWith(status: OrderStatus.cancelled);
+    _orders[_orders.indexOf(order)] = updated;
+    return updated;
   }
 
   @override

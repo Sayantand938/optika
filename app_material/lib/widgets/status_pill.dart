@@ -9,13 +9,16 @@ Color statusColorFor(String label, ColorScheme scheme) {
   switch (label.toLowerCase()) {
     case 'draft':
       return statusDraftColor;
-    case 'confirmed':
+    case 'placed':
+    case 'scheduled':
+      return statusScheduledColor;
+    case 'ready':
+      return statusReadyColor;
+    case 'delivered':
     case 'completed':
       return statusActiveColor;
     case 'cancelled':
       return statusCancelledColor;
-    case 'scheduled':
-      return statusScheduledColor;
     default:
       return scheme.onSurfaceVariant;
   }

@@ -11,7 +11,7 @@ import 'font_loader.dart';
 
 /// Wizard steps 4-5 tests — billing (items total, discount, advance,
 /// payment method, live balance due) and the summary + Save Order
-/// confirm (draft → confirmed through the engine contract).
+/// place (draft → placed through the engine contract).
 void main() {
   setUpAll(loadInterFont);
   late ProviderContainer container;
@@ -140,12 +140,12 @@ void main() {
     await tester.tap(find.text('Save Order'));
     await tester.pumpAndSettle();
 
-    // Back on the orders list; the repo holds the confirmed order.
+    // Back on the orders list; the repo holds the placed order.
     expect(find.text('5 of 5 orders'), findsOneWidget);
     expect(find.text('ORDER ABC-1'), findsOneWidget);
     final orders = await container.read(orderRepositoryProvider).list();
     final saved = orders.firstWhere((o) => o.orderNumber == 'ABC-1');
-    expect(saved.status, OrderStatus.confirmed);
+    expect(saved.status, OrderStatus.placed);
     expect(saved.discount, 500);
     expect(saved.advance, 1000);
     expect(saved.paymentMethod, 'upi');
