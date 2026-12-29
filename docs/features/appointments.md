@@ -1,76 +1,95 @@
-# Feature: Appointments (Flutter lane)
+# Feature: Appointments (app_material lane)
 
-Status: **Implemented** (engine + Flutter lane; migration
-`20261229010000_create_appointments.sql`). Flutter-only per the
+Status: **Implemented** (engine + app_material + migration
+`20261229010000_create_appointments.sql` + slot-optional migration
+`20261229150000_appointment_slot_optional.sql`). Flutter-only per the
 owner's Flutter-replaces-web direction — no web/ or server changes.
+This doc describes the **app_material** rebuild; the retired `app/`
+lane's version is gone.
 
 ## 1. What it does
 
 The optical center books appointments: a **customer** meets a
-**consultant** on a **date** in a **time slot**. Staff manage them
-from a new **Appointments** menu item:
+**consultant** on a **date**. Staff manage them from the
+**Appointments** destination (App shell → More sheet on compact
+widths, NavigationRail on medium+):
 
-- **List screen** — same shape as Customers: search bar + Add button,
-  then a table on wide screens / cards on phones. Columns: Date,
-  Time Slot, Customer, Consultant, Status. Search matches customer
-  name, consultant name, time slot, status, and date text.
-- **Form screen** (add / edit) — date picker, time-slot dropdown,
-  customer dropdown, consultant dropdown, optional notes. Save/Cancel
-  share one row 50/50 on phones (`FormActions`).
-- **Preview screen** — detail card (date, slot, customer, consultant,
-  notes) with a status pill. Kebab menu: Edit, **Cancel appointment** /
-  **Mark completed** (only while scheduled), Delete.
+- **List screen** (`appointments_page.dart`) — same shape as
+  Customers: search bar + count line + cards, FAB opens the add form,
+  item tap opens the preview. Soonest date first. Search matches
+  customer name, consultant name, date text and status.
+- **Form screen** (`appointment_form_page.dart`) — dual mode
+  (add via FAB / edit via preview), like the customer form. Fields:
+  date (read-only field opening the stock date picker), customer (the
+  shared `CustomerCombobox` — inline "Add customer" pushes the
+  customer form and prefills the saved customer on return, same as
+  the order wizard), consultant (stock dropdown). Save validates
+  through the engine draft; `ValidationException` surfaces as a
+  SnackBar.
+- **Preview screen** (`appointment_preview_page.dart`) — detail card
+  (date, customer, consultant, status, notes) with the shared kebab
+  helpers: Edit and Delete (no contact actions — an appointment has
+  no phone number of its own).
 
-## 2. Data model (engine)
+## 2. Time slot — deliberately absent for now
 
-`Appointment`: id, date, timeSlot (label), customerId, consultantId,
-status, notes, createdAt. `AppointmentDraft` validates non-empty
-timeSlot/customerId/consultantId; past dates are allowed (recording a
-walk-in after the fact).
+Owner decision (2026-12-29): the first version books **date +
+customer + consultant only**; time slots return in a later leg. To
+support that:
 
-`AppointmentStatus` — `scheduled` / `cancelled` / `completed`. Workflow
-state with a CHECK constraint, NOT a managed dropdown (same reasoning
-as `orders.status`). Transitions (`requireLegalTransition`): only a
-scheduled appointment moves, to cancelled or completed; terminal states
-never move. Same-state is a no-op.
+- `Appointment.timeSlot` / `AppointmentDraft.timeSlot` are
+  **nullable**; `validate()` only rejects a blank slot *when one is
+  provided*.
+- `requireNoDoubleBooking` only compares when **both** sides carry a
+  slot — slot-less appointments never block each other. The rule
+  activates automatically once slots are reintroduced (same
+  consultant + same date + same slot throws).
+- Migration `20261229150000` drops the `NOT NULL` on
+  `appointments.time_slot`. The `appointment_time_slot` managed
+  dropdown (09:00 AM–06:00 PM) stays seeded and editable in Settings,
+  ready for the slots leg; the rename/usage RPC branches keep working
+  (NULL slots never match a label).
 
-The **time slot** is the 15th managed dropdown
-(`appointment_time_slot`, defaults 09:00 AM–06:00 PM hourly) so staff
-can edit slots in Settings → Dropdowns; membership is enforced at the
-repository layer like the other managed labels.
+## 3. Data model (engine)
 
-**Double-booking prevention** (added 2026-12-28): the engine rule
-`requireNoDoubleBooking` throws when a create/update would give a
-consultant two **scheduled** appointments on the same date
-(date-only comparison) in the same time slot. Cancelled/completed
-records never block (their slots are free); updates exclude the record
-being edited; terminal records skip the check entirely (update
-preserves their status, so they cannot double-book). Enforced at the
-repository layer on every create/update — an app-layer rule like
-dropdown membership, no DB constraint; the form surfaces the message
-as a SnackBar through the existing ValidationException path.
+`Appointment`: id, date, timeSlot (nullable label), customerId,
+consultantId, status, notes, createdAt. `AppointmentDraft` validates
+non-empty customerId/consultantId; past dates are allowed (recording
+a walk-in after the fact).
 
-## 3. Persistence
+`AppointmentStatus` — `scheduled` / `cancelled` / `completed`.
+Workflow state with a CHECK constraint, NOT a managed dropdown (same
+reasoning as `orders.status`). Transitions (`requireLegalTransition`):
+only a scheduled appointment moves, to cancelled or completed;
+terminal states never move. Same-state is a no-op. The app exposes
+`setStatus` through the repository contract; the current screens do
+not surface status actions yet (Edit/Delete only).
 
-New `public.appointments` table (migration
-`20261229010000_create_appointments.sql`): FKs to customers and
-consultants (referenced by id only), `appointment_date date`,
-`time_slot text`, `status text` CHECK, `notes`, `created_at`. RLS +
-anon policy mirror the orders app-access migration. The migration also
-seeds the `appointment_time_slot` options and extends the
-`rename_dropdown_option` / `dropdown_option_usage` RPCs with the
-`appointments.time_slot` mapping so renames cascade and delete-blocked
-usage counts cover appointments.
+## 4. Persistence
 
-Flutter implements the engine `AppointmentRepository` contract
-directly against Supabase (publishable key) with an in-memory fallback
-seeded with mock data — never the server HTTP API.
+`public.appointments` (migration `20261229010000`): FKs to customers
+and consultants (referenced by id only), `appointment_date date`,
+`time_slot text` (nullable since `20261229150000`), `status text`
+CHECK, `notes`, `created_at`. RLS + anon policy mirror the orders
+app-access migration.
 
-## 4. Explicitly out of scope (v1)
+app_material implements the engine `AppointmentRepository` contract
+twice, chosen by `appointmentRepositoryProvider`:
 
-- **Customer-side double-booking** (the same customer booked into two
-  slots at once) — the consultant-side rule is implemented; the
-  customer variant is the same shape if ever wanted.
-- Reminders / SMS / WhatsApp notifications for appointments.
-- Recurring appointments.
-- Server lane endpoints (Flutter-only feature; web/ is retired).
+- `SupabaseAppointmentRepository` — direct Supabase with the
+  publishable key; enforces dropdown membership (time slot, when
+  provided) and the engine double-booking rule on every write.
+- `InMemoryAppointmentRepository` — seeded with
+  `lib/data/mock_appointments.dart` for tests and design-time runs.
+
+`supabase/seed.sql` carries four demo appointments mirroring the
+mocks (fixed UUIDs `…0051`–`…0054`).
+
+## 5. Explicitly out of scope (v1)
+
+- **Time slots** — return in a later leg (see §2); the engine rule
+  and managed dropdown are already in place for it.
+- **Status actions in the UI** (cancel / mark completed) — the
+  engine + repositories support them; screens can add them later.
+- Customer-side double-booking, reminders/notifications, recurring
+  appointments, server lane endpoints.

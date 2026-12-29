@@ -40,17 +40,20 @@ void requireLegalTransition(AppointmentStatus from, AppointmentStatus to) {
 }
 
 /// An appointment at the optical center: a customer meets a consultant
-/// on [date] in the [timeSlot] label.
+/// on [date], optionally in the [timeSlot] label.
 ///
 /// The time slot is a plain label whose option list is managed in
 /// Settings (dropdown key `appointment_time_slot`, see
 /// docs/features/dropdown_management.md), so the engine cannot
 /// enum-type it — membership is enforced by the repository layer.
-/// Customer and consultant are referenced by id only.
+/// It is **optional for now** (owner decision 2026-12-29: the first
+/// app_material version books date + customer + consultant only; slots
+/// return in a later leg). Customer and consultant are referenced by
+/// id only.
 class Appointment {
   final String id;
   final DateTime date;
-  final String timeSlot;
+  final String? timeSlot;
   final String customerId;
   final String consultantId;
   final AppointmentStatus status;
@@ -60,7 +63,7 @@ class Appointment {
   const Appointment({
     required this.id,
     required this.date,
-    required this.timeSlot,
+    this.timeSlot,
     required this.customerId,
     required this.consultantId,
     this.status = AppointmentStatus.scheduled,
@@ -76,14 +79,14 @@ class Appointment {
 /// [AppointmentRepository.setStatus].
 class AppointmentDraft {
   final DateTime date;
-  final String timeSlot;
+  final String? timeSlot;
   final String customerId;
   final String consultantId;
   final String? notes;
 
   const AppointmentDraft({
     required this.date,
-    required this.timeSlot,
+    this.timeSlot,
     required this.customerId,
     required this.consultantId,
     this.notes,
@@ -92,10 +95,13 @@ class AppointmentDraft {
   /// Throws [ValidationException] if any business rule is violated.
   ///
   /// Past dates are allowed (recording a walk-in after the fact).
-  /// Double-booking prevention is a cross-record rule and lives in
-  /// [requireNoDoubleBooking], enforced by the repository layer.
+  /// The time slot is optional (see [Appointment]); when one is
+  /// provided it must not be blank. Double-booking prevention is a
+  /// cross-record rule and lives in [requireNoDoubleBooking],
+  /// enforced by the repository layer.
   void validate() {
-    requireNonEmpty('timeSlot', timeSlot);
+    final slot = timeSlot;
+    if (slot != null) requireNonEmpty('timeSlot', slot);
     requireNonEmpty('customerId', customerId);
     requireNonEmpty('consultantId', consultantId);
   }
@@ -105,6 +111,10 @@ class AppointmentDraft {
 /// consultant: another **scheduled** appointment already exists for the
 /// same consultant on the same date (compared date-only) in the same
 /// time slot.
+///
+/// The rule only applies when **both** sides carry a time slot —
+/// slot-less appointments (the current app_material scope) never
+/// block each other; the rule activates once slots are reintroduced.
 ///
 /// Cancelled and completed appointments never block — their slots are
 /// free again. [excludeId] skips one record (the appointment being
@@ -125,6 +135,7 @@ void requireNoDoubleBooking(
     if (a.status != AppointmentStatus.scheduled) continue;
     if (a.consultantId != draft.consultantId) continue;
     if (!_sameDay(a.date, draft.date)) continue;
+    if (a.timeSlot == null || draft.timeSlot == null) continue;
     if (a.timeSlot != draft.timeSlot) continue;
     throw ValidationException(
       'Double booking: this consultant already has a scheduled '

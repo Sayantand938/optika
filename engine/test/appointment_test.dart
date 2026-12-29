@@ -18,7 +18,17 @@ void main() {
       expect(baseDraft().validate, returnsNormally);
     });
 
-    test('rejects an empty time slot', () {
+    test('accepts a draft without a time slot (current scope)', () {
+      final d = AppointmentDraft(
+        date: date,
+        customerId: 'c1',
+        consultantId: 'dr1',
+      );
+      expect(d.validate, returnsNormally);
+      expect(d.timeSlot, isNull);
+    });
+
+    test('rejects a blank time slot when one is provided', () {
       final d = AppointmentDraft(
         date: date,
         timeSlot: '  ',
@@ -145,7 +155,7 @@ void main() {
       String id = 'a1',
       String consultantId = 'dr1',
       DateTime? day,
-      String slot = '10:00 AM',
+      String? slot = '10:00 AM',
       AppointmentStatus status = AppointmentStatus.scheduled,
     }) =>
         Appointment(
@@ -223,6 +233,27 @@ void main() {
           [existing(status: AppointmentStatus.completed)],
           baseDraft(),
         ),
+        returnsNormally,
+      );
+    });
+
+    test('slot-less appointments never block (rule needs slots)', () {
+      final slotless = AppointmentDraft(
+        date: date,
+        customerId: 'c1',
+        consultantId: 'dr1',
+      );
+      // Both slot-less: same consultant, same day — no conflict.
+      expect(
+        () => requireNoDoubleBooking(
+          [existing(slot: null)],
+          slotless,
+        ),
+        returnsNormally,
+      );
+      // Slotted existing vs slot-less draft: no conflict either.
+      expect(
+        () => requireNoDoubleBooking([existing()], slotless),
         returnsNormally,
       );
     });
