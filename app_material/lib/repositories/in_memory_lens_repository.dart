@@ -74,5 +74,6 @@ class InMemoryLensRepository implements LensRepository {
     lensIndex: d.lensIndex,
     mrp: d.mrp,
     offerPrice: d.offerPrice,
+    description: d.description,
   );
 }

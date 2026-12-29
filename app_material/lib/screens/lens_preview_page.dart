@@ -86,6 +86,8 @@ class LensPreviewPage extends ConsumerWidget {
               children: [
                 _row(context, 'Brand', lens.brandName),
                 _row(context, 'Model', lens.modelCode),
+                if (lens.description.isNotEmpty)
+                  _row(context, 'Description', lens.description),
                 _row(context, 'Type', lens.lensType),
                 _row(context, 'Material', lens.lensMaterial),
                 _row(context, 'Coating', lens.lensCoating),

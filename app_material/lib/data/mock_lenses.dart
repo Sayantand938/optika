@@ -2,7 +2,7 @@ import 'package:engine/engine.dart';
 
 /// Design-time lens catalogue — mirrors web/src/data/mockLenses.ts so
 /// the Flutter app shows the same reference data as the React design.
-/// `description` is a derived getter on Lens; never stored here.
+/// Each lens carries a stored `description` field.
 const mockLenses = <Lens>[
   Lens(
     id: 'l1',
@@ -14,6 +14,7 @@ const mockLenses = <Lens>[
     lensIndex: 1.67,
     mrp: 4500,
     offerPrice: 3600,
+    description: 'Progressive blue-cut lenses with green anti-reflective coating.',
   ),
   Lens(
     id: 'l2',
@@ -25,6 +26,7 @@ const mockLenses = <Lens>[
     lensIndex: 1.56,
     mrp: 3200,
     offerPrice: 2560,
+    description: 'Photochromatic single-vision lenses that darken outdoors.',
   ),
   Lens(
     id: 'l3',
@@ -36,6 +38,7 @@ const mockLenses = <Lens>[
     lensIndex: 1.5,
     mrp: 2800,
     offerPrice: 2240,
+    description: 'Bifocal lenses with hard coating for scratch resistance.',
   ),
   Lens(
     id: 'l4',
@@ -47,6 +50,7 @@ const mockLenses = <Lens>[
     lensIndex: 1.6,
     mrp: 2000,
     offerPrice: 1600,
+    description: 'Entry-level blue-cut single-vision lenses.',
   ),
   Lens(
     id: 'l5',
@@ -58,5 +62,6 @@ const mockLenses = <Lens>[
     lensIndex: 1.74,
     mrp: 6500,
     offerPrice: 5200,
+    description: 'High-index progressive lenses for strong prescriptions.',
   ),
 ];

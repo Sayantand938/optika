@@ -14,14 +14,17 @@ conflicts with the root file inside `app_material/`, this file wins.
   Chip, Dialog, SnackBar…) with **stock themes** — no hand-rolled
   buttons/cards/badges. Component theme *data* tuned purely from
   `colorScheme` roles is allowed when the user asks for visual polish.
-- **Exceptions (user-requested):** three custom components —
+- **Exceptions (user-requested):** four custom components —
   `PremiumBottomNav` (`lib/widgets/premium_bottom_nav.dart`), the
   floating pill bottom nav with a sliding selection indicator;
   `RoundedAvatar` (`lib/widgets/rounded_avatar.dart`), the
-  rounded-square initials avatar (25% corner radius); and
+  rounded-square initials avatar (25% corner radius);
   `HeroCard` (`lib/widgets/hero_card.dart`), the preview
-  hero card with a tonal gradient + dot-grid pattern. All use
-  M3-role colors only. Every other screen stays stock widgets only.
+  hero card with a sky-blue gradient + dot-grid pattern; and
+  `CustomerCombobox` (`lib/widgets/customer_combobox.dart`), the
+  searchable customer picker with an inline add-customer row used by
+  the order wizard. All use M3-role colors only. Every other screen
+  stays stock widgets only.
 - The only custom classes allowed are composition roots (`MyApp`,
   `AppShell`) that assemble stock widgets, plus plain data (enums) and
   providers.
@@ -54,9 +57,12 @@ conflicts with the root file inside `app_material/`, this file wins.
 1. App shell — **done**. 2. Customers + Consultants lists — **done**.
 3. Their preview screens — **done**. 4. Add/edit forms — **done**
    (dual-mode `CustomerFormPage` / `ConsultantFormPage`).
-5. Products (frames, lenses) — list **done**; add/preview pages still
-   pending. 6. Orders (list, wizard, PDF export) — **next**.
-   Appointments, Settings and the dropdown manager come after.
+5. Products — **lenses only** (frames left the catalogue; they are
+   order-line snapshots, see `docs/features/frame_order_lines.md`).
+   List, add/edit form, preview — **done**.
+6. Orders — list, preview, PDF share, delete/edit — **done**; wizard
+   steps 1–3 **done**, steps 4 (billing) and 5 (summary) pending.
+7. Appointments, Settings + dropdown manager — **done**.
 
 ## Backend
 

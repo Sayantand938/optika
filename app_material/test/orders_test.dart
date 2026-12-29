@@ -179,7 +179,11 @@ void main() {
       expect(data.customerName, 'Mr. Rajesh Kumar');
       expect(data.consultantName, 'Dr. Vikram Singh');
       expect(data.lines, hasLength(2));
-      expect(data.lines[0].description, 'frame — Titan TT-1024');
+      expect(
+        data.lines[0].description,
+        'frame — Titan · TT-1024 · Medium · Frame · Male · '
+            'Plastic · Square · Red · 3M · Gift wrap requested',
+      );
       expect(data.lines[1].description, 'lens — Essilor ES-2000');
       expect(data.discount, 200);
       expect(data.advance, 1000);

@@ -11,15 +11,22 @@ import '../utils/format.dart';
 /// Customer form — stock M3 widgets only (TextFormField with an
 /// inline WhatsApp toggle, DropdownButtonFormField, FilledButton).
 /// Dual mode:
-/// no [existing] customer → add (opened from the list FAB); with one →
-/// edit (opened from the preview screen), prefilled and saving through
-/// `replace`. Validation runs through the engine draft (Rule 6:
-/// engine throws, the UI shows the clean message).
+/// no [existing] customer → add (opened from the list FAB, or from
+/// the order wizard's combobox with [initialFirstName] prefilled from
+/// the search text); with one → edit (opened from the preview
+/// screen), prefilled and saving through `replace`. Validation runs
+/// through the engine draft (Rule 6: engine throws, the UI shows the
+/// clean message). Pops with the saved customer so callers can
+/// prefill it on return.
 class CustomerFormPage extends ConsumerStatefulWidget {
-  const CustomerFormPage({super.key, this.existing});
+  const CustomerFormPage({super.key, this.existing, this.initialFirstName});
 
   /// Null → add mode; non-null → edit mode for this customer.
   final Customer? existing;
+
+  /// Add mode only: prefills the first name (the order wizard passes
+  /// the combobox search text when no customer matched).
+  final String? initialFirstName;
 
   @override
   ConsumerState<CustomerFormPage> createState() =>
@@ -59,6 +66,11 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
       _phone2WhatsApp = e.phone2HasWhatsapp;
       _email.text = e.email ?? '';
       _address.text = e.address ?? '';
+    } else if (widget.initialFirstName != null &&
+        widget.initialFirstName!.trim().isNotEmpty) {
+      // Add mode via the order wizard's combobox: the search text
+      // becomes the first name.
+      _firstName.text = widget.initialFirstName!.trim();
     }
   }
 
@@ -95,12 +107,13 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
     );
     try {
       final notifier = ref.read(customersProvider.notifier);
-      if (_isEdit) {
-        await notifier.replace(widget.existing!.id, draft);
-      } else {
-        await notifier.add(draft);
-      }
-      if (mounted) Navigator.of(context).pop();
+      // Pop with the saved customer so callers (the order wizard's
+      // inline add flow) can prefill it on return; list/preview
+      // callers ignore the result.
+      final saved = _isEdit
+          ? await notifier.replace(widget.existing!.id, draft)
+          : await notifier.add(draft);
+      if (mounted) Navigator.of(context).pop(saved);
     } on ValidationException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

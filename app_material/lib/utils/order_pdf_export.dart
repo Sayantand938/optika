@@ -7,16 +7,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/consultants_provider.dart';
 import '../providers/customers_provider.dart';
-import '../providers/frames_provider.dart';
 import '../providers/lenses_provider.dart';
 import '../providers/orders_provider.dart';
 import '../providers/pdf_share_provider.dart';
 
 /// Assembles the PDF document data for one order. The engine builder
 /// is persistence-agnostic, so this resolves the customer, consultant
-/// and product names through the loaded providers and passes plain
-/// labels in. Product names fall back to the raw id when the catalogue
-/// list has not loaded or the product was removed.
+/// and lens names through the loaded providers and passes plain
+/// labels in. Frame lines carry their own snapshot — the PDF line is
+/// generated from the snapshot's summary plus any notes. Lens names
+/// fall back to the raw id when the catalogue list has not loaded or
+/// the product was removed.
 Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
   final repo = ref.read(orderRepositoryProvider);
   final order = await repo.getById(orderId);
@@ -29,7 +30,6 @@ Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
   // the user exports before opening those screens (the byId providers
   // read synchronous state).
   await ref.read(customersProvider.future);
-  await ref.read(framesProvider.future);
   await ref.read(lensesProvider.future);
   if (order.consultantId != null) {
     await ref.read(consultantsProvider.future);
@@ -40,13 +40,19 @@ Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
       ? null
       : ref.read(consultantByIdProvider(order.consultantId!));
 
-  String productName(OrderItem item) {
+  String lineDescription(OrderItem item) {
     if (item.productType == OrderItemType.frame) {
-      final f = ref.read(frameByIdProvider(item.productId));
-      return f == null ? item.productId : '${f.brandName} ${f.modelCode}';
+      final f = item.frame;
+      if (f == null) return 'frame';
+      final notes = f.notes.trim();
+      return notes.isEmpty
+          ? 'frame — ${f.summary}'
+          : 'frame — ${f.summary} · $notes';
     }
-    final l = ref.read(lensByIdProvider(item.productId));
-    return l == null ? item.productId : '${l.brandName} ${l.modelCode}';
+    final l = ref.read(lensByIdProvider(item.productId ?? ''));
+    final name =
+        l == null ? (item.productId ?? 'lens') : '${l.brandName} ${l.modelCode}';
+    return 'lens — $name';
   }
 
   String personName(String salutation, String first, String last) =>
@@ -78,8 +84,7 @@ Future<OrderPdfData> buildOrderPdfData(WidgetRef ref, String orderId) async {
     lines: [
       for (final item in items)
         OrderPdfLine(
-          description:
-              '${item.productType.label} — ${productName(item)}',
+          description: lineDescription(item),
           quantity: item.quantity,
           unitPrice: item.unitPrice,
         ),

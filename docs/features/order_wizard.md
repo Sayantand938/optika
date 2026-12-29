@@ -27,7 +27,7 @@ added later **without rework** — steps are data, not hardcoded pages.
 | Persistence | Draft created on step 1 Next; step 2 updates the same draft |
 | Walk-in meaning | Skips consultant + consultation date; prescription still entered (Reading A, confirmed) |
 | Prescription ownership | Every order gets its own prescription; **no prescription history** — never reused from previous orders |
-| Prescription fields | OD/OS each with SPH, CYL, AXIS + PD |
+| Prescription fields | OD/OS each with distance SPH, CYL, AXIS + one shared add; near SPH derived (distance SPH + add), never stored (v3) |
 | Prescription storage | Columns on the `orders` row itself (own per order, atomic update, no history table) |
 | Order ID | Client-facing `PREFIX-SEQ` (e.g. `ABC-6`); prefix free text of any length, user-editable, default `ABC`; seq auto = max existing for that prefix + 1, or **1** for a brand-new prefix; seq manually editable; duplicates rejected |
 | Customer picker | Searchable combobox (name/phone); no match → "create new customer" opens the customer form; on save, returns to step 1 with the customer pre-selected |
@@ -48,7 +48,7 @@ added later **without rework** — steps are data, not hardcoded pages.
 | `notes` | string? | optional free text |
 | `consultantId` | uuid? | FK → `consultants.id`; null in walk-in mode (v2) |
 | `consultationDate` | date? | null in walk-in mode; not in the future (v2, proposed) |
-| `prescription` | object? | own per order, never reused (v2) — see below |
+| `prescription` | object? | own per order, never reused (v3) — see below |
 | `orderPrefix` | text | user-editable, any length, default `ABC` (v3) |
 | `orderSeq` | int | per-prefix sequence; auto = max+1 or 1 for a new prefix; unique with prefix (v3) |
 | `createdAt` | timestamptz | set by persistence |
@@ -56,18 +56,22 @@ added later **without rework** — steps are data, not hardcoded pages.
 The client-facing order ID is `orderPrefix-orderSeq` (e.g. `ABC-6`), stored
 as two columns with a `unique(order_prefix, order_seq)` constraint.
 
-### Prescription (v2)
+### Prescription (v3)
 
 Owned by the order — stored as columns on the `orders` row
-(`od_sph, od_cyl, od_axis, os_sph, os_cyl, os_axis, pd`). **No prescription
-history**: a new order never copies or references a previous prescription.
+(`od_sph, od_cyl, od_axis, os_sph, os_cyl, os_axis, add_power`). **No
+prescription history**: a new order never copies or references a previous
+prescription. v3 replaced `pd` with `add_power`: each eye keeps a distance
+row (SPH, CYL, AXIS) and the near SPH per eye is **derived** — distance SPH
++ add — never stored (`Prescription.odNearSph` / `osNearSph`).
 
 | Field | Type | Proposed sanity range |
 |-------|------|----------------------|
 | `odSph` / `osSph` | numeric | −20.00 … +20.00 (0.25 steps) |
 | `odCyl` / `osCyl` | numeric | −10.00 … +10.00 (0.25 steps) |
 | `odAxis` / `osAxis` | int | 1 … 180 |
-| `pd` | numeric | 20 … 80 mm |
+| `add` | numeric | 0 … +6 diopters — shared near addition (v3) |
+| `odNearSph` / `osNearSph` | derived | distance SPH + add — never stored (v3) |
 
 Items (frames/lenses) are **out of scope for v2** — added with a later wizard
 step. Per Rule 14, items will reference catalogue products by id only; no
@@ -94,7 +98,7 @@ stock/quantity fields ever live on products.
 | `GET /api/v1/orders/<id>` | single order, 404 if missing |
 | `POST /api/v1/orders` | create draft order; body `{customerId, orderDate, orderPrefix?, orderSeq?, notes?}`; `orderSeq` null/absent → auto-assigned; duplicate ID → 400; always creates with `status: "draft"` |
 | `GET /api/v1/orders/next-seq?prefix=ABC` | next sequence number for the prefix (max+1, or 1) — used to prefill the step-1 order ID field |
-| `PATCH /api/v1/orders/<id>` | step 2 update; body `{walkIn, consultantId?, consultationDate?, prescription: {odSph, odCyl, odAxis, osSph, osCyl, osAxis, pd}}`; 404 if missing |
+| `PATCH /api/v1/orders/<id>` | step 2 update; body `{walkIn, consultantId?, consultationDate?, prescription: {odSph, odCyl, odAxis, osSph, osCyl, osAxis, add}}`; 404 if missing |
 
 Success envelope `{"data": ...}`; errors `{"error": {code, message}}` with
 400 for `ValidationException`, 404 for `NotFoundException` (Rules 6–7).
@@ -113,8 +117,10 @@ Success envelope `{"data": ...}`; errors `{"error": {code, message}}` with
   Next creates the draft and advances to step 2.
 - **Step 2 form**: walk-in toggle; in consultation mode a consultant
   `<select>` (from `GET /api/v1/consultants`) + consultation date input; in
-  both modes the prescription grid (OD/OS: SPH, CYL, AXIS number inputs with
-  0.25/1 steps; PD). Next PATCHes the draft and shows the saved summary.
+  both modes the prescription grid (v3: per-eye distance SPH/CYL/AXIS number
+  inputs with 0.25/1 steps, a read-only near SPH auto-calculated as distance
+  SPH + add, and one shared add input). Next PATCHes the draft and shows the
+  saved summary.
 - Sidebar **Orders** item opens the wizard (replaces the current ComingSoon).
 
 ## 6. Edge cases
@@ -250,7 +256,7 @@ do not break it.
 
 Decision confirmed with the owner (2026-12-28): filtering lives in the
 step-3 product pickers only — the step-2 prescription form (numeric
-SPH/CYL/AXIS/PD) is unchanged. React-only change: the catalogue lists are
+SPH/CYL/AXIS/add) is unchanged. React-only change: the catalogue lists are
 already fully loaded client-side, so no engine/server/DB changes.
 
 - **Filter dropdowns**: every dropdown field of the product forms becomes
@@ -269,3 +275,25 @@ already fully loaded client-side, so no engine/server/DB changes.
   the list narrows to that product's exact spec as confirmation. Add then
   puts it on the order and resets selection/filters for the next product.
 - Switching the Frame/Lens toggle resets filters and selection.
+
+---
+
+## 12. Deletion rule change (app_material port)
+
+Owner decision: **confirmed orders may now be deleted** (previously
+draft-only). `ensureOrderDeletable` now rejects only **cancelled**
+orders; drafts and confirmed are both deletable. The edit rule
+(`ensureOrderEditable`) is unchanged — only drafts can be edited.
+Applies to the `app_material` Flutter port; the React/web app and
+server lane referenced above no longer exist.
+
+---
+
+## 13. Frame catalogue removal (app_material port)
+
+Owner decision: frames leave the catalogue entirely — wizard step 3
+types frame details directly and each frame line embeds a
+`FrameSnapshot`; lens lines still reference the catalogue by id. Full
+design: `docs/features/frame_order_lines.md`. Supersedes the frame
+parts of sections 10–11 above; the lens flow is unchanged. Migration
+`20261229120000_frame_snapshot_order_lines.sql` written, not yet applied.

@@ -91,3 +91,20 @@ managed dropdown — its CHECK constraint stays.
    Two bugs found and fixed during e2e (78f82cf): postgrest-dart
    order() defaults to DESC, and the indefinite label cache served
    stale cross-lane reads.
+
+## 6. Frame catalogue removal addendum
+
+Frames left the catalogue (see `docs/features/frame_order_lines.md`).
+Consequences for this feature:
+
+- The catalog now has **16 keys**: the original 14 plus
+  `frame_size` (Small, Medium, Large, Oversized) and
+  `appointment_time_slot`.
+- **Frame dropdown keys no longer cascade**: frame values live only
+  in historical `order_items.frame_*` snapshot columns, which renames
+  never rewrite and deletes never block on. `rename_dropdown_option`
+  / `dropdown_option_usage` were redefined without frames references
+  (migration `20261229120000_frame_snapshot_order_lines.sql`, not yet
+  applied). `gender` still cascades to customers + consultants only.
+- The section-3 table above is historical — its `frames.*` column
+  references no longer exist once that migration is applied.

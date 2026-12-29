@@ -2,24 +2,18 @@ import 'package:engine/engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../providers/frames_provider.dart';
 import '../providers/lenses_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/rounded_avatar.dart';
-import 'frame_form_page.dart';
-import 'frame_preview_page.dart';
 import 'lens_form_page.dart';
 import 'lens_preview_page.dart';
 
-/// Which catalogue the products page is showing.
-enum ProductCategory { frames, lenses }
-
-/// Products list — stock M3 widgets only (SegmentedButton, SearchBar,
-/// Card, ListTile). Frames/Lenses toggle mirrors the old app's
-/// category switch; search filters client-side, case-insensitive.
-/// Cards open the preview pages (kebab: edit/delete); the FAB opens
-/// the add form for the active category.
+/// Products list — the lens catalogue (frames are no longer catalogue
+/// entries; they are typed directly into the order wizard). Stock M3
+/// widgets only (SearchBar, Card, ListTile). Search filters
+/// client-side, case-insensitive. Cards open the preview page
+/// (kebab: edit/delete); the FAB opens the add-lens form.
 class ProductsPage extends ConsumerStatefulWidget {
   const ProductsPage({super.key});
 
@@ -30,28 +24,11 @@ class ProductsPage extends ConsumerStatefulWidget {
 class _ProductsPageState extends ConsumerState<ProductsPage> {
   final _search = TextEditingController();
   String _query = '';
-  var _category = ProductCategory.frames;
 
   @override
   void dispose() {
     _search.dispose();
     super.dispose();
-  }
-
-  static List<Frame> _filteredFrames(List<Frame> frames, String query) {
-    final q = query.trim().toLowerCase();
-    if (q.isEmpty) return frames;
-    return frames.where((f) {
-      return f.brandName.toLowerCase().contains(q) ||
-          f.modelCode.toLowerCase().contains(q) ||
-          f.size.toLowerCase().contains(q) ||
-          f.frameCategory.toLowerCase().contains(q) ||
-          f.gender.toLowerCase().contains(q) ||
-          f.frameMaterial.toLowerCase().contains(q) ||
-          f.frameShape.toLowerCase().contains(q) ||
-          f.frameColor.toLowerCase().contains(q) ||
-          f.warranty.toLowerCase().contains(q);
-    }).toList();
   }
 
   static List<Lens> _filteredLenses(List<Lens> lenses, String query) {
@@ -68,30 +45,16 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Gate only on the active category's provider — a lenses load
-    // failure must not block the frames list and vice versa.
     return Scaffold(
-      body: _category == ProductCategory.frames
-          ? ref.watch(framesProvider).when(
-              data: (frames) => _buildContent(frames, const []),
-              error: (e, st) => _error('Failed to load frames'),
-              loading: _loading,
-            )
-          : ref.watch(lensesProvider).when(
-              data: (lenses) => _buildContent(const [], lenses),
-              error: (e, st) => _error('Failed to load lenses'),
-              loading: _loading,
-            ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: _category == ProductCategory.frames
-            ? 'Add frame'
-            : 'Add lens',
-        onPressed: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => _category == ProductCategory.frames
-                ? const FrameFormPage()
-                : const LensFormPage(),
+      body: ref.watch(lensesProvider).when(
+            data: _buildContent,
+            error: (e, st) => _error('Failed to load lenses'),
+            loading: _loading,
           ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Add lens',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const LensFormPage()),
         ),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(fabCornerRadius),
@@ -110,47 +73,10 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
 
   Widget _loading() => const Center(child: CircularProgressIndicator());
 
-  /// Switcher styling that matches the app's design language: full
-  /// width (expandedInsets), 25% corner radius (buttonCornerRadius,
-  /// like every button), hairline outline, and the white selected
-  /// segment (navAccent/onNavAccent) like the bottom-nav pill.
-  ButtonStyle _switcherStyle(ColorScheme scheme) {
-    return ButtonStyle(
-      shape: const WidgetStatePropertyAll<OutlinedBorder?>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(buttonCornerRadius),
-        ),
-      ),
-      side: WidgetStatePropertyAll<BorderSide>(
-        BorderSide(color: scheme.outlineVariant),
-      ),
-      elevation: const WidgetStatePropertyAll<double>(0),
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? navAccent
-            : Colors.transparent,
-      ),
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? onNavAccent
-            : scheme.onSurfaceVariant,
-      ),
-      padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
-        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      ),
-    );
-  }
-
-  Widget _buildContent(List<Frame> frames, List<Lens> lenses) {
+  Widget _buildContent(List<Lens> lenses) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
-    final isFrames = _category == ProductCategory.frames;
-    final filteredFrames = _filteredFrames(frames, _query);
-    final filteredLenses = _filteredLenses(lenses, _query);
-    final count =
-        isFrames ? filteredFrames.length : filteredLenses.length;
-    final total = isFrames ? frames.length : lenses.length;
-    final noun = isFrames ? 'frames' : 'lenses';
+    final filtered = _filteredLenses(lenses, _query);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 840),
@@ -158,32 +84,9 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: SegmentedButton<ProductCategory>(
-                segments: const [
-                  ButtonSegment(
-                    value: ProductCategory.frames,
-                    label: Text('Frames'),
-                    icon: Icon(Icons.visibility_outlined),
-                  ),
-                  ButtonSegment(
-                    value: ProductCategory.lenses,
-                    label: Text('Lenses'),
-                    icon: Icon(Icons.circle_outlined),
-                  ),
-                ],
-                selected: {_category},
-                showSelectedIcon: false,
-                expandedInsets: EdgeInsets.zero,
-                onSelectionChanged: (s) =>
-                    setState(() => _category = s.first),
-                style: _switcherStyle(scheme),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: SearchBar(
                 controller: _search,
-                hintText: isFrames ? 'Search frames' : 'Search lenses',
+                hintText: 'Search lenses',
                 leading: const Icon(Icons.search),
                 shape: const WidgetStatePropertyAll<OutlinedBorder?>(
                   RoundedRectangleBorder(
@@ -198,7 +101,7 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '$count of $total $noun',
+                  '${filtered.length} of ${lenses.length} lenses',
                   style: text.bodySmall
                       ?.copyWith(color: scheme.onSurfaceVariant),
                 ),
@@ -206,41 +109,21 @@ class _ProductsPageState extends ConsumerState<ProductsPage> {
             ),
             const SizedBox(height: 8),
             Expanded(
-              child: count == 0
+              child: filtered.isEmpty
                   ? Center(
                       child: Text(
-                        'No $noun found',
+                        'No lenses found',
                         style: text.bodyMedium
                             ?.copyWith(color: scheme.onSurfaceVariant),
                       ),
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
-                      itemCount: count,
-                      itemBuilder: (context, i) => isFrames
-                          ? _frameCard(filteredFrames[i])
-                          : _lensCard(filteredLenses[i]),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, i) => _lensCard(filtered[i]),
                     ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _frameCard(Frame f) {
-    return Card(
-      child: ListTile(
-        leading: RoundedAvatar(text: f.brandName[0]),
-        title: Text('${f.brandName} ${f.modelCode}'),
-        subtitle: Text(
-          '${f.frameCategory} · ${f.frameShape} · ${f.frameColor} · ${f.size}',
-        ),
-        trailing: _price(f.mrp, f.offerPrice),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => FramePreviewPage(frameId: f.id),
-          ),
         ),
       ),
     );

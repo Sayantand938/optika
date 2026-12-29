@@ -69,6 +69,41 @@ class InMemoryOrderRepository implements OrderRepository {
   }
 
   @override
+  Future<Order> updateHeader(String id, OrderHeaderDraft draft) async {
+    final order = _requireOrder(id);
+    ensureOrderEditable(order);
+    draft.validate();
+    for (final o in _orders) {
+      if (o.id != id &&
+          o.orderPrefix == draft.orderPrefix &&
+          o.orderSeq == draft.orderSeq) {
+        throw ValidationException(
+          'Duplicate order ID: ${draft.orderPrefix}-${draft.orderSeq}',
+        );
+      }
+    }
+    final updated = Order(
+      id: order.id,
+      customerId: draft.customerId,
+      orderDate: draft.orderDate,
+      status: order.status,
+      priority: draft.priority,
+      notes: draft.notes,
+      createdAt: order.createdAt,
+      consultantId: order.consultantId,
+      consultationDate: order.consultationDate,
+      prescription: order.prescription,
+      orderPrefix: draft.orderPrefix,
+      orderSeq: draft.orderSeq,
+      discount: order.discount,
+      advance: order.advance,
+      paymentMethod: order.paymentMethod,
+    );
+    _orders[_orders.indexOf(order)] = updated;
+    return updated;
+  }
+
+  @override
   Future<Order> updateDetails(String id, OrderDetailsDraft draft) async {
     final order = _requireOrder(id);
     ensureOrderEditable(order);
@@ -113,7 +148,10 @@ class InMemoryOrderRepository implements OrderRepository {
     requireValidUnitPrice(unitPrice);
     for (var i = 0; i < _items.length; i++) {
       final line = _items[i];
-      if (line.orderId == orderId &&
+      // Only catalogue lines (lens) merge on re-add; frame lines embed
+      // a snapshot and always create a new line.
+      if (draft.productId != null &&
+          line.orderId == orderId &&
           line.productType == draft.productType &&
           line.productId == draft.productId) {
         // Merge: quantities add, the original unit price snapshot is kept.
@@ -122,6 +160,7 @@ class InMemoryOrderRepository implements OrderRepository {
           orderId: line.orderId,
           productType: line.productType,
           productId: line.productId,
+          frame: line.frame,
           quantity: line.quantity + draft.quantity,
           unitPrice: line.unitPrice,
         );
@@ -134,6 +173,7 @@ class InMemoryOrderRepository implements OrderRepository {
       orderId: orderId,
       productType: draft.productType,
       productId: draft.productId,
+      frame: draft.frame,
       quantity: draft.quantity,
       unitPrice: unitPrice,
     );
@@ -160,6 +200,7 @@ class InMemoryOrderRepository implements OrderRepository {
       orderId: line.orderId,
       productType: line.productType,
       productId: line.productId,
+      frame: line.frame,
       quantity: quantity,
       unitPrice: line.unitPrice,
     );

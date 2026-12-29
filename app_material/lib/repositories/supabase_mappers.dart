@@ -71,37 +71,6 @@ Map<String, dynamic> consultantDraftToRow(ConsultantDraft d) => {
   'fees': d.fees,
 };
 
-// ---------- Frames ----------
-
-Frame frameFromRow(Map<String, dynamic> row) => Frame(
-  id: row['id'] as String,
-  brandName: row['brand_name'] as String,
-  modelCode: row['model_code'] as String,
-  size: row['size'] as String,
-  frameCategory: row['frame_category'] as String,
-  gender: row['gender'] as String,
-  frameMaterial: row['frame_material'] as String,
-  frameShape: row['frame_shape'] as String,
-  frameColor: row['frame_color'] as String,
-  warranty: row['warranty'] as String,
-  mrp: (row['mrp'] as num).toDouble(),
-  offerPrice: (row['offer_price'] as num).toDouble(),
-);
-
-Map<String, dynamic> frameDraftToRow(FrameDraft d) => {
-  'brand_name': d.brandName,
-  'model_code': d.modelCode,
-  'size': d.size,
-  'frame_category': d.frameCategory,
-  'gender': d.gender,
-  'frame_material': d.frameMaterial,
-  'frame_shape': d.frameShape,
-  'frame_color': d.frameColor,
-  'warranty': d.warranty,
-  'mrp': d.mrp,
-  'offer_price': d.offerPrice,
-};
-
 // ---------- Lenses ----------
 
 Lens lensFromRow(Map<String, dynamic> row) => Lens(
@@ -114,6 +83,7 @@ Lens lensFromRow(Map<String, dynamic> row) => Lens(
   lensIndex: (row['lens_index'] as num).toDouble(),
   mrp: (row['mrp'] as num).toDouble(),
   offerPrice: (row['offer_price'] as num).toDouble(),
+  description: row['description'] as String? ?? '',
 );
 
 Map<String, dynamic> lensDraftToRow(LensDraft d) => {
@@ -125,4 +95,5 @@ Map<String, dynamic> lensDraftToRow(LensDraft d) => {
   'lens_index': d.lensIndex,
   'mrp': d.mrp,
   'offer_price': d.offerPrice,
+  'description': d.description,
 };

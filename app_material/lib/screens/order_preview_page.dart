@@ -5,18 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/async_value_x.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/customers_provider.dart';
-import '../providers/frames_provider.dart';
 import '../providers/lenses_provider.dart';
+import '../providers/order_consultation_provider.dart';
+import '../providers/order_wizard_provider.dart';
 import '../providers/orders_provider.dart';
 import '../utils/format.dart';
 import '../utils/order_pdf_export.dart';
 import '../widgets/hero_card.dart';
 import '../widgets/rounded_avatar.dart';
+import 'order_wizard_page.dart';
 
 /// Order preview — watches the shared orders provider by id, so
-/// status changes reflect immediately. Kebab menu: Share PDF (builds
-/// the A4 document via the engine and opens the platform share
-/// sheet). The order wizard arrives in its own leg.
+/// status changes reflect immediately. Kebab: Edit order (drafts),
+/// Share PDF, Delete (drafts + confirmed; cancelled get a SnackBar).
 class OrderPreviewPage extends ConsumerWidget {
   const OrderPreviewPage({super.key, required this.orderId});
 
@@ -37,7 +38,6 @@ class OrderPreviewPage extends ConsumerWidget {
     final consultant = ref.watch(
       consultantByIdProvider(order.consultantId ?? ''),
     );
-    final frames = ref.watch(framesProvider).dataOrEmpty;
     final lenses = ref.watch(lensesProvider).dataOrEmpty;
     final itemsAsync = ref.watch(orderItemsProvider(order.id));
 
@@ -65,19 +65,15 @@ class OrderPreviewPage extends ConsumerWidget {
 
     String productName(OrderItem item) {
       if (item.productType == OrderItemType.frame) {
-        for (final f in frames) {
-          if (f.id == item.productId) {
-            return '${f.brandName} ${f.modelCode}';
-          }
-        }
-      } else {
-        for (final l in lenses) {
-          if (l.id == item.productId) {
-            return '${l.brandName} ${l.modelCode}';
-          }
+        final f = item.frame;
+        return f == null ? 'Frame' : '${f.brandName} ${f.modelCode}';
+      }
+      for (final l in lenses) {
+        if (l.id == item.productId) {
+          return '${l.brandName} ${l.modelCode}';
         }
       }
-      return item.productId;
+      return item.productId ?? 'Lens';
     }
 
     return Scaffold(
@@ -88,22 +84,23 @@ class OrderPreviewPage extends ConsumerWidget {
             tooltip: 'More actions',
             icon: const Icon(Icons.more_vert),
             onSelected: (action) {
-              if (action == 'share_pdf') {
-                exportOrderPdf(ref, context, order.id);
+              switch (action) {
+                case 'edit':
+                  _editOrder(context, ref, order);
+                case 'share_pdf':
+                  exportOrderPdf(ref, context, order.id);
+                case 'delete':
+                  _confirmDelete(context, ref, order);
               }
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'share_pdf',
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.picture_as_pdf_outlined, size: 20),
-                    SizedBox(width: 12),
-                    Text('Share PDF'),
-                  ],
-                ),
+            itemBuilder: (context) => [
+              _menuItem('edit', Icons.edit_outlined, 'Edit order'),
+              _menuItem(
+                'share_pdf',
+                Icons.picture_as_pdf_outlined,
+                'Share PDF',
               ),
+              _menuItem('delete', Icons.delete_outline, 'Delete'),
             ],
           ),
         ],
@@ -210,6 +207,74 @@ class OrderPreviewPage extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// One kebab menu item: icon + label row.
+  PopupMenuItem<String> _menuItem(String value, IconData icon, String label) =>
+      PopupMenuItem(
+        value: value,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: 12),
+            Text(label),
+          ],
+        ),
+      );
+
+  /// Opens the wizard in edit mode (drafts only; others get a SnackBar).
+  void _editOrder(BuildContext context, WidgetRef ref, Order order) {
+    if (order.status != OrderStatus.draft) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Only draft orders can be edited '
+            '(this order is ${order.status.label})'),
+      ));
+      return;
+    }
+    ref.read(orderWizardProvider.notifier).loadForEdit(order);
+    ref.read(orderConsultationProvider.notifier).loadFromOrder(order);
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const OrderWizardPage()),
+    );
+  }
+
+  /// Deletes an order after confirmation, then pops to the list.
+  /// Cancelled orders show the engine's rule as a SnackBar.
+  Future<void> _confirmDelete(
+    BuildContext context,
+    WidgetRef ref,
+    Order order,
+  ) async {
+    if (order.status == OrderStatus.cancelled) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Cancelled orders cannot be deleted '
+            '(this order is ${order.status.label})'),
+      ));
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete order?'),
+        content: Text('Order ${order.orderNumber} will be permanently deleted.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await ref.read(orderRepositoryProvider).delete(order.id);
+    if (!context.mounted) return;
+    Navigator.of(context).pop();
+    ref.invalidate(ordersProvider);
   }
 
   Widget _row(BuildContext context, String label, String value) {

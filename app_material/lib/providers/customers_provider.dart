@@ -35,12 +35,15 @@ class CustomersNotifier extends AsyncNotifier<List<Customer>> {
 
   List<Customer> get _current => state.dataOrEmpty;
 
-  Future<void> add(CustomerDraft draft) async {
+  /// Returns the created customer so callers (e.g. the order wizard's
+  /// inline add-customer flow) can prefill it on return.
+  Future<Customer> add(CustomerDraft draft) async {
     final created = await ref.read(customerRepositoryProvider).create(draft);
     state = AsyncData([..._current, created]);
+    return created;
   }
 
-  Future<void> replace(String id, CustomerDraft draft) async {
+  Future<Customer> replace(String id, CustomerDraft draft) async {
     final updated = await ref
         .read(customerRepositoryProvider)
         .update(id, draft);
@@ -48,6 +51,7 @@ class CustomersNotifier extends AsyncNotifier<List<Customer>> {
       for (final c in _current)
         if (c.id == id) updated else c,
     ]);
+    return updated;
   }
 
   Future<void> remove(String id) async {

@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../providers/dropdown_options_provider.dart';
 import '../providers/lenses_provider.dart';
 
-/// Lens form — stock M3 widgets only. Dual mode like the frame form:
-/// no [existing] lens → add (list FAB); with one → edit (preview
+/// Lens form — stock M3 widgets only. Dual mode: no [existing] lens
+/// → add (list FAB); with one → edit (preview
 /// kebab), prefilled, saving through `replace`. Dropdown options
 /// come from the managed dropdown lists; validation runs through the
 /// engine draft (Rule 6).
@@ -21,15 +21,20 @@ class LensFormPage extends ConsumerStatefulWidget {
 }
 
 class _LensFormPageState extends ConsumerState<LensFormPage> {
+  /// Hardcoded refractive index options for now — may move to the
+  /// managed dropdown lists later.
+  static const _indexOptions = ['1.56', '1.61', '1.67', '1.74'];
+
   final _formKey = GlobalKey<FormState>();
   final _brandName = TextEditingController();
   final _modelCode = TextEditingController();
-  final _lensIndex = TextEditingController();
+  final _description = TextEditingController();
   final _mrp = TextEditingController();
   final _offerPrice = TextEditingController();
   late String _lensType;
   late String _lensMaterial;
   late String _lensCoating;
+  late String _lensIndex;
   var _saving = false;
 
   bool get _isEdit => widget.existing != null;
@@ -41,16 +46,18 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
     if (e != null) {
       _brandName.text = e.brandName;
       _modelCode.text = e.modelCode;
+      _description.text = e.description;
       _lensType = e.lensType;
       _lensMaterial = e.lensMaterial;
       _lensCoating = e.lensCoating;
-      _lensIndex.text = _numText(e.lensIndex);
+      _lensIndex = _numText(e.lensIndex);
       _mrp.text = _numText(e.mrp);
       _offerPrice.text = _numText(e.offerPrice);
     } else {
       _lensType = DropdownCatalog.defaultsFor('lens_type').first;
       _lensMaterial = DropdownCatalog.defaultsFor('lens_material').first;
       _lensCoating = DropdownCatalog.defaultsFor('lens_coating').first;
+      _lensIndex = _indexOptions.first;
     }
   }
 
@@ -58,7 +65,7 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
   void dispose() {
     _brandName.dispose();
     _modelCode.dispose();
-    _lensIndex.dispose();
+    _description.dispose();
     _mrp.dispose();
     _offerPrice.dispose();
     super.dispose();
@@ -86,9 +93,10 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
       lensType: _lensType,
       lensMaterial: _lensMaterial,
       lensCoating: _lensCoating,
-      lensIndex: double.parse(_lensIndex.text.trim()),
+      lensIndex: double.parse(_lensIndex),
       mrp: double.parse(_mrp.text.trim()),
       offerPrice: double.parse(_offerPrice.text.trim()),
+      description: _description.text.trim(),
     );
     try {
       final notifier = ref.read(lensesProvider.notifier);
@@ -123,6 +131,14 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _dropdown('Type', types, _lensType,
+                (v) => setState(() => _lensType = v)),
+            _dropdown('Material', materials, _lensMaterial,
+                (v) => setState(() => _lensMaterial = v)),
+            _dropdown('Coating', coatings, _lensCoating,
+                (v) => setState(() => _lensCoating = v)),
+            _dropdown('Refractive Index', _indexOptions, _lensIndex,
+                (v) => setState(() => _lensIndex = v)),
             _field(TextFormField(
               controller: _brandName,
               decoration: const InputDecoration(labelText: 'Brand Name'),
@@ -134,18 +150,10 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
               decoration: const InputDecoration(labelText: 'Model Code'),
               validator: _required,
             )),
-            _dropdown('Type', types, _lensType,
-                (v) => setState(() => _lensType = v)),
-            _dropdown('Material', materials, _lensMaterial,
-                (v) => setState(() => _lensMaterial = v)),
-            _dropdown('Coating', coatings, _lensCoating,
-                (v) => setState(() => _lensCoating = v)),
             _field(TextFormField(
-              controller: _lensIndex,
+              controller: _description,
               decoration:
-                  const InputDecoration(labelText: 'Refractive Index'),
-              validator: _number,
-              keyboardType: TextInputType.number,
+                  const InputDecoration(labelText: 'Lens Description'),
             )),
             _field(TextFormField(
               controller: _mrp,
@@ -182,11 +190,15 @@ class _LensFormPageState extends ConsumerState<LensFormPage> {
 
   Widget _dropdown(String label, List<String> options, String value,
       ValueChanged<String> onChanged) {
+    // Guarantee the current value is in the list (edit mode may carry
+    // a legacy value not in the current options, e.g. index 1.5).
+    final items = options.contains(value) ? options : [value, ...options];
     return _field(DropdownButtonFormField<String>(
+      key: ValueKey('$label-$value'),
       initialValue: value,
       decoration: InputDecoration(labelText: label),
       items: [
-        for (final o in options)
+        for (final o in items)
           DropdownMenuItem(value: o, child: Text(o)),
       ],
       onChanged: (v) => onChanged(v!),

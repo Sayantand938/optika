@@ -1,8 +1,10 @@
 import 'package:engine/engine.dart';
 
 /// Design-time seed orders + item lines for the in-memory order
-/// repository. Prices snapshot the products' current offer prices,
-/// like the real wizard does at add-item time.
+/// repository. Frame lines embed FrameSnapshots migrated from the old
+/// frame catalogue (f1/f2/f3); lens lines reference the catalogue.
+/// Prices snapshot the offer prices, like the real wizard does at
+/// add-item time.
 final mockOrders = <Order>[
   Order(
     id: 'o1',
@@ -68,7 +70,20 @@ final mockOrderItems = <OrderItem>[
     id: 'oi1',
     orderId: 'o1',
     productType: OrderItemType.frame,
-    productId: 'f1',
+    frame: FrameSnapshot(
+      brandName: 'Titan',
+      modelCode: 'TT-1024',
+      size: 'Medium',
+      frameCategory: 'Frame',
+      gender: 'Male',
+      frameMaterial: 'Plastic',
+      frameShape: 'Square',
+      frameColor: 'Red',
+      warranty: '3M',
+      mrp: 2500,
+      offerPrice: 1999,
+      notes: 'Gift wrap requested',
+    ),
     quantity: 1,
     unitPrice: 1999,
   ),
@@ -84,7 +99,20 @@ final mockOrderItems = <OrderItem>[
     id: 'oi3',
     orderId: 'o2',
     productType: OrderItemType.frame,
-    productId: 'f3',
+    frame: FrameSnapshot(
+      brandName: 'Fastrack',
+      modelCode: 'FT-5521',
+      size: 'Large',
+      frameCategory: 'Frame',
+      gender: 'Female',
+      frameMaterial: 'Plastic',
+      frameShape: 'Cat Eye',
+      frameColor: 'Green',
+      warranty: '6M',
+      mrp: 1999,
+      offerPrice: 1499,
+      notes: '',
+    ),
     quantity: 1,
     unitPrice: 1499,
   ),
@@ -92,7 +120,20 @@ final mockOrderItems = <OrderItem>[
     id: 'oi4',
     orderId: 'o3',
     productType: OrderItemType.frame,
-    productId: 'f2',
+    frame: FrameSnapshot(
+      brandName: 'Ray-Ban',
+      modelCode: 'RB-3447',
+      size: 'Oversized',
+      frameCategory: 'Sunglass',
+      gender: 'Male',
+      frameMaterial: 'TR90',
+      frameShape: 'Round',
+      frameColor: 'Blue',
+      warranty: '1Y',
+      mrp: 8990,
+      offerPrice: 7490,
+      notes: '',
+    ),
     quantity: 1,
     unitPrice: 7490,
   ),

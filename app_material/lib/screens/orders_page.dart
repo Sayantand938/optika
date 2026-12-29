@@ -4,16 +4,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/async_value_x.dart';
 import '../providers/customers_provider.dart';
+import '../providers/order_consultation_provider.dart';
+import '../providers/wizard_items_provider.dart';
+import '../providers/order_wizard_provider.dart';
 import '../providers/orders_provider.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/rounded_avatar.dart';
 import 'order_preview_page.dart';
+import 'order_wizard_page.dart';
 
 /// Orders list — stock M3 widgets only (SearchBar, Card, ListTile).
 /// Search matches the order number and customer name, client-side.
-/// Cards open the order preview (kebab: Share PDF). The wizard that
-/// creates orders arrives in its own leg.
+/// Cards open the order preview (kebab: Share PDF). The FAB opens the
+/// new-order wizard at step 1 (later steps are placeholders for now).
 class OrdersPage extends ConsumerStatefulWidget {
   const OrdersPage({super.key});
 
@@ -40,6 +44,24 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
         data: (list) => _buildContent(list, customers),
         error: (e, st) => _error('Failed to load orders'),
         loading: _loading,
+      ),
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'New order',
+        onPressed: () {
+          // Fresh wizard every time the FAB opens it.
+          ref.read(orderWizardProvider.notifier).reset();
+          ref.read(orderConsultationProvider.notifier).reset();
+          ref.read(wizardItemsProvider.notifier).reset();
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const OrderWizardPage(),
+            ),
+          );
+        },
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(fabCornerRadius),
+        ),
+        child: const Icon(Icons.add),
       ),
     );
   }
