@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 /// once edited manually, auto-fill stops and the user's text wins
 /// (owner decision). A successful add stores the FrameSnapshot (with
 /// the description in `notes`) on the draft order and resets the
-/// form; invalid input shows a clean SnackBar and adds nothing. The
+/// form; invalid input shows a clean SnackBar and adds nothing.
+/// Lines are added at quantity 1 — quantity is managed afterwards
+/// with the +/- steppers on the order line (owner request). The
 /// wizard is pointed at the mock draft order o2 (draft = editable).
 void main() {
   late ProviderContainer container;
@@ -151,21 +153,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Enter valid MRP and offer price'), findsOneWidget);
-    expect((await items()).length, before);
-  });
-
-  testWidgets('invalid quantity shows a snackbar and adds nothing',
-      (tester) async {
-    await pump(tester);
-    await tester.enterText(find.byType(TextFormField).at(2), '3000');
-    await tester.enterText(find.byType(TextFormField).at(3), '2500');
-    await tester.enterText(find.widgetWithText(TextField, 'Qty'), '0');
-    final before = (await items()).length;
-
-    await tester.tap(find.text('Add to order'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Enter a valid quantity (1 or more)'), findsOneWidget);
     expect((await items()).length, before);
   });
 }

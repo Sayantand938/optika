@@ -28,8 +28,10 @@ id). See root `AGENTS.md` Rule 14.
 - Wizard step 3, **Frame** and **Complete** modes: `FrameEntrySection`
   — direct-entry form with **Category at the top** (owner request),
   then brand/model text, the remaining managed dropdowns (size,
-  gender, material, shape, color, warranty), MRP / offer price and
-  quantity. The **Description** field auto-fills with the
+  gender, material, shape, color, warranty), MRP / offer price — no
+  quantity input: lines are added at quantity 1 and the quantity is
+  managed with the +/- steppers on the order line (owner request).
+  The **Description** field auto-fills with the
   typed/selected values (brand · model · size · … · warranty) as the
   user fills the form, in the form's serial order (category, brand,
   model, gender, material, size, shape, color, warranty — owner

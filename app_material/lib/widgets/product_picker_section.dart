@@ -31,13 +31,11 @@ class ProductPickerSection extends ConsumerStatefulWidget {
 class _ProductPickerSectionState
     extends ConsumerState<ProductPickerSection> {
   ActiveFilters _filters = {};
-  final _qty = TextEditingController(text: '1');
   String _selectedId = '';
   LensDraft? _lensDraft;
 
   @override
   void dispose() {
-    _qty.dispose();
     super.dispose();
   }
 
@@ -45,7 +43,6 @@ class _ProductPickerSectionState
     final d = _lensDraft;
     final productId = _selectedId;
     if (d == null || productId.isEmpty) return;
-    final qty = int.tryParse(_qty.text.trim()) ?? 1;
     final notifier = ref.read(wizardItemsProvider.notifier);
     await notifier.addLensItem(
       productId,
@@ -60,14 +57,13 @@ class _ProductPickerSectionState
         offerPrice: d.offerPrice,
         description: d.description,
       ),
-      qty < 1 ? 1 : qty,
+      1, // quantity managed afterwards via the line's +/- steppers
     );
     if (mounted) {
       setState(() {
         _selectedId = '';
         _lensDraft = null;
         _filters = {};
-        _qty.text = '1';
       });
       final error = ref.read(wizardItemsProvider).error;
       if (error != null) {
@@ -169,27 +165,9 @@ class _ProductPickerSectionState
             onDraftChanged: (d) => _lensDraft = d,
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              SizedBox(
-                width: 80,
-                child: TextField(
-                  controller: _qty,
-                  decoration: const InputDecoration(
-                    labelText: 'Qty',
-                    isDense: true,
-                  ),
-                  keyboardType: TextInputType.number,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton(
-                  onPressed: itemsState.submitting ? null : _add,
-                  child: const Text('Add to order'),
-                ),
-              ),
-            ],
+          FilledButton(
+            onPressed: itemsState.submitting ? null : _add,
+            child: const Text('Add to order'),
           ),
         ],
       ],

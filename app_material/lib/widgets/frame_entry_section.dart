@@ -33,7 +33,6 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
   final _modelCode = TextEditingController();
   final _mrp = TextEditingController();
   final _offerPrice = TextEditingController();
-  final _qty = TextEditingController(text: '1');
   final _description = TextEditingController();
 
   late String _size;
@@ -101,7 +100,6 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     _modelCode.dispose();
     _mrp.dispose();
     _offerPrice.dispose();
-    _qty.dispose();
     _description.dispose();
     super.dispose();
   }
@@ -112,13 +110,6 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
     if (mrp == null || price == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Enter valid MRP and offer price')),
-      );
-      return;
-    }
-    final qty = int.tryParse(_qty.text.trim());
-    if (qty == null || qty < 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid quantity (1 or more)')),
       );
       return;
     }
@@ -136,7 +127,9 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       offerPrice: price,
       notes: _description.text.trim(),
     );
-    await ref.read(wizardItemsProvider.notifier).addFrameItem(snapshot, qty);
+    // Quantity starts at 1 — it is managed afterwards with the +/- 
+    // steppers on the order line (owner request: no qty input here).
+    await ref.read(wizardItemsProvider.notifier).addFrameItem(snapshot, 1);
     if (!mounted) return;
     final error = ref.read(wizardItemsProvider).error;
     if (error != null) {
@@ -150,7 +143,6 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
       _modelCode.clear();
       _mrp.clear();
       _offerPrice.clear();
-      _qty.text = '1';
       _resetDropdowns();
       _description.clear();
       _descriptionTouched = false;
@@ -217,27 +209,9 @@ class _FrameEntrySectionState extends ConsumerState<FrameEntrySection> {
           onChanged: (_) => _descriptionTouched = true,
         )),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            SizedBox(
-              width: 80,
-              child: TextField(
-                controller: _qty,
-                decoration: const InputDecoration(
-                  labelText: 'Qty',
-                  isDense: true,
-                ),
-                keyboardType: TextInputType.number,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton(
-                onPressed: submitting ? null : _add,
-                child: const Text('Add to order'),
-              ),
-            ),
-          ],
+        FilledButton(
+          onPressed: submitting ? null : _add,
+          child: const Text('Add to order'),
         ),
       ],
     );
