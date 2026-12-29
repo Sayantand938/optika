@@ -2,17 +2,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../providers/order_wizard_provider.dart';
+import 'order_step_billing_page.dart';
 import 'order_step_consultation_page.dart';
 import 'order_step_customer_page.dart';
 import 'order_step_products_page.dart';
+import 'order_step_summary_page.dart';
 
 /// New-order wizard shell — bare design matching the add forms
 /// (customer/consultant/product): a Scaffold whose AppBar carries the
 /// 'New Order' title and whose automatic back button pops to the
 /// orders list. A 'Step X of 5' counter and progress bar sit above
-/// the content, which switches on [OrderWizardState.currentStep];
-/// steps 1-3 are implemented, steps 4-5 render a plain placeholder
-/// until their own legs attach them.
+/// the content, which switches on [OrderWizardState.currentStep].
 class OrderWizardPage extends ConsumerWidget {
   const OrderWizardPage({super.key});
 
@@ -81,8 +81,10 @@ class OrderWizardPage extends ConsumerWidget {
         return const OrderStepConsultationPage();
       case 3:
         return const OrderStepProductsPage();
+      case 4:
+        return const OrderStepBillingPage();
       default:
-        return _PlaceholderStep(label: _stepLabels[step - 1]);
+        return const OrderStepSummaryPage();
     }
   }
 
@@ -126,39 +128,5 @@ class OrderWizardPage extends ConsumerWidget {
       return;
     }
     Navigator.of(context).pop();
-  }
-}
-
-/// Steps 4-5 until their own legs land: a plain note and a Back
-/// button — no card, matching the bare add-form design.
-class _PlaceholderStep extends ConsumerWidget {
-  const _PlaceholderStep({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Text(label, style: text.titleLarge),
-        const SizedBox(height: 8),
-        Text(
-          'This step arrives in a later leg.',
-          style: text.bodyMedium?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 24),
-        OutlinedButton.icon(
-          onPressed: () =>
-              ref.read(orderWizardProvider.notifier).previousStep(),
-          icon: const Icon(Icons.arrow_back),
-          label: const Text('Back'),
-        ),
-      ],
-    );
   }
 }

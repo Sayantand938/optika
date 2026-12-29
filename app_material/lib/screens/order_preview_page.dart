@@ -6,10 +6,12 @@ import '../providers/async_value_x.dart';
 import '../providers/consultants_provider.dart';
 import '../providers/customers_provider.dart';
 import '../providers/lenses_provider.dart';
+import '../providers/order_billing_provider.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/order_wizard_provider.dart';
 import '../providers/orders_provider.dart';
 import '../utils/format.dart';
+import '../utils/order_item_display.dart';
 import '../utils/order_pdf_export.dart';
 import '../widgets/order_hero_card.dart';
 import '../widgets/prescription_card.dart';
@@ -58,23 +60,6 @@ class OrderPreviewPage extends ConsumerWidget {
             consultant.firstName,
             consultant.lastName,
           );
-
-    String productName(OrderItem item) {
-      if (item.productType == OrderItemType.frame) {
-        final f = item.frame;
-        return f == null ? 'Frame' : '${f.brandName} ${f.modelCode}';
-      }
-      final snapshot = item.lens;
-      if (snapshot != null) {
-        return '${snapshot.brandName} ${snapshot.modelCode}';
-      }
-      for (final l in lenses) {
-        if (l.id == item.productId) {
-          return '${l.brandName} ${l.modelCode}';
-        }
-      }
-      return item.productId ?? 'Lens';
-    }
 
     return Scaffold(
       appBar: AppBar(
@@ -150,8 +135,8 @@ class OrderPreviewPage extends ConsumerWidget {
                     for (final item in items)
                       ListTile(
                         title: Text(
-                          '${item.productType.label} — '
-                          '${productName(item)}',
+                          '${formatCapitalized(item.productType.label)} — '
+                          '${orderItemDisplayName(item, lenses)}',
                         ),
                         subtitle: Text(
                           'Qty ${item.quantity} × '
@@ -217,6 +202,7 @@ class OrderPreviewPage extends ConsumerWidget {
     }
     ref.read(orderWizardProvider.notifier).loadForEdit(order);
     ref.read(orderConsultationProvider.notifier).loadFromOrder(order);
+    ref.read(orderBillingProvider.notifier).loadFromOrder(order);
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const OrderWizardPage()),
     );

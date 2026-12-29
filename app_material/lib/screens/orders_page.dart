@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../providers/async_value_x.dart';
 import '../providers/customers_provider.dart';
+import '../providers/order_billing_provider.dart';
 import '../providers/order_consultation_provider.dart';
 import '../providers/wizard_items_provider.dart';
 import '../providers/order_wizard_provider.dart';
@@ -56,6 +57,7 @@ class _OrdersPageState extends ConsumerState<OrdersPage> {
           ref.read(orderWizardProvider.notifier).reset();
           ref.read(orderConsultationProvider.notifier).reset();
           ref.read(wizardItemsProvider.notifier).reset();
+          ref.read(orderBillingProvider.notifier).reset();
           Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (_) => const OrderWizardPage(),
