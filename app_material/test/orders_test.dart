@@ -74,6 +74,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Status'), findsOneWidget);
+    expect(find.text('Prescription'), findsOneWidget); // new card (o1 has one)
+    // The prescription card pushed the items card below the 1000px test
+    // viewport — scroll down to it (lazy ListView builds on demand).
+    await tester.scrollUntilVisible(find.text('Balance'), 200);
+    await tester.pumpAndSettle();
     expect(find.textContaining('Titan TT-1024'), findsOneWidget); // item line
     expect(find.text('Balance'), findsOneWidget);
   });

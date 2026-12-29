@@ -29,6 +29,7 @@ added later **without rework** — steps are data, not hardcoded pages.
 | Prescription ownership | Every order gets its own prescription; **no prescription history** — never reused from previous orders |
 | Prescription fields | OD/OS each with distance SPH, CYL, AXIS + one shared add; near SPH derived (distance SPH + add), never stored (v3) |
 | Prescription storage | Columns on the `orders` row itself (own per order, atomic update, no history table) |
+| Prescription display | Order preview shows a `PrescriptionCard` (OD/OS SPH·CYL·AXIS + derived near + add) when present; the PDF renders it too |
 | Order ID | Client-facing `PREFIX-SEQ` (e.g. `ABC-6`); prefix free text of any length, user-editable, default `ABC`; seq auto = max existing for that prefix + 1, or **1** for a brand-new prefix; seq manually editable; duplicates rejected |
 | Customer picker | Searchable combobox (name/phone); no match → "create new customer" opens the customer form; on save, returns to step 1 with the customer pre-selected |
 | Customer data | Full customer CRUD wired to the real API (Customers page shows DB data) |

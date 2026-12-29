@@ -47,6 +47,14 @@ String formatEnIn(num value) {
 /// Rupee amount as shown in the React tables/previews: ₹1,500.
 String formatInr(num value) => '₹${formatEnIn(value)}';
 
+/// Salutation + first + last name, e.g. 'Mr. Rajesh Kumar'.
+String formatPersonName(String salutation, String first, String last) =>
+    '$salutation $first $last';
+
+/// Capitalizes the first letter ('draft' -> 'Draft'); empty-safe.
+String formatCapitalized(String s) =>
+    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
 /// Date as shown in the appointments list/preview: 29 Dec 2026.
 /// Manual formatting (no intl dependency), same approach as the order
 /// wizard's yyyy-MM-dd helper.

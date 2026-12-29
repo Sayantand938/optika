@@ -109,4 +109,33 @@ void main() {
     expect(lensLines[1].lens?.offerPrice, 3000);
     expect(lensLines[1].unitPrice, 3000);
   });
+
+  testWidgets('picking keeps the whole narrowed list; re-pick switches',
+      (tester) async {
+    await pump(tester);
+    await pickFirstProduct(tester);
+
+    // Reopen the Product dropdown — every catalogue lens must still be
+    // listed (regression: picking used to rewrite the filters to the
+    // picked product's values, collapsing the list to that one lens).
+    await tester.tap(find.byKey(const ValueKey('product-dd-l1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Essilor'), findsWidgets); // l1 + l4 (+ selected + form)
+    expect(find.text('Hoya'), findsOneWidget);
+    expect(find.text('Zeiss'), findsOneWidget);
+    expect(find.text('Nikon'), findsOneWidget);
+
+    // Pick a different lens directly — the customize form switches to
+    // it without clearing filters first.
+    await tester.tap(find.text('Hoya'));
+    await tester.pumpAndSettle();
+    final brand = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Brand Name'),
+    );
+    expect(brand.controller!.text, 'Hoya');
+    final model = tester.widget<TextFormField>(
+      find.widgetWithText(TextFormField, 'Model Code'),
+    );
+    expect(model.controller!.text, 'HY-100');
+  });
 }

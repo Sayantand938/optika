@@ -17,7 +17,9 @@ import 'product_filter_bar.dart';
 ///
 /// No text search — just filter dropdowns. Products are hidden
 /// inside a "Product" dropdown menu; picking filter values narrows
-/// the dropdown items (cascading options). Items show only the brand
+/// the dropdown items (cascading options). Picking a product leaves
+/// the filters untouched so the list keeps all narrowed products
+/// (owner request after a reported bug). Items show only the brand
 /// name, the MRP (struck through) and the offer price — type, index
 /// and other spec details are dropped (owner request).
 class ProductPickerSection extends ConsumerStatefulWidget {
@@ -165,11 +167,13 @@ class ProductPickerSectionState extends ConsumerState<ProductPickerSection> {
               ? null
               : (id) => setState(() {
                     if (id == null) return;
+                    // Picking must NOT rewrite the filters (owner-
+                    // reported bug): setting them to the picked
+                    // product's values collapsed the Product list to
+                    // that one product, and 'Clear all filters' then
+                    // wiped the selection too. The filters stay
+                    // exactly as the user set them.
                     _selectedId = id;
-                    final l = _findById(narrowed, id);
-                    if (l != null) {
-                      _filters = filtersFromProduct(lensFilterFields, l);
-                    }
                   }),
         ),
         if (_selectedId.isNotEmpty) ...[

@@ -12,6 +12,7 @@ import '../providers/orders_provider.dart';
 import '../utils/format.dart';
 import '../utils/order_pdf_export.dart';
 import '../widgets/hero_card.dart';
+import '../widgets/prescription_card.dart';
 import '../widgets/rounded_avatar.dart';
 import 'order_wizard_page.dart';
 
@@ -41,12 +42,9 @@ class OrderPreviewPage extends ConsumerWidget {
     final lenses = ref.watch(lensesProvider).dataOrEmpty;
     final itemsAsync = ref.watch(orderItemsProvider(order.id));
 
-    String personName(String salutation, String first, String last) =>
-        '$salutation $first $last';
-
     final customerName = customer == null
         ? '—'
-        : personName(
+        : formatPersonName(
             customer.salutation,
             customer.firstName,
             customer.lastName,
@@ -57,7 +55,7 @@ class OrderPreviewPage extends ConsumerWidget {
             '${customer.lastName.isNotEmpty ? customer.lastName[0] : ''}';
     final consultantName = consultant == null
         ? 'Walk-in'
-        : personName(
+        : formatPersonName(
             consultant.salutation,
             consultant.firstName,
             consultant.lastName,
@@ -143,8 +141,8 @@ class OrderPreviewPage extends ConsumerWidget {
           Card(
             child: Column(
               children: [
-                _row(context, 'Status', _capitalized(order.status.label)),
-                _row(context, 'Priority', _capitalized(order.priority)),
+                _row(context, 'Status', formatCapitalized(order.status.label)),
+                _row(context, 'Priority', formatCapitalized(order.priority)),
                 _row(context, 'Order Date', formatDate(order.orderDate)),
                 _row(context, 'Customer', customerName),
                 _row(context, 'Consultant', consultantName),
@@ -160,6 +158,10 @@ class OrderPreviewPage extends ConsumerWidget {
               ],
             ),
           ),
+          if (order.prescription != null) ...[
+            const SizedBox(height: 12),
+            PrescriptionCard(rx: order.prescription!),
+          ],
           const SizedBox(height: 12),
           Card(
             child: itemsAsync.when(
@@ -292,7 +294,4 @@ class OrderPreviewPage extends ConsumerWidget {
       subtitle: Text(value, style: text.bodyLarge),
     );
   }
-
-  static String _capitalized(String s) =>
-      s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
 }

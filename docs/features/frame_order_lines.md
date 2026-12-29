@@ -42,10 +42,17 @@ id). See root `AGENTS.md` Rule 14.
   snapshot's `notes` column (no schema change). The PDF export renders
   the stored description as-is, falling back to the derived
   `summary` when it is empty (the preview and line lists show
-  brand + model).
+  brand + model). The order preview also renders a **Prescription
+  card** (`PrescriptionCard`) whenever the order carries one —
+  owner-reported gap: the prescription was always saved (and in the
+  PDF) but the preview never displayed it, so drafts looked like
+  only step 1 was saved.
 - **Lens** mode (and the lens half of Complete): the catalogue picker
-  (`ProductPickerSection`) is unchanged — filters narrow the list,
-  choosing a product fills the typeable fields.
+  (`ProductPickerSection`) — filters narrow the list, choosing a
+  product fills the typeable fields. Picking a product leaves the
+  filters untouched (owner-reported bug fix: rewriting them to the
+  picked product's values collapsed the Product list to that one
+  lens, and 'Clear all filters' then wiped the selection).
 - **Complete** mode stacks both sections under a single **Add
   Complete Eyewear** button (owner request) instead of per-section
   Add buttons: it adds the frame line and the lens line together —
